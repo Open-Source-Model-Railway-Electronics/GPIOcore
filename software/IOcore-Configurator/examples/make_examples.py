@@ -1,37 +1,56 @@
-"""Generate IOcore example board files into software/IOcore-Configurator/examples."""
+"""Generate the IOcore example board files (File > Open example) into software/IOcore-Configurator/examples.
+
+    python make_examples.py [out folder]
+
+"""
 import json
 import sys
 from pathlib import Path
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent   # this folder
-PINS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19]   # D3-D12, A0-A5 (D2 = DCC, D13 = LED)
+PINS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19]   # P1-P16 = D3-D12, A0-A5 (D2 = DCC, D13 = LED)
+D1 = 1                                                             # TX: board link and DFPlayer
 ABOUT = ("IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). "
-         "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (Nano, analog input only), null = not used; pin 2 is the DCC input. "
-         "See PROTOCOL.md for data[] per type and README.md for how to use the program.")
+         "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. "
+         "See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.")
+
+RED, YELLOW, GREEN, WHITE = "#e53935", "#fdd835", "#43a047", "#f5f5f5"
+LAMP_A, LAMP_B, LAMP_C, LAMP_D = 0x01, 0x02, 0x04, 0x08      # aspect: bits 0-3 lamp on, bits 4-7 flashing
 
 
-def out(type_="notInUse", a=None, b=None, c=None, d=None, ra=None, rb=None, rc=None, data=(0, 0, 0, 0), name="", state=0):
+def out(type_="notInUse", a=None, b=None, c=None, d=None, ra=None, rb=None, rc=None, data=(0, 0, 0, 0), name="",
+        state=0, lamps=None, effect=None):
     o = {"type": type_, "pinA": a, "pinB": b, "pinC": c, "pinD": d,
          "relayA": ra, "relayB": rb, "relayC": rc, "state": state, "data": list(data)}
+    if lamps:
+        o["lampColors"] = list(lamps)
+    if effect:
+        o["effect"] = effect
     if name:
         o["name"] = name
     return o
 
 
-def inp(type_="notInUse", address=None, pin=None, output=0, route=(), name="", analog=None):
+def inp(type_="notInUse", address=None, pin=None, output=0, route=(), name="", analog=None, values=None):
     i = {"type": type_, "address": address, "pin": pin, "output": output, "route": list(route)}
     if analog:
         i["analog"] = analog
+    if values:                      # custom values: [ off / curved, on / straight ]
+        i["values"] = [{"value": v, "raw": True} for v in values]
     if name:
         i["name"] = name
     return i
 
 
-def step(output, value, raw=False, delay=3):
-    return {"output": output, "value": value, "raw": raw, "delay": delay}
+def step(output, value, raw=False, delay=3, address=None):
+    s = {"output": output, "value": value, "raw": raw, "delay": delay}
+    if address:
+        s["address"] = address      # board link: the target address
+    return s
 
 
-def board(outputs, inputs, timing=False, interlock="auto", delay=3, type_="nano"):
+def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_="nano"):
+    assert len(name) <= 16 and len(outputs) <= 16 and len(inputs) <= 16, name
     outputs = outputs + [out() for _ in range(16 - len(outputs))]
     inputs = inputs + [inp() for _ in range(16 - len(inputs))]
     for i, o in enumerate(outputs):
@@ -39,71 +58,231 @@ def board(outputs, inputs, timing=False, interlock="auto", delay=3, type_="nano"
     for i, x in enumerate(inputs):
         x["index"] = i
     return {"format": "IOcore-config", "version": 2, "about": ABOUT,
-            "board": {"name": "", "type": type_, "timing": timing, "interlock": interlock, "delay": delay},
+            "board": {"name": name, "type": type_, "timing": timing, "interlock": interlock, "delay": delay,
+                      "blockSignalBlinkHz": 1.0},
             "outputs": outputs, "inputs": inputs}
 
 
-def save(name, cfg):
-    (OUT / name).write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(name)
+def save(file, cfg):
+    (OUT / file).write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(file)
 
 
+def dcc_inputs(n, first=1, what="Turnout"):
+    """Absolute inputs on DCC addresses first.., input k drives output k."""
+    return [inp("latching", first + k, None, k, name=f"{what} {k + 1} (DCC {first + k})") for k in range(n)]
+
+
+# Files of earlier versions that are replaced by the ones below
+for old in ("ahob-level-crossing.json", "aki-level-crossing.json", "servo-decoder-electrofrog.json",
+            "servo-decoder-unifrog.json", "switch-decoder-16.json", "inputs-routes-8.json",
+            "inputs-resistor-ladder-8.json"):
+    (OUT / old).unlink(missing_ok=True)
+
+# ── Decoders: one output per DCC address, addresses 1, 2, 3, ... ────────────────────────────────────────────
 SERVO = (80, 100, 20, 0)          # curved 80, straight 100, 20 ms per degree
+COIL = (20, 0, 0, 0)              # double pulse: 20 x 10 ms = 200 ms per coil
+
+save("relay-decoder-16.json", board("Relays 16",
+     [out("singleSteady", PINS[k], name=f"Relay {k + 1}") for k in range(16)], dcc_inputs(16, what="Relay")))
+
+save("servo-decoder-16.json", board("Servos 16",
+     [out("servo", PINS[k], data=SERVO, name=f"Turnout {k + 1}") for k in range(16)], dcc_inputs(16)))
+
+# 8 servos, each followed by its unifrog relay: servo P1, relay P2, servo P3, relay P4, ...
+save("servo-decoder-8-unifrog.json", board("Servos unifrog",
+     [out("servo", PINS[2 * k], rc=PINS[2 * k + 1], data=SERVO, name=f"Turnout {k + 1}") for k in range(8)],
+     dcc_inputs(8)))
+
+# 5 servos with electrofrog relays: servo, relay A, relay B on following pins; P16 not in use
+save("servo-decoder-5-electrofrog.json", board("Servos electro",
+     [out("servo", PINS[3 * k], ra=PINS[3 * k + 1], rb=PINS[3 * k + 2], data=SERVO, name=f"Turnout {k + 1}")
+      for k in range(5)], dcc_inputs(5)))
+
+# 8 coil turnouts (two coils, short pulse)
+save("coil-decoder-8.json", board("Coils 8",
+     [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(8)],
+     dcc_inputs(8)))
+
+# 8 stall motors (MTB MP1 and the like): one pin high, the other low
+save("mp1-decoder-8.json", board("MP1 8",
+     [out("doubleSteady", PINS[2 * k], PINS[2 * k + 1], name=f"Turnout {k + 1} (MP1)") for k in range(8)],
+     dcc_inputs(8)))
+
+# 4 coil turnouts with electrofrog relays: coil A, coil B, relay A, relay B
+save("coil-decoder-4-electrofrog.json", board("Coils electro",
+     [out("doublePulse", PINS[4 * k], PINS[4 * k + 1], ra=PINS[4 * k + 2], rb=PINS[4 * k + 3], data=COIL,
+          name=f"Turnout {k + 1}") for k in range(4)], dcc_inputs(4)))
+
+# 5 coil turnouts with a unifrog relay: coil A, coil B, relay; P16 not in use
+save("coil-decoder-5-unifrog.json", board("Coils unifrog",
+     [out("doublePulse", PINS[3 * k], PINS[3 * k + 1], rc=PINS[3 * k + 2], data=COIL, name=f"Turnout {k + 1}")
+      for k in range(5)], dcc_inputs(5)))
+
+# ── Light signals: a normal turnout command gives red (curved) or green (straight), DCC extended any aspect ──
+def signals(n, lamps, colors, red, green, label):
+    outs = []
+    for k in range(n):
+        p = PINS[lamps * k: lamps * k + lamps] + [None] * (4 - lamps)
+        outs.append(out("fourToneSignal", *p, data=(red, 10, 0, 0), lamps=colors, name=f"Signal {k + 1}"))
+    ins = [inp("latching", k + 1, None, k, values=(red, green), name=f"Signal {k + 1} (DCC {k + 1})")
+           for k in range(n)]
+    return board(label, outs, ins)
+
+
+save("signals-8x2-lamps.json", signals(8, 2, (RED, GREEN), LAMP_A, LAMP_B, "Signals 2-lamp"))
+save("signals-5x3-lamps.json", signals(5, 3, (RED, YELLOW, GREEN), LAMP_A, LAMP_C, "Signals 3-lamp"))
+save("signals-4x4-lamps.json", signals(4, 4, (RED, YELLOW, GREEN, WHITE), LAMP_A, LAMP_C, "Signals 4-lamp"))
+
+# ── Day and night with RGBW and sound ────────────────────────────────────────────────────────────────────────
+# Colours after the black-body colour of daylight: dawn ~1500 K (pink-red), morning ~3000 K (warm gold),
+# day ~6000 K (white, the W channel), sunset ~1800 K (orange-red), night = dim moonlight blue.
+FADE = 30                                           # s for a full change 0 -> 255 (data[1])
+R, G, B, W, SND = range(5)
+
+
+def rgbw(r, g, b, w, wait=0):
+    return [step(R, r, True, 0), step(G, g, True, 0), step(B, b, True, 0), step(W, w, True, wait)]
+
+
+def sound(track):
+    return [step(SND, track, True, 0)]
+
+
+WAIT = FADE * 10                                    # 0.1 s units: wait for the fade before the next colour
+dayparts = [
+    ("Morning", 101, 4, sound(1) + rgbw(90, 20, 30, 0, WAIT) + rgbw(255, 160, 70, 60)),
+    ("Day",     102, 7, sound(2) + rgbw(100, 110, 120, 255)),
+    ("Evening", 103, 8, sound(3) + rgbw(255, 100, 10, 30, WAIT) + rgbw(60, 10, 40, 0)),
+    ("Night",   104, 10, sound(4) + rgbw(0, 8, 40, 0)),
+]
+outs = [out("pwm", 3, data=(0, FADE, 0, 0), name="Red"), out("pwm", 5, data=(0, FADE, 0, 0), name="Green"),
+        out("pwm", 6, data=(0, FADE, 0, 0), name="Blue"), out("pwm", 9, data=(0, FADE, 0, 0), name="White"),
+        out("soundEffect", D1, name="Sound (DFPlayer)")]
+ins = [inp("route", a, p, route=s, name=f"{n} (DCC {a}, switch D{p})") for n, a, p, s in dayparts]
+ins.append(inp("latching", 105, None, SND, name="Sound: DCC 105 extended = track (0 = stop)"))
+save("day-night-rgbw-sound.json", board("Day night", outs, ins, timing=True, interlock="on"))
+
+# ── Level crossings: one DCC address, straight = close, curved = open ───────────────────────────────────────
 BARRIER = (20, 110, 40, 0)        # curved = barrier down (20), straight = up (110), slow
-SWING = (50, 0, 0, 0)             # light effect 'swing' (data[3] = 0): each lamp 0.5 s, no pause
+SWING = (50, 0, 0, 0)             # light effect swing light: each lamp 0.5 s, no pause
 
 
-def crossing(barriers):
-    """AHOB (with half barriers) or AKI (lights and bell only)."""
-    outs = [dict(out("lightEffect", 3, 4, data=SWING, name="Flashing lights"), effect="swing"),
-            out("soundEffect", 1, name="Bell (DFPlayer, track 1)")]
-    close = [step(0, 1, delay=0), step(1, 1, raw=True, delay=40 if barriers else 0)]
-    open_ = []
-    if barriers:
-        outs += [out("servo", 5, data=BARRIER, state=1, name="Barrier left"),
-                 out("servo", 6, data=BARRIER, state=1, name="Barrier right")]
-        close += [step(2, 0, delay=5), step(3, 0, delay=40), step(1, 0, raw=True, delay=0)]   # bell stops when down
-        open_ += [step(2, 1, delay=5), step(3, 1, delay=30)]
-    open_ += [step(0, 0, delay=0), step(1, 0, raw=True, delay=0)]
-    ins = [inp("route", 50, 7, route=close, name="Train approaching (sensor or DCC 50)"),
-           inp("route", 51, 8, route=open_, name="Train has passed (sensor or DCC 51)")]
-    return board(outs, ins, timing=True)
+def crossing_board(label, address, outs, close, open_):
+    ins = [inp("routeStraight", address, None, route=close, name=f"Close (DCC {address} straight)"),
+           inp("routeCurved", address, None, route=open_, name=f"Open (DCC {address} curved)")]
+    return board(label, outs, ins, timing=True)
 
 
-save("ahob-level-crossing.json", crossing(True))
-save("aki-level-crossing.json", crossing(False))
+# NL AHOB: red lights flash in turn and the bell rings; the half barriers come down; the bell stops when they are down
+save("level-crossing-nl-ahob.json", crossing_board("AHOB NL", 50,
+     [out("lightEffect", 3, 4, data=SWING, effect="swing", name="Red lights"),
+      out("soundEffect", D1, name="Bell (track 1)"),
+      out("servo", 5, data=BARRIER, state=1, name="Barrier left"),
+      out("servo", 6, data=BARRIER, state=1, name="Barrier right")],
+     [step(0, 1, delay=0), step(1, 1, True, 40), step(2, 0, delay=5), step(3, 0, delay=40), step(1, 0, True, 0)],
+     [step(2, 1, delay=5), step(3, 1, delay=40), step(0, 0, delay=0), step(1, 0, True, 0)]))
 
-# servo decoder with electrofrog relays: servo pin + relay A + relay B on following pins (5 servos)
-outs, ins = [], []
-for k in range(5):
-    p = PINS[3 * k: 3 * k + 3]
-    outs.append(out("servo", p[0], ra=p[1], rb=p[2], data=SERVO, name=f"Turnout {k + 1}"))
-    ins.append(inp("latching", k + 1, None, k, name=f"Turnout {k + 1} (DCC {k + 1})"))
-save("servo-decoder-electrofrog.json", board(outs, ins))
+# NL AKI: red lights and the bell, no barriers
+save("level-crossing-nl-aki.json", crossing_board("AKI NL", 51,
+     [out("lightEffect", 3, 4, data=SWING, effect="swing", name="Red lights"),
+      out("soundEffect", D1, name="Bell (track 1)")],
+     [step(0, 1, delay=0), step(1, 1, True, 0)],
+     [step(0, 0, delay=0), step(1, 0, True, 0)]))
 
-# servo decoder with unifrog relay: servo pin + relay C on the next pin (8 servos)
-outs, ins = [], []
-for k in range(8):
-    p = PINS[2 * k: 2 * k + 2]
-    outs.append(out("servo", p[0], rc=p[1], data=SERVO, name=f"Turnout {k + 1}"))
-    ins.append(inp("latching", k + 1, None, k, name=f"Turnout {k + 1} (DCC {k + 1})"))
-save("servo-decoder-unifrog.json", board(outs, ins))
+# DE: Lichtzeichen: yellow first, then steady red; the half barriers follow; no bell
+save("level-crossing-de.json", crossing_board("BU Germany", 52,
+     [out("singleSteady", 3, name="Yellow light"), out("singleSteady", 4, name="Red light"),
+      out("servo", 5, data=BARRIER, state=1, name="Barrier left"),
+      out("servo", 6, data=BARRIER, state=1, name="Barrier right")],
+     [step(0, 1, delay=30), step(0, 0, delay=0), step(1, 1, delay=50), step(2, 0, delay=5), step(3, 0, delay=0)],
+     [step(2, 1, delay=5), step(3, 1, delay=40), step(1, 0, delay=0)]))
 
-# 16 servos, DCC 1-16
-save("servo-decoder-16.json", board(
-    [out("servo", PINS[k], data=SERVO, name=f"Servo {k + 1}") for k in range(16)],
-    [inp("latching", k + 1, None, k, name=f"DCC {k + 1}") for k in range(16)]))
+# BE: a white light flashes while the crossing is open; closing: red lights in turn and the bell, then the barriers
+save("level-crossing-be.json", crossing_board("Overweg BE", 53,
+     [out("singleFlashing", 3, data=(50, 0, 0, 0), state=1, name="White light (open)"),
+      out("lightEffect", 4, 5, data=SWING, effect="swing", name="Red lights"),
+      out("soundEffect", D1, name="Bell (track 1)"),
+      out("servo", 6, data=BARRIER, state=1, name="Barrier left"),
+      out("servo", 7, data=BARRIER, state=1, name="Barrier right")],
+     [step(0, 0, delay=0), step(1, 1, delay=0), step(2, 1, True, 60), step(3, 0, delay=5), step(4, 0, delay=40),
+      step(2, 0, True, 0)],
+     [step(3, 1, delay=5), step(4, 1, delay=40), step(1, 0, delay=0), step(2, 0, True, 0), step(0, 1, delay=0)]))
 
-# 16 single steady outputs, DCC 1-16
-save("switch-decoder-16.json", board(
-    [out("singleSteady", PINS[k], name=f"Output {k + 1}") for k in range(16)],
-    [inp("latching", k + 1, None, k, name=f"DCC {k + 1}") for k in range(16)]))
+# ── Resistor ladders on A6 and A7: 8 buttons each, 1 kOhm steps, 4k7 pull-up to 5 V ──────────────────────────
+# Button k connects the pin through k x 1 kOhm to GND: value = 1023 x k / (k + 4.7), rounded to the board's
+# step of 8. The board accepts the value +/- 10. Measure your own buttons with Live reading -> Use this value.
+LADDER = [round(1023 * k / (k + 4.7) / 8) * 8 for k in range(1, 9)]     # 176 304 400 472 528 576 616 648
 
-# inputs only: 8 route inputs (DCC 101-108), pins and steps to fill in yourself
-save("inputs-routes-8.json", board(
-    [], [inp("route", 101 + k, None, 0, name=f"Route {k + 1} (DCC {101 + k})") for k in range(8)]))
 
-# inputs only: resistor ladder, 8 buttons on A0; set each threshold with Live reading -> Use this value
-save("inputs-resistor-ladder-8.json", board(
-    [], [inp("route", None, None, 0, name=f"Ladder button {k + 1}",
-             analog={"mode": "at", "channel": 0, "threshold": 64 + 128 * k}) for k in range(8)]))
+def ladder_input(k, address=None, route=()):
+    channel, button = (6, k + 1) if k < 8 else (7, k - 7)
+    where = f"A{channel} button {button}"
+    name = f"Route {k + 1} ({where}" + (f", DCC {address})" if address else ")")
+    return inp("route", address, None, route=route, name=name,
+               analog={"mode": "at", "channel": channel, "threshold": LADDER[button - 1]})
+
+
+save("ladder-16-routes-a6-a7.json", board("Ladder routes",
+     [out("singleSteady", None, name="Your output")],
+     [ladder_input(k, route=[step(0, 1)]) for k in range(16)]))
+
+# ── Controller: 16 routes from the ladders or DCC 201-216, sent to the other boards over the board link ───────
+save("controller-board-link.json", board("Controller",
+     [out("boardLink", D1, name="Board link (TX)")],
+     [ladder_input(k, 201 + k, [step(0, 1, address=1 + k)]) for k in range(16)]))
+
+# ── Block signals ───────────────────────────────────────────────────────────────────────────────────────────
+def block_data(occupied, next_occupied, free, own, nxt=None):
+    return (occupied, next_occupied, free, own | (own if nxt is None else nxt) << 4)   # next = own: none
+
+
+def detectors(pins, first=1):
+    return [inp("sensor", None, p, name=f"Block {first + k} occupied") for k, p in enumerate(pins)]
+
+
+# 4 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
+# Block 5 is the first block of the next board, on A6 (occupied = below 512).
+outs = [out("blockSignal", *PINS[3 * k: 3 * k + 3], data=block_data(LAMP_A, LAMP_B, LAMP_C, k, k + 1),
+            lamps=(RED, YELLOW, GREEN), name=f"Signal block {k + 1}") for k in range(4)]
+ins = detectors(PINS[12:16]) + [inp("sensor", None, None, name="Block 5 (next board) occupied",
+                                    analog={"mode": "below", "channel": 6, "threshold": 512})]
+save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
+
+# Main signals (red / green) with their distant signals (yellow / green), blocks not linked:
+# the distant signal shows what the main signal ahead shows, from the same detector.
+outs = []
+for k in range(3):
+    p = PINS[4 * k: 4 * k + 4]
+    outs += [out("blockSignal", p[0], p[1], data=block_data(LAMP_A, LAMP_A, LAMP_B, k), lamps=(RED, GREEN),
+                 name=f"Main signal {k + 1}"),
+             out("blockSignal", p[2], p[3], data=block_data(LAMP_A, LAMP_A, LAMP_B, k), lamps=(YELLOW, GREEN),
+                 name=f"Distant signal {k + 1}")]
+save("block-signals-main-distant.json", board("Block main+dist", outs, detectors(PINS[12:15])))
+
+# Semaphore signals: a main arm and a distant arm per block on servos; they follow the detector.
+# Occupied = arm horizontal (90 degrees), free = 45 degrees up (135).
+ARM = 15                                            # ms per degree: a slow, real-looking move
+outs = []
+for k in range(4):
+    follows = 0x80 | k                              # data[3]: follows detector input k
+    outs += [out("servo", PINS[2 * k], data=(90, 135, ARM, follows), name=f"Main arm {k + 1}"),
+             out("servo", PINS[2 * k + 1], data=(90, 135, ARM, follows), name=f"Distant arm {k + 1}")]
+save("block-signals-semaphore.json", board("Semaphores", outs, detectors(PINS[8:12])))
+
+# ── A bit of everything: turnouts, a signal, a lamp and a crane, with two routes ───────────────────────────
+save("routes-demo.json", board("Routes demo",
+     [out("servo", 3, ra=4, rb=5, data=(70, 110, 20, 0), name="Turnout 1 (electrofrog)"),
+      out("servo", 6, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),
+      out("doublePulse", 8, 9, data=COIL, name="Turnout 3 (coils)"),
+      out("doublePulse", 10, 11, data=COIL, name="Turnout 4 (coils)"),
+      out("fourToneSignal", 14, 15, data=(LAMP_A, 10, 0, 0), lamps=(RED, GREEN), name="Entry signal"),
+      out("singleSteady", 12, name="Platform lamp"),
+      out("servo", 18, data=(30, 150, 10, 0), name="Crane")],
+     [inp("momentary", 1, 16, 0, name="Turnout 1 button (DCC 1)"),
+      inp("latching", 2, None, 1, name="Turnout 2 (DCC 2)"),
+      inp("route", 10, 17, route=[step(0, 1), step(1, 0), step(2, 1, delay=5), step(4, LAMP_B, True, 20),
+                                  step(6, 45, True, 10), step(6, 135, True)], name="Entry track 1 (DCC 10)"),
+      inp("route", 11, None, route=[step(0, 0), step(3, 1), step(4, LAMP_A, True)], name="Back to normal (DCC 11)"),
+      inp("latching", 3, None, 5, name="Platform lamp (DCC 3)"),
+      inp("momentary", None, 19, 6, name="Crane button")], timing=True))

@@ -1,19 +1,39 @@
 {
   "format": "IOcore-config",
   "version": 2,
-  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (Nano, analog input only), null = not used; pin 2 is the DCC input. See PROTOCOL.md for data[] per type and README.md for how to use the program.",
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "",
+    "name": "Overweg BE",
     "type": "nano",
     "timing": true,
     "interlock": "auto",
-    "delay": 3
+    "delay": 3,
+    "blockSignalBlinkHz": 1.0
   },
   "outputs": [
     {
-      "type": "lightEffect",
+      "type": "singleFlashing",
       "pinA": 3,
-      "pinB": 4,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 1,
+      "data": [
+        50,
+        0,
+        0,
+        0
+      ],
+      "name": "White light (open)",
+      "index": 0
+    },
+    {
+      "type": "lightEffect",
+      "pinA": 4,
+      "pinB": 5,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -26,9 +46,9 @@
         0,
         0
       ],
-      "name": "Flashing lights",
       "effect": "swing",
-      "index": 0
+      "name": "Red lights",
+      "index": 1
     },
     {
       "type": "soundEffect",
@@ -46,26 +66,7 @@
         0,
         0
       ],
-      "name": "Bell (DFPlayer, track 1)",
-      "index": 1
-    },
-    {
-      "type": "servo",
-      "pinA": 5,
-      "pinB": null,
-      "pinC": null,
-      "pinD": null,
-      "relayA": null,
-      "relayB": null,
-      "relayC": null,
-      "state": 1,
-      "data": [
-        20,
-        110,
-        40,
-        0
-      ],
-      "name": "Barrier left",
+      "name": "Bell (track 1)",
       "index": 2
     },
     {
@@ -84,25 +85,26 @@
         40,
         0
       ],
-      "name": "Barrier right",
+      "name": "Barrier left",
       "index": 3
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "servo",
+      "pinA": 7,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
       "relayC": null,
-      "state": 0,
+      "state": 1,
       "data": [
-        0,
-        0,
-        0,
+        20,
+        110,
+        40,
         0
       ],
+      "name": "Barrier right",
       "index": 4
     },
     {
@@ -306,77 +308,89 @@
   ],
   "inputs": [
     {
-      "type": "route",
-      "address": 50,
-      "pin": 7,
+      "type": "routeStraight",
+      "address": 53,
+      "pin": null,
       "output": 0,
       "route": [
         {
           "output": 0,
-          "value": 1,
+          "value": 0,
           "raw": false,
           "delay": 0
         },
         {
           "output": 1,
           "value": 1,
-          "raw": true,
-          "delay": 40
+          "raw": false,
+          "delay": 0
         },
         {
           "output": 2,
-          "value": 0,
-          "raw": false,
-          "delay": 5
+          "value": 1,
+          "raw": true,
+          "delay": 60
         },
         {
           "output": 3,
           "value": 0,
           "raw": false,
+          "delay": 5
+        },
+        {
+          "output": 4,
+          "value": 0,
+          "raw": false,
           "delay": 40
         },
         {
-          "output": 1,
+          "output": 2,
           "value": 0,
           "raw": true,
           "delay": 0
         }
       ],
-      "name": "Train approaching (sensor or DCC 50)",
+      "name": "Close (DCC 53 straight)",
       "index": 0
     },
     {
-      "type": "route",
-      "address": 51,
-      "pin": 8,
+      "type": "routeCurved",
+      "address": 53,
+      "pin": null,
       "output": 0,
       "route": [
         {
-          "output": 2,
+          "output": 3,
           "value": 1,
           "raw": false,
           "delay": 5
         },
         {
-          "output": 3,
+          "output": 4,
           "value": 1,
           "raw": false,
-          "delay": 30
-        },
-        {
-          "output": 0,
-          "value": 0,
-          "raw": false,
-          "delay": 0
+          "delay": 40
         },
         {
           "output": 1,
           "value": 0,
+          "raw": false,
+          "delay": 0
+        },
+        {
+          "output": 2,
+          "value": 0,
           "raw": true,
+          "delay": 0
+        },
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
           "delay": 0
         }
       ],
-      "name": "Train has passed (sensor or DCC 51)",
+      "name": "Open (DCC 53 curved)",
       "index": 1
     },
     {

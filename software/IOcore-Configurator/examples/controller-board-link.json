@@ -1,18 +1,19 @@
 {
   "format": "IOcore-config",
   "version": 2,
-  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (Nano, analog input only), null = not used; pin 2 is the DCC input. See PROTOCOL.md for data[] per type and README.md for how to use the program.",
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "",
+    "name": "Controller",
     "type": "nano",
     "timing": false,
     "interlock": "auto",
-    "delay": 3
+    "delay": 3,
+    "blockSignalBlinkHz": 1.0
   },
   "outputs": [
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "boardLink",
+      "pinA": 1,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -26,6 +27,7 @@
         0,
         0
       ],
+      "name": "Board link (TX)",
       "index": 0
     },
     {
@@ -302,138 +304,354 @@
   "inputs": [
     {
       "type": "route",
-      "address": 101,
+      "address": 201,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 1 (DCC 101)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 1
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 176
+      },
+      "name": "Route 1 (A6 button 1, DCC 201)",
       "index": 0
     },
     {
       "type": "route",
-      "address": 102,
+      "address": 202,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 2 (DCC 102)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 2
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 304
+      },
+      "name": "Route 2 (A6 button 2, DCC 202)",
       "index": 1
     },
     {
       "type": "route",
-      "address": 103,
+      "address": 203,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 3 (DCC 103)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 3
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 400
+      },
+      "name": "Route 3 (A6 button 3, DCC 203)",
       "index": 2
     },
     {
       "type": "route",
-      "address": 104,
+      "address": 204,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 4 (DCC 104)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 4
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 472
+      },
+      "name": "Route 4 (A6 button 4, DCC 204)",
       "index": 3
     },
     {
       "type": "route",
-      "address": 105,
+      "address": 205,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 5 (DCC 105)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 5
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 528
+      },
+      "name": "Route 5 (A6 button 5, DCC 205)",
       "index": 4
     },
     {
       "type": "route",
-      "address": 106,
+      "address": 206,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 6 (DCC 106)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 6
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 576
+      },
+      "name": "Route 6 (A6 button 6, DCC 206)",
       "index": 5
     },
     {
       "type": "route",
-      "address": 107,
+      "address": 207,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 7 (DCC 107)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 7
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 616
+      },
+      "name": "Route 7 (A6 button 7, DCC 207)",
       "index": 6
     },
     {
       "type": "route",
-      "address": 108,
+      "address": 208,
       "pin": null,
       "output": 0,
-      "route": [],
-      "name": "Route 8 (DCC 108)",
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 8
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 6,
+        "threshold": 648
+      },
+      "name": "Route 8 (A6 button 8, DCC 208)",
       "index": 7
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 209,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 9
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 176
+      },
+      "name": "Route 9 (A7 button 1, DCC 209)",
       "index": 8
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 210,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 10
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 304
+      },
+      "name": "Route 10 (A7 button 2, DCC 210)",
       "index": 9
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 211,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 11
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 400
+      },
+      "name": "Route 11 (A7 button 3, DCC 211)",
       "index": 10
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 212,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 12
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 472
+      },
+      "name": "Route 12 (A7 button 4, DCC 212)",
       "index": 11
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 213,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 13
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 528
+      },
+      "name": "Route 13 (A7 button 5, DCC 213)",
       "index": 12
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 214,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 14
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 576
+      },
+      "name": "Route 14 (A7 button 6, DCC 214)",
       "index": 13
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 215,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 15
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 616
+      },
+      "name": "Route 15 (A7 button 7, DCC 215)",
       "index": 14
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "route",
+      "address": 216,
       "pin": null,
       "output": 0,
-      "route": [],
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": false,
+          "delay": 3,
+          "address": 16
+        }
+      ],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 648
+      },
+      "name": "Route 16 (A7 button 8, DCC 216)",
       "index": 15
     }
   ]

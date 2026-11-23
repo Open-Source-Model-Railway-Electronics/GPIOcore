@@ -2,7 +2,7 @@
 
 Ready-made ideas, from simple to clever. Each example says **what you need**, **how to wire it** and
 **what to set in the IOcore program**. Words like *input*, *output* and *route* are explained in the
-[manual](../README.md).
+[manual](Manual.md).
 
 Quick reminder:
 
@@ -13,6 +13,54 @@ Quick reminder:
   Think of it as a little script.
 
 > **No DCC? No problem.** Every example works with only buttons and sensors. DCC is optional.
+
+---
+
+## Ready-made example files
+
+Open them with **File → Open example…**: change what you like and save under your own name. All of them run in
+**Simulate**. Pins are P1–P16 = D3–D12, A0–A5 (on a DCCnext and an IOcore board the program shows P1, P2, …).
+
+| File | What it is | DCC |
+|---|---|---|
+| `relay-decoder-16` | 16 relays (single steady) | 1–16 |
+| `servo-decoder-16` | 16 servos | 1–16 |
+| `servo-decoder-8-unifrog` | 8 servos, each with a unifrog relay on the next pin | 1–8 |
+| `servo-decoder-5-electrofrog` | 5 servos, each with 2 electrofrog relays; P16 free | 1–5 |
+| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms) | 1–8 |
+| `mp1-decoder-8` | 8 stall motors, MTB MP1 and the like (double steady) | 1–8 |
+| `coil-decoder-4-electrofrog` | 4 coil turnouts with 2 electrofrog relays each | 1–4 |
+| `coil-decoder-5-unifrog` | 5 coil turnouts with a unifrog relay each; P16 free | 1–5 |
+| `signals-8x2-lamps` | 8 signals red / green | 1–8 |
+| `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 |
+| `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 |
+| `day-night-rgbw-sound` | RGBW strip: morning, day, evening, night with slow fades and a sound per part of the day; a 4-position switch on D4 / D7 / D8 / D10; any track 1–255 with DCC extended | 101–104, 105 ext. |
+| `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers; the bell stops when they are down | 50 |
+| `level-crossing-nl-aki` | NL AKI: red lights in turn and the bell, no barriers | 51 |
+| `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 |
+| `level-crossing-be` | Belgium: white light flashes while open; closing: red lights in turn, bell, barriers | 53 |
+| `ladder-16-routes-a6-a7` | 16 routes from two resistor ladders (8 buttons on A6, 8 on A7), one step each to fill in. Import the **inputs** into your own board | – |
+| `controller-board-link` | Controller for linked boards: the same 16 ladder routes, also on DCC 201–216, each sending one command over the board link; add the rest yourself | 201–216 |
+| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 = the first block of the next board on A6 | – |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – |
+| `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – |
+| `routes-demo` | A bit of everything: turnouts, a signal, a lamp and a crane with two routes | 1–3, 10–11 |
+
+**Level crossings:** one DCC address: *straight* closes, *curved* opens. The bell is track 1 on the DFPlayer: use a
+sound file that lasts longer than the crossing is closed. The timings of the German and Belgian crossings are a
+good-looking guess, not taken from a rulebook.
+
+**Signals:** a normal turnout command shows red (curved) or green (straight). Any other aspect with DCC extended:
+lamp A = 1, B = 2, C = 4, D = 8, added up (flashing: 16, 32, 64, 128). Yellow on a 3-lamp signal = 2. The
+**Aspect numbers** button of the signal works it out for you.
+
+**Resistor ladder (1 kΩ steps, 4k7 pull-up):** button *k* pulls the pin through *k* × 1 kΩ to GND. The values are
+176, 304, 400, 472, 528, 576, 616 and 648; the board accepts ±10. The last buttons are close together (32 apart):
+use 1 % resistors, and set each button with **Live reading → Use this value**.
+
+**Day and night:** the RGBW values follow the colour of daylight: dawn pink-red, morning warm gold (about 3000 K),
+day white with the W channel, sunset orange-red, night a dim moonlight blue. Every colour change fades in 30 s.
+Board setting *interlocking on*: while one part of the day is still fading, a new one is ignored.
 
 ---
 

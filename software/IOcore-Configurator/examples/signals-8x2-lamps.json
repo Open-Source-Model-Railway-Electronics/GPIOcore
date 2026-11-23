@@ -1,114 +1,135 @@
 {
   "format": "IOcore-config",
   "version": 2,
-  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (Nano, analog input only), null = not used; pin 2 is the DCC input. See PROTOCOL.md for data[] per type and README.md for how to use the program.",
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "",
+    "name": "Signals 2-lamp",
     "type": "nano",
     "timing": false,
     "interlock": "auto",
-    "delay": 3
+    "delay": 3,
+    "blockSignalBlinkHz": 1.0
   },
   "outputs": [
     {
-      "type": "servo",
+      "type": "fourToneSignal",
       "pinA": 3,
-      "pinB": null,
+      "pinB": 4,
       "pinC": null,
       "pinD": null,
-      "relayA": 4,
-      "relayB": 5,
+      "relayA": null,
+      "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        80,
-        100,
-        20,
+        1,
+        10,
+        0,
         0
       ],
-      "name": "Turnout 1",
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 1",
       "index": 0
     },
     {
-      "type": "servo",
-      "pinA": 6,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 5,
+      "pinB": 6,
       "pinC": null,
       "pinD": null,
-      "relayA": 7,
-      "relayB": 8,
+      "relayA": null,
+      "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        80,
-        100,
-        20,
+        1,
+        10,
+        0,
         0
       ],
-      "name": "Turnout 2",
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 2",
       "index": 1
     },
     {
-      "type": "servo",
-      "pinA": 9,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 7,
+      "pinB": 8,
       "pinC": null,
       "pinD": null,
-      "relayA": 10,
-      "relayB": 11,
+      "relayA": null,
+      "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        80,
-        100,
-        20,
+        1,
+        10,
+        0,
         0
       ],
-      "name": "Turnout 3",
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 3",
       "index": 2
     },
     {
-      "type": "servo",
-      "pinA": 12,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 9,
+      "pinB": 10,
       "pinC": null,
       "pinD": null,
-      "relayA": 14,
-      "relayB": 15,
+      "relayA": null,
+      "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        80,
-        100,
-        20,
+        1,
+        10,
+        0,
         0
       ],
-      "name": "Turnout 4",
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 4",
       "index": 3
     },
     {
-      "type": "servo",
-      "pinA": 16,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 11,
+      "pinB": 12,
       "pinC": null,
       "pinD": null,
-      "relayA": 17,
-      "relayB": 18,
+      "relayA": null,
+      "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        80,
-        100,
-        20,
+        1,
+        10,
+        0,
         0
       ],
-      "name": "Turnout 5",
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 5",
       "index": 4
     },
     {
-      "type": "notInUse",
-      "pinA": null,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 14,
+      "pinB": 15,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -116,17 +137,22 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
+        1,
+        10,
         0,
         0
       ],
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 6",
       "index": 5
     },
     {
-      "type": "notInUse",
-      "pinA": null,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 16,
+      "pinB": 17,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -134,17 +160,22 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
+        1,
+        10,
         0,
         0
       ],
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 7",
       "index": 6
     },
     {
-      "type": "notInUse",
-      "pinA": null,
-      "pinB": null,
+      "type": "fourToneSignal",
+      "pinA": 18,
+      "pinB": 19,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -152,11 +183,16 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
+        1,
+        10,
         0,
         0
       ],
+      "lampColors": [
+        "#e53935",
+        "#43a047"
+      ],
+      "name": "Signal 8",
       "index": 7
     },
     {
@@ -311,7 +347,17 @@
       "pin": null,
       "output": 0,
       "route": [],
-      "name": "Turnout 1 (DCC 1)",
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 1 (DCC 1)",
       "index": 0
     },
     {
@@ -320,7 +366,17 @@
       "pin": null,
       "output": 1,
       "route": [],
-      "name": "Turnout 2 (DCC 2)",
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 2 (DCC 2)",
       "index": 1
     },
     {
@@ -329,7 +385,17 @@
       "pin": null,
       "output": 2,
       "route": [],
-      "name": "Turnout 3 (DCC 3)",
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 3 (DCC 3)",
       "index": 2
     },
     {
@@ -338,7 +404,17 @@
       "pin": null,
       "output": 3,
       "route": [],
-      "name": "Turnout 4 (DCC 4)",
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 4 (DCC 4)",
       "index": 3
     },
     {
@@ -347,31 +423,74 @@
       "pin": null,
       "output": 4,
       "route": [],
-      "name": "Turnout 5 (DCC 5)",
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 5 (DCC 5)",
       "index": 4
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 6,
       "pin": null,
-      "output": 0,
+      "output": 5,
       "route": [],
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 6 (DCC 6)",
       "index": 5
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 7,
       "pin": null,
-      "output": 0,
+      "output": 6,
       "route": [],
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 7 (DCC 7)",
       "index": 6
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 8,
       "pin": null,
-      "output": 0,
+      "output": 7,
       "route": [],
+      "values": [
+        {
+          "value": 1,
+          "raw": true
+        },
+        {
+          "value": 2,
+          "raw": true
+        }
+      ],
+      "name": "Signal 8 (DCC 8)",
       "index": 7
     },
     {

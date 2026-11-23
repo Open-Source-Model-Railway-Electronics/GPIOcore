@@ -136,6 +136,7 @@ endif()
 enable_testing()
 add_executable(tst_iocore tests/tst_iocore.cpp)
 target_link_libraries(tst_iocore PRIVATE iocore_core Qt${QT_VERSION_MAJOR}::Test)
+target_compile_definitions(tst_iocore PRIVATE IOCORE_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME tst_iocore COMMAND tst_iocore)
 
 # Main window driven against the simulator

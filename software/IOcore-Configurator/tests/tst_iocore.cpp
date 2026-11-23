@@ -8,7 +8,9 @@
 #include "protocol.h"
 #include "simulateddevice.h"
 
+#include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSignalSpy>
@@ -1934,6 +1936,144 @@ private slots:
         absolute.outputId = 3;
         sim.setInput(3, absolute);
         QTRY_COMPARE(int(sim.output(3).state), 1);
+    }
+
+    // ── The example files (File > Open example, examples/make_examples.py) ─────────────────────────
+    static BoardConfig example(const char *file)
+    {
+        BoardConfig b;
+        QFile f(QStringLiteral(IOCORE_EXAMPLES_DIR "/") + QLatin1String(file));
+        QString error;
+        if (!f.open(QIODevice::ReadOnly) || !BoardConfig::fromJson(QJsonDocument::fromJson(f.readAll()).object(), b, &error))
+            qWarning() << file << error;
+        return b;
+    }
+
+    // The example on a simulated board (as Write all does), board settings first
+    static void loadExample(SimulatedDevice &sim, const BoardConfig &b)
+    {
+        sim.setBoard(b.board);
+        for (int o = 0; o < NumOutputs; ++o) sim.setOutput(o, b.outputs[o]);
+        for (int i = 0; i < NumInputs; ++i)  sim.setInput(i, b.inputs[i]);
+        QTest::qWait(200);
+    }
+
+    // Every example loads, has names, uses only pins its board type has, no pin twice, and fits the route pool
+    void examplesAreValid()
+    {
+        const QStringList files = QDir(QStringLiteral(IOCORE_EXAMPLES_DIR)).entryList({ QStringLiteral("*.json") });
+        QVERIFY(files.size() >= 20);
+        for (const QString &file : files)
+        {
+            BoardConfig b;
+            QFile f(QStringLiteral(IOCORE_EXAMPLES_DIR "/") + file);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QString error;
+            QVERIFY2(BoardConfig::fromJson(QJsonDocument::fromJson(f.readAll()).object(), b, &error), qPrintable(file + error));
+            setBoardType(b.board.type);
+            QMap<int, QString> used;                         // pin -> who uses it
+            auto use = [&](quint8 pin, const QString &who, bool output) {
+                if (pin == PinNA || pin < 2) return;         // D0 / D1: the fixed TX of the board link / DFPlayer
+                QVERIFY2(pinReservedReason(pin).isEmpty(), qPrintable(file + ": " + who + " " + pinName(pin)));
+                if (output) QVERIFY2(pinOutputReason(pin).isEmpty(), qPrintable(file + ": " + who));
+                QVERIFY2(!used.contains(pin), qPrintable(file + ": " + who + " and " + used.value(pin) + " share " + pinName(pin)));
+                used[pin] = who;
+            };
+            for (int o = 0; o < NumOutputs; ++o)
+            {
+                const OutputConfig &c = b.outputs[o];
+                if (c.type == OutputNotInUse) continue;
+                const OutputTypeInfo &info = outputTypeInfo(c);
+                QVERIFY2(!c.name.isEmpty(), qPrintable(file));
+                for (int s = 0; s < 7; ++s)
+                    if (s < 4 ? s < info.pinCount : info.relays)
+                    {
+                        use(c.pin(s), QStringLiteral("output %1").arg(o + 1), true);
+                        if (info.needsPwm && s < info.pinCount && c.pin(s) != PinNA)
+                            QVERIFY2(isPwmPin(c.pin(s)), qPrintable(file + ": no PWM pin"));
+                    }
+            }
+            for (int i = 0; i < NumInputs; ++i)
+            {
+                const InputConfig &c = b.inputs[i];
+                if (c.type == InputNotInUse) continue;
+                QVERIFY2(!c.name.isEmpty(), qPrintable(file));
+                if (!c.isAnalog()) use(c.pin, QStringLiteral("input %1").arg(i + 1), false);
+                QVERIFY(c.route.size() <= MaxRouteSteps);
+                for (const RouteStep &s : c.route)
+                    QVERIFY2(b.outputs[s.output].type != OutputNotInUse, qPrintable(file + ": a step to an empty output"));
+            }
+            QVERIFY2(totalRouteSteps(b) <= routeStepPool(b.board.timing), qPrintable(file));
+        }
+        setBoardType(BoardNano);
+    }
+
+    // The examples do what their names say, on the real firmware
+    void examplesWork()
+    {
+        {   // light signal: a turnout command gives red / green (custom values), DCC extended any aspect
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("signals-5x3-lamps.json"));
+            sim.dccAccessory(1, 1);                          // straight: green (lamp C on D5)
+            QTRY_VERIFY(sim.pin(5).level && !sim.pin(3).level && !sim.pin(4).level);
+            sim.dccExtended(1, 2);                           // aspect 2: yellow (lamp B on D4)
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);
+        }
+        {   // block signals: red = own block occupied, yellow = next block occupied, green = free
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("block-signals-3-colour.json"));
+            QTRY_VERIFY(sim.pin(5).level && !sim.pin(3).level);              // signal 1: green
+            sim.setPinLevel(17, false);                                     // block 2 occupied (A3)
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);              // signal 1: yellow
+            QTRY_VERIFY(sim.pin(6).level);                                  // signal 2: red
+        }
+        {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("block-signals-semaphore.json"));
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 135, 3000);
+            sim.setPinLevel(11, false);                                     // block 1 occupied (D11)
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 90, 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(1), 90, 3000);       // and its distant arm
+        }
+        {   // German crossing: yellow first, then red (the wait is skipped with the clock)
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("level-crossing-de.json"));
+            sim.dccAccessory(52, 1);
+            QTRY_COMPARE(int(sim.output(0).state), 1);
+            QCOMPARE(int(sim.output(1).state), 0);
+            sim.advanceClock(3100);
+            QTRY_COMPARE(int(sim.output(1).state), 1);
+            QCOMPARE(int(sim.output(0).state), 0);
+        }
+        {   // Belgian crossing: the white light flashes while open and goes off when the crossing closes
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("level-crossing-be.json"));
+            QTRY_COMPARE(int(sim.output(0).state), 1);
+            sim.dccAccessory(53, 1);
+            QTRY_COMPARE(int(sim.output(0).state), 0);
+            QTRY_COMPARE(int(sim.output(1).state), 1);
+        }
+        {   // day / night: Morning (DCC 101) fades the red channel up
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("day-night-rgbw-sound.json"));
+            sim.dccAccessory(101, 1);
+            QTRY_VERIFY(sim.pin(3).pwm > 0);
+        }
+        {   // controller: A6 button 2 starts route 2, which sends "#2 straight" over the board link
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            linkMode(sim);
+            loadExample(sim, example("controller-board-link.json"));
+            sim.clearLinkSent();
+            sim.setAnalogValue(6, 304);
+            QTRY_COMPARE(sim.linkSent(), linkFrame(false, 2, 1));
+        }
     }
 };
 
