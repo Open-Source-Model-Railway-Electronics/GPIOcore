@@ -236,7 +236,7 @@ bool       decodeInput(const QByteArray &payload, int &index, InputConfig &c);
 
 // ── Board settings (GET_BOARD 0xC0 / SET_BOARD 0xCF) ────────────────────────
 enum BoardType : quint8 { BoardUno, BoardNano,   // BoardUno (0): no longer offered, read as a Nano
-                           BoardDccNext, BoardJackOfAllTrades, BoardTypeCount };
+                           BoardDccNext, BoardIOcore, BoardTypeCount };
 enum Interlock : quint8 { InterlockOff, InterlockOn, InterlockAuto };
 constexpr int MaxBoardName = 16;
 
@@ -294,6 +294,8 @@ QString pinName(quint8 pin);            // what the user sees: "P1" for a DCCnex
 QString pinNameOn(quint8 boardType, quint8 pin);   // pinName for that board type
 QString pinLabel(quint8 pin);           // pin lists: "P1 (D3)" on a DCCnext, otherwise pinName
 int     dccNextPort(quint8 pin);        // 1..16, or 0 when the pin is not a DCCnext port
+int     boardPort(quint8 boardType, quint8 pin);   // the P number on a DCCnext (1-16) or IOcore board (1-18), else 0
+bool    isPortBoard(quint8 boardType);  // DCCnext or IOcore board: only its ports P1.. are offered
 bool    isPwmPin(quint8 pin);           // same list as isPwmPin() in output.cpp
 QStringList pwmPinNames(bool withServoTimer = true);   // "D3", "D5", ... (P1, P3, ... on a DCCnext)
 QString pinReservedReason(quint8 pin);  // non-empty: the pin cannot be used (conflict)

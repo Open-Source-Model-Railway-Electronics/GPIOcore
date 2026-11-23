@@ -1538,21 +1538,23 @@ private slots:
         c.pinA = 13;                                         // e.g. from a Nano file: kept, with a warning
         emit oed->changed(0, c);
         QCOMPARE(int(view->board().outputs[0].pinA), 13);
-        QVERIFY(visibleLabel(oed, QStringLiteral("Pin A uses D13, which cannot be used here: not a DCCnext port")));
+        QVERIFY(visibleLabel(oed, QStringLiteral("Pin A uses D13, which cannot be used here: not a port of this board")));
         click(view, view->outputRect(0).center());
         QCOMPARE(pinA->currentText(), QStringLiteral("⚠ D13"));
         c.pinA = 4;
         emit oed->changed(0, c);
         maybeScreenshot(w, "dccnext-overlay.png");
 
-        // Jack of all trades: no A6 / A7; Nano: A6 back, D-names again. The Uno is not offered.
+        // IOcore board: the DCCnext ports plus P17 / P18 (A6 / A7); Nano: D-names again. The Uno is not offered.
         for (QComboBox *c : w.findChildren<QComboBox *>())
             if (c->itemText(c->findData(int(BoardDccNext))) == boardTypeName(BoardDccNext))
                 QVERIFY(c->findData(int(BoardUno)) < 0 && c->count() == BoardTypeCount - 1);
-        chooseBoardType(w, BoardJackOfAllTrades);
-        QVERIFY(!items(inPin).contains(20) && !items(inPin).contains(21) && !items(inPin).contains(13)
-                && !items(inPin).contains(2));                // reserved pins are never offered
-        QVERIFY(pinA->itemText(pinA->findData(3)).startsWith(QLatin1String("D3")));
+        chooseBoardType(w, BoardIOcore);
+        QVERIFY(items(inPin).contains(20) && items(inPin).contains(21) && !items(inPin).contains(13)
+                && !items(inPin).contains(2) && !items(inPin).contains(0));   // P17 / P18; reserved pins never
+        QVERIFY(!items(pinA).contains(20) && !items(pinA).contains(21) && !items(pinA).contains(0));   // A6 / A7: inputs only
+        QVERIFY(inPin->itemText(inPin->findData(21)).startsWith(QLatin1String("P18 (A7)")));
+        QVERIFY(pinA->itemText(pinA->findData(3)).startsWith(QLatin1String("P1 (D3)")));
         chooseBoardType(w, BoardNano);
         QVERIFY(items(inPin).contains(20) && items(inPin).contains(21));   // A6 and A7 (button on D2)
         QCOMPARE(Ui::outputSummaryPins(view->board().outputs[0]), QStringLiteral("D4"));

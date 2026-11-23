@@ -129,7 +129,7 @@ copy with **Save as**, remove everything else, and export that.
 
 - **Name**: up to 16 letters, stored on the board. The program finds the file of a board by this name, so give
   every board its own name.
-- **Board type**: Arduino Nano, DCCnext or Jack of all trades. It decides which pins you can choose.
+- **Board type**: Arduino Nano, DCCnext or IOcore board. It decides which pins you can choose; on a DCCnext and an IOcore board the pins are called P1, P2, ... like on the board (IOcore board: P17 = A6, P18 = A7).
 - **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*). On = every
   step has its own wait time, but the board has room for fewer steps.
 - **Route interlocking**: what happens when a route starts while another one is still running.

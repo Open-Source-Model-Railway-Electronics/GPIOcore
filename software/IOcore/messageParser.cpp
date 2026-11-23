@@ -26,7 +26,7 @@ bool isValidPin( uint8_t pin, uint8_t isOutput )
         pin = inputPinNumber( pin ) ;
     }
     if( isReservedPin( pin ) ) return false ;       // D2 = DCC and the config button, D13 = config LED
-    if( pin >= 20 ) return !isOutput && pin <= 21 && board.type <= BOARD_NANO ;   // A6/A7: analog inputs, Nano only (type 0 Uno = Nano)
+    if( pin >= 20 ) return !isOutput && pin <= 21 && board.type != BOARD_DCCNEXT ;   // A6/A7: analog inputs, not on a DCCnext
     return true ;
 }
 

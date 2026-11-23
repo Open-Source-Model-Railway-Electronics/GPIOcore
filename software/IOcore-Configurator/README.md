@@ -59,8 +59,8 @@ message); the level is never lowered by itself and never changes the configurati
 
 ### Board types
 
-*Arduino Nano* (A6 as analog input), *Arduino Uno* (no A6 / A7), *DCCnext* and *Jack of all trades*. On a DCCnext
-the program uses the board's own port names **P1–P16** everywhere (pin lists show "P1 (D3)") and only offers those 16 ports. D2 (DCC) and D13 (config LED) are never offered; the config
+*Arduino Nano* (A6 / A7 as analog inputs), *DCCnext* and *IOcore board*. On a DCCnext and an IOcore board
+the program uses the board's own port names **P1–P16** everywhere (pin lists show "P1 (D3)") and only offers those ports; the IOcore board adds **P17 / P18** = A6 / A7. D2 (DCC) and D13 (config LED) are never offered; the config
 button (A7) only exists on the Nano. A file with a pin the board type does not have keeps it, with a warning.
 
 ## Files (File menu)

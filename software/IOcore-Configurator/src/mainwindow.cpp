@@ -2598,7 +2598,7 @@ void MainWindow::editBoardSettings()
     serialIo->setToolTip(tr("Without a PC, D0 and D1 are then normal pins, e.g. to pass a detector to the next "
                             "board. The board link is off."));
     form->addRow(QString(), serialIo);
-    if (boardOptions().dccNext)              // no D0/D1 on its terminals
+    if (isPortBoard(boardOptions().type))    // no D0/D1 on its terminals
         serialIo->hide();
     if (Ui::level() < Ui::Advanced)          // Beginner: name and board type only (the rest is kept as it is)
         for (QWidget *w : { static_cast<QWidget *>(timing), static_cast<QWidget *>(delay), static_cast<QWidget *>(interlock),

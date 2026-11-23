@@ -617,7 +617,7 @@ bool BoardConfig::fromJson(const QJsonObject &root, BoardConfig &out, QString *e
 }
 
 // ── Board settings ──────────────────────────────────────────────────────────
-static const char *const kBoardKeys[BoardTypeCount] = { "uno", "nano", "dccnext", "jackOfAllTrades" };
+static const char *const kBoardKeys[BoardTypeCount] = { "uno", "nano", "dccnext", "iocore" };
 static const char *const kInterlockKeys[3] = { "off", "on", "auto" };
 
 QString boardTypeName(quint8 type)
@@ -626,7 +626,7 @@ QString boardTypeName(quint8 type)
     {
     case BoardNano:            return trGpio(QT_TRANSLATE_NOOP("Gpio", "Arduino Nano"));
     case BoardDccNext:         return trGpio(QT_TRANSLATE_NOOP("Gpio", "DCCnext"));
-    case BoardJackOfAllTrades: return trGpio(QT_TRANSLATE_NOOP("Gpio", "Jack of all trades"));
+    case BoardIOcore:          return trGpio(QT_TRANSLATE_NOOP("Gpio", "IOcore board"));
     }
     return QStringLiteral("?");
 }
@@ -725,6 +725,18 @@ int dccNextPort(quint8 pin)
     return 0;
 }
 
+int boardPort(quint8 boardType, quint8 pin)
+{
+    if (boardType == BoardIOcore && (pin == 20 || pin == 21))
+        return pin - 3;                                   // port 17-18 = A6-A7
+    return isPortBoard(boardType) ? dccNextPort(pin) : 0;
+}
+
+bool isPortBoard(quint8 boardType)
+{
+    return boardType == BoardDccNext || boardType == BoardIOcore;
+}
+
 QString pinName(quint8 pin)
 {
     return pinNameOn(boardOptions().dccNext ? quint8(BoardDccNext) : boardOptions().type, pin);
@@ -732,14 +744,14 @@ QString pinName(quint8 pin)
 
 QString pinNameOn(quint8 boardType, quint8 pin)
 {
-    if (boardType == BoardDccNext && dccNextPort(pin))
-        return QStringLiteral("P%1").arg(dccNextPort(pin));   // the port printed on the board
+    if (boardPort(boardType, pin))
+        return QStringLiteral("P%1").arg(boardPort(boardType, pin));   // the port printed on the board
     return arduinoPinName(pin);
 }
 
 QString pinLabel(quint8 pin)
 {
-    if (boardOptions().dccNext && dccNextPort(pin))
+    if (boardPort(boardOptions().type, pin))
         return QStringLiteral("%1 (%2)").arg(pinName(pin), arduinoPinName(pin));
     return pinName(pin);
 }
@@ -761,8 +773,8 @@ bool isPwmPin(quint8 pin)
 QString pinReservedReason(quint8 pin)
 {
     const BoardOptions &b = boardOptions();
-    if (b.dccNext && pin != 2 && pin < NumPins && !dccNextPort(pin))
-        return trGpio(QT_TRANSLATE_NOOP("Gpio", "not a DCCnext port"));   // only P1-P16 (D3-D12, A0-A5) are on its terminals
+    if (isPortBoard(b.type) && pin != 2 && pin < NumPins && !boardPort(b.type, pin))
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "not a port of this board"));   // only P1-P16 (P18) are on its terminals
     switch (pin)
     {
     case 0:  return b.serialPinsUsable ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "Serial RX (GUI link)"));
@@ -770,7 +782,7 @@ QString pinReservedReason(quint8 pin)
     case 2:  return trGpio(QT_TRANSLATE_NOOP("Gpio", "DCC input"));
     case 13: return trGpio(QT_TRANSLATE_NOOP("Gpio", "config LED"));
     case 20:
-    case 21: return b.type == BoardNano ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "only on an Arduino Nano"));
+    case 21: return b.type != BoardDccNext ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "not on a DCCnext"));
     }
     return QString();
 }

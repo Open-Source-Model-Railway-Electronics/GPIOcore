@@ -24,7 +24,7 @@ static BoardConfig sampleBoard()
 {
     BoardConfig b;                                   // everything not in use
     b.board.name = QStringLiteral("Station");
-    b.board.type = BoardJackOfAllTrades;
+    b.board.type = BoardIOcore;
     b.board.timing = true;
     b.outputs[0].type = ServoType; b.outputs[0].pinA = 3; b.outputs[0].name = QStringLiteral("Turnout");
     b.outputs[0].data = { { 70, 110, 20, 0 } };
@@ -525,12 +525,13 @@ private slots:
             QVERIFY2(!pinReservedReason(p).isEmpty(), qPrintable(pinName(p)));
         for (quint8 p = 3; p <= 19; ++p)
             QCOMPARE(pinReservedReason(p).isEmpty(), p != 13);
-        // Jack of all trades: no A6 / A7, D-names
-        setBoardType(BoardJackOfAllTrades);
-        QCOMPARE(pinName(3), QStringLiteral("D3"));
-        QCOMPARE(pinLabel(3), QStringLiteral("D3"));
-        QVERIFY(!pinReservedReason(20).isEmpty() && !pinReservedReason(21).isEmpty());
-        QVERIFY(pinReservedReason(0).isEmpty() && pinReservedReason(12).isEmpty());
+        // IOcore board: the DCCnext ports P1-P16 plus P17 / P18 = A6 / A7
+        setBoardType(BoardIOcore);
+        QCOMPARE(pinName(3), QStringLiteral("P1"));
+        QCOMPARE(pinLabel(21), QStringLiteral("P18 (A7)"));
+        QCOMPARE(pinName(20), QStringLiteral("P17"));
+        QVERIFY(pinReservedReason(20).isEmpty() && pinReservedReason(21).isEmpty() && pinReservedReason(12).isEmpty());
+        QVERIFY(!pinReservedReason(0).isEmpty() && !pinReservedReason(13).isEmpty());
         // Uno (type 0, old files and boards): no longer offered, it is a Nano
         setBoardType(BoardUno);
         QCOMPARE(int(boardOptions().type), int(BoardNano));
@@ -553,7 +554,7 @@ private slots:
     {
         const BoardConfig b = sampleBoard();
         const BoardConfig outs = exportPart(b, PartOutputs);
-        QCOMPARE(int(outs.board.type), int(BoardJackOfAllTrades));   // the type always: it gives the pins their meaning
+        QCOMPARE(int(outs.board.type), int(BoardIOcore));   // the type always: it gives the pins their meaning
         QVERIFY(outs.board.name.isEmpty() && !outs.board.timing);
         QVERIFY(outs.outputs[0] == b.outputs[0] && outs.outputs[0].name == QStringLiteral("Turnout"));
         QCOMPARE(outs.outputs[2].lampColors, b.outputs[2].lampColors);
