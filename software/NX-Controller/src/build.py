@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""
+Build the NX-Controller firmware into software/NX-Controller/NX-Controller.hex (not in release/ yet:
+it is not part of the IOcore installer).
+
+    python src/build.py            (from software/NX-Controller, or from anywhere)
+
+Compiles in a temporary folder that is removed afterwards: no build/ folder is left behind.
+Needs arduino-cli on PATH (or ARDUINO_CLI=<path to arduino-cli>).
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+FQBN = "arduino:avr:nano"
+
+SKETCH_DIR = Path(__file__).resolve().parent.parent      # software/NX-Controller
+HEX_NAME = "NX-Controller.hex"
+
+
+def find_arduino_cli():
+    exe = os.environ.get("ARDUINO_CLI") or shutil.which("arduino-cli")
+    if not exe:
+        sys.exit("[FAIL] arduino-cli not found: put it on PATH or set ARDUINO_CLI")
+    return exe
+
+
+def build():
+    cli = find_arduino_cli()
+    print(f"[INFO] Building {SKETCH_DIR.name} ({FQBN})")
+    out_dir = Path(tempfile.mkdtemp(prefix="nx_fw_"))
+    try:
+        code = subprocess.run([cli, "compile", "-b", FQBN, "--output-dir", str(out_dir), str(SKETCH_DIR)]).returncode
+        if code != 0:
+            sys.exit("[FAIL] BUILD FAILED!!!")
+        hex_file = out_dir / f"{SKETCH_DIR.name}.ino.hex"      # the one without bootloader (for avrdude -D)
+        if not hex_file.is_file():
+            sys.exit(f"[FAIL] no hex file made: {hex_file}")
+        target = SKETCH_DIR / HEX_NAME
+        shutil.copy2(hex_file, target)
+        print(f"[OK] BUILD SUCCESS!!! -> {target}")
+        return target
+    finally:
+        shutil.rmtree(out_dir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    build()
