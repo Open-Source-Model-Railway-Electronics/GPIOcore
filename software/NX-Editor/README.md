@@ -48,16 +48,34 @@ vindt, de CH340-driver van WCH.
 
 Een sein is een recht stuk spoor met een sein eraan. Het **pijltje op het spoor** wijst de rijrichting
 aan waarvoor het geldt (draaien met R). Eigenschappen: adres (een eigen adres, niet dat van een
-wissel), 2–4 lampen met hun kleuren, en het **beeld in de route**.
+wissel), 2–4 lampen en het **beeld in de route**.
 
-- Elke route die in de richting van het pijltje langs het sein rijdt, krijgt het sein **automatisch**,
-  ná de wissels, met het beeld in de route. A → B en B → A zijn aparte routes en kunnen dus elk
-  hun eigen seinen en beelden hebben.
-- In de routelijst staat elk sein met zijn lampjes: **klik een lampje** om het uit / aan /
-  knipperend te zetten. Zo'n eigen beeld blijft bewaard, ook als je het plan verder tekent en de
-  route opnieuw berekend wordt. ↺ zet het terug naar het beeld van het sein.
-- Het beeld is een DCC-extended-waarde: lamp A = 1, B = 2, C = 4, D = 8 opgeteld; knipperend 16,
-  32, 64, 128. Over de board link gaat het als extended frame.
+**Lampen:** A groen, B geel, C wit, **D rood**. Rood (stop) zit altijd op D, ook bij 2- en 3-lichts
+(A + D, A + B + D): op de blokprint schakelt D ook het relais dat het spoor voor het sein afschakelt.
+D knippert daarom nooit. De kleur van A, B en C kun je wijzigen.
+
+**Wat een route met de seinen doet** (de editor rekent het uit, het board stuurt gewoon de lijst):
+
+1. **Stop eerst**, rood (alleen D):
+   - **tegensein**: een sein op de rijweg dat de andere kant op kijkt;
+   - **flank**: een sein dat naar een wissel van deze rijweg kijkt die nu de verkeerde kant op ligt
+     (één van zijn eigen routes wil die wissel anders).
+2. **Dan de wissels.**
+3. **Als laatste de seinen in de rijrichting**, met het beeld in de route.
+
+Bij tien sporen die samenkomen tot één, gaan dus de seinen van de negen andere sporen op rood.
+Seinen tellen mee in het maximum per route (20 voor de NX-Controller, 14 voor IOcore).
+
+In de routelijst staat elk sein met zijn lampjes en een label (*tegensein*, *flank*): **klik een
+lampje** om het uit / aan / knipperend te zetten, **✕** haalt het sein uit deze route, **↺** zet het
+terug. Zo'n aanpassing blijft bewaard, ook als je het plan verder tekent en de route opnieuw berekend
+wordt.
+
+Let op: een sein valt pas terug op rood als een volgende route dat doet. Terugvallen zodra de trein
+voorbij is, vraagt bezetmelders (later).
+
+Het beeld is een DCC-extended-waarde: lamp A = 1, B = 2, C = 4, D = 8 opgeteld; knipperend 16, 32, 64.
+Over de board link gaat het als extended frame.
 
 ## IOcore (export)
 

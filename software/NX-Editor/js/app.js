@@ -114,7 +114,7 @@
     if (!d || !h) return null;
     if (d.kind === 'new') {
       var g = { x: h.x, y: h.y, type: d.type, rot: d.rot, button: null };
-      if (d.type === 'signal') { var s = NX.signalDefaults(3); g.lamps = s.lamps; g.colors = s.colors; g.aspect = s.aspect; }
+      if (d.type === 'signal') { var s = NX.signalDefaults(3); g.colors = s.colors; g.aspect = s.aspect; }
       return { tiles: [g], ok: true };
     }
     if (d.kind === 'move') {
@@ -546,15 +546,16 @@
     return row;
   }
 
-  // Lamps of a signal as round buttons: click = off -> on -> flashing -> off
+  // Lamps of a signal as round buttons: click = off -> on -> flashing -> off (lamp D, red: off <-> on)
   function lampPicker(t, value, onChange) {
     var box = el('span', 'lamps');
-    for (var k = 0; k < t.lamps; k++) {
+    for (var k = 0; k < 4; k++) {
+      if (!t.colors[k]) continue;
       (function (k) {
-        var s = NX.lampState(value, k), b = el('button', 'lamp s' + s);
+        var s = NX.lampState(value, k), b = el('button', 'lamp s' + s), next = k === 3 ? (s ? 0 : 1) : (s + 1) % 3;
         b.style.setProperty('--c', NX.LAMP_COLORS[t.colors[k]]);
-        b.title = NX.LAMP_NAMES[t.colors[k]] + ': ' + ['uit', 'aan', 'knipper'][s] + ' (klik om te wisselen)';
-        b.addEventListener('click', function (ev) { ev.stopPropagation(); onChange(NX.setLampState(value, k, (s + 1) % 3)); });
+        b.title = 'Lamp ' + 'ABCD'[k] + ', ' + NX.LAMP_NAMES[t.colors[k]] + ': ' + ['uit', 'aan', 'knipper'][s] + ' (klik om te wisselen)';
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); onChange(NX.setLampState(value, k, next)); });
         box.appendChild(b);
       })(k);
     }
@@ -626,29 +627,35 @@
     var lr = el('div', 'row'), sel = document.createElement('select');
     lr.appendChild(el('label', null, 'Lampen'));
     [2, 3, 4].forEach(function (n) { sel.appendChild(new Option(n + ' lampen', String(n))); });
-    sel.value = String(t.lamps);
+    sel.value = String(NX.lampCount(t));
     sel.addEventListener('change', function () {
       var d = NX.signalDefaults(NX.toInt(sel.value));
-      change(function () { t.lamps = d.lamps; t.colors = d.colors; t.aspect = d.aspect; });
+      change(function () { t.colors = d.colors; t.aspect = d.aspect; });
     });
     lr.appendChild(sel); box.appendChild(lr);
-    for (var k = 0; k < t.lamps; k++) {
+    for (var k = 0; k < 3; k++) {
+      if (!t.colors[k]) continue;
       (function (k) {
         var row = el('div', 'row'), cs = document.createElement('select');
-        row.appendChild(el('label', null, 'Lamp ' + 'ABCD'[k]));
-        Object.keys(NX.LAMP_COLORS).forEach(function (c) { cs.appendChild(new Option(NX.LAMP_NAMES[c], c)); });
+        row.appendChild(el('label', null, 'Lamp ' + 'ABC'[k]));
+        Object.keys(NX.LAMP_COLORS).forEach(function (c) { if (c !== 'red') cs.appendChild(new Option(NX.LAMP_NAMES[c], c)); });
         cs.value = t.colors[k];
         cs.addEventListener('change', function () { change(function () { t.colors[k] = cs.value; }); });
         row.appendChild(cs); box.appendChild(row);
       })(k);
     }
+    var dr = el('div', 'row');
+    dr.appendChild(el('label', null, 'Lamp D'));
+    dr.appendChild(el('span', null, 'rood = stop (ook het relais)'));
+    box.appendChild(dr);
     var ar = el('div', 'row');
     ar.appendChild(el('label', null, 'Beeld in route'));
     ar.appendChild(lampPicker(t, t.aspect, function (v) { change(function () { t.aspect = v; }); }));
     box.appendChild(ar);
     box.appendChild(el('div', 'hint', 'Het pijltje op het spoor wijst de rijrichting aan waarvoor het sein geldt (R draait het om). ' +
-      'Elke route die er in die richting langs rijdt, krijgt dit sein met dit beeld. Per route pas je het beeld rechts in de routelijst aan; ' +
-      'dat blijft bewaard als je het plan verder tekent. Gebruik voor seinen andere adressen dan voor wissels.'));
+      'Een route in die richting zet dit sein op dit beeld; een route de andere kant op, of een route die een wissel ' +
+      'verlegt waar dit sein naartoe kijkt, zet het op rood. Per route pas je het beeld rechts in de routelijst aan, of haal je ' +
+      'het sein eruit; dat blijft bewaard als je het plan verder tekent. Gebruik voor seinen andere adressen dan voor wissels.'));
   }
 
   function bindNumber(id, apply, valid, errText) {
@@ -680,6 +687,18 @@
         st.aspects[k][e.addr] = v;
       } else {
         e.value = v;
+      }
+    });
+  }
+
+  function removeSignal(r, e) {
+    change(function () {
+      if (r.auto) {
+        var k = NX.routeKey(r.k1, r.k2);
+        st.aspects[k] = st.aspects[k] || {};
+        st.aspects[k][e.addr] = -1;                      // left out of this route; ↺ brings it back
+      } else {
+        r.entries = r.entries.filter(function (x) { return x !== e; });
       }
     });
   }
@@ -730,9 +749,17 @@
         line.appendChild(el('span', 'mono', 'S' + e.addr + ' '));
         if (t) line.appendChild(lampPicker(t, e.value, function (v) { setAspect(r, e, v); }));
         else line.appendChild(el('span', 'muted', 'beeld ' + e.value + ' (sein niet in het plan)'));
+        if (e.stop) line.appendChild(el('span', 'tag', e.stop === 'tegen' ? 'tegensein' : 'flank'));
         if (r.auto && e.edited) {
-          line.appendChild(button('↺', function () { resetAspect(r, e); }, 'icon', 'Terug naar het beeld van het sein'));
+          line.appendChild(button('↺', function () { resetAspect(r, e); }, 'icon', 'Terug naar het berekende beeld'));
         }
+        line.appendChild(button('✕', function () { removeSignal(r, e); }, 'icon', 'Dit sein niet in deze route'));
+        row.appendChild(line);
+      });
+      (r.removed || []).forEach(function (e) {
+        var line = el('div', 'route-signal removed');
+        line.appendChild(el('span', 'mono', 'S' + e.addr + ' weggehaald '));
+        line.appendChild(button('↺', function () { resetAspect(r, e); }, 'icon', 'Weer in deze route'));
         row.appendChild(line);
       });
       (r.warnings || []).forEach(function (w) { row.appendChild(el('div', 'warn', '⚠ ' + w)); });

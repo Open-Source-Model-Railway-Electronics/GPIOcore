@@ -50,16 +50,17 @@
     return null;
   };
 
-  // Turns a found path into a route with one entry per switch address, then one per signal that the
-  // train passes in its direction (signals last: they show their aspect when the turnouts are set).
+  // Turns a found path into a route: one entry per switch address, and the signals on the way:
+  // a signal in the direction of the route shows its aspect (sent last, when the turnouts are set),
+  // a signal facing the other way goes to stop (sent first). Flank signals are added by generateRoutes().
   NX.routeFromPath = function (layout, k1, k2, steps) {
-    var entries = [], signals = [], byAddr = {}, warnings = [];
+    var entries = [], signals = [], stops = [], byAddr = {}, warnings = [];
     steps.forEach(function (s) {
       var tile = NX.getTile(layout, s.x, s.y);
       if (NX.isSignal(tile)) {
-        if (s.exit !== NX.signalTravelDir(tile)) return;        // seen from behind: not for this route
         if (!NX.validAddr(tile.addr1)) { warnings.push('Sein op vak ' + s.x + ',' + s.y + ' heeft geen geldig adres'); return; }
-        signals.push({ addr: tile.addr1, value: tile.aspect, signal: true });
+        if (s.exit === NX.signalTravelDir(tile)) signals.push({ addr: tile.addr1, value: tile.aspect, signal: true });
+        else stops.push({ addr: tile.addr1, value: NX.STOP_ASPECT, signal: true, stop: 'tegen' });
         return;
       }
       ['s1', 's2'].forEach(function (key) {
@@ -77,8 +78,7 @@
         entries.push({ addr: addr, value: s.set[key], signal: false });
       });
     });
-    entries = entries.concat(signals);
-    if (entries.length > P.MAX_ENTRIES) warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen; plaats een tussenknop');
+    entries = stops.concat(entries, signals);
     return {
       k1: k1, k2: k2, auto: true, entries: entries, warnings: warnings,
       path: steps.map(function (s) { return { x: s.x, y: s.y, entry: s.entry, exit: s.exit }; })
@@ -115,17 +115,51 @@
         var steps = NX.findPath(layout, a, b.button);
         if (!steps) return;
         skip[key] = true;
-        var r = NX.routeFromPath(layout, a.button, b.button, steps), own = aspects && aspects[key];
-        if (own) r.entries.forEach(function (e) {
-          if (e.signal && own[e.addr] != null) { e.value = own[e.addr]; e.edited = true; }
-        });
-        out.push(r);
+        out.push(NX.routeFromPath(layout, a.button, b.button, steps));
       });
     });
 
-    manual.forEach(function (r) {
-      r.warnings = [];
-      if (r.entries.length > P.MAX_ENTRIES) r.warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen');
+    // Flank signals: a signal that is not on this route, but whose own routes need one of this route's
+    // turnouts the other way, goes to stop. (Its routes: the routes in which it shows a proceed aspect.)
+    var proceed = {};                                     // signal address -> routes in which it clears
+    out.forEach(function (r) {
+      r.entries.forEach(function (e) {
+        if (e.signal && !e.stop) (proceed[e.addr] = proceed[e.addr] || []).push(r);
+      });
+    });
+    out.forEach(function (r) {
+      if (!r.auto) return;
+      var turn = {}, has = {};
+      r.entries.forEach(function (e) { if (e.signal) has[e.addr] = true; else turn[e.addr] = e.value; });
+      var flank = [];
+      Object.keys(proceed).forEach(function (s) {
+        if (has[s]) return;
+        var clash = proceed[s].some(function (q) {
+          return q.entries.some(function (e) { return !e.signal && e.addr in turn && turn[e.addr] !== e.value; });
+        });
+        if (clash) flank.push({ addr: +s, value: NX.STOP_ASPECT, signal: true, stop: 'flank' });
+      });
+      var n = r.entries.filter(function (e) { return e.stop; }).length;
+      r.entries = r.entries.slice(0, n).concat(flank, r.entries.slice(n));
+    });
+
+    // The user's own aspects (and removed signals) of automatic routes come back after every recomputation
+    out.forEach(function (r) {
+      if (!r.auto) return;
+      var own = aspects && aspects[NX.routeKey(r.k1, r.k2)];
+      r.removed = [];
+      if (!own) return;
+      r.entries = r.entries.filter(function (e) {
+        if (!e.signal || own[e.addr] == null) return true;
+        if (own[e.addr] < 0) { r.removed.push(e); return false; }
+        e.value = own[e.addr]; e.edited = true;
+        return true;
+      });
+    });
+
+    out.forEach(function (r) {
+      if (!r.auto) r.warnings = [];
+      if (r.entries.length > P.MAX_ENTRIES) r.warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen; plaats een tussenknop');
     });
     if (out.length > P.MAX_ROUTES) notes.push('Meer dan ' + P.MAX_ROUTES + ' routes; de EEPROM is te klein');
     return { routes: NX.sortRoutes(out), notes: notes };

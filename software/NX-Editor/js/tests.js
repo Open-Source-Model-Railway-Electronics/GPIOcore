@@ -214,7 +214,7 @@
       var keys = NX.pasteTiles(L, clip, 5, 3);
       eq(keys, ['5,3', '6,3', '7,3'], 'plek');
       eq([NX.getTile(L, 5, 3).button, NX.getTile(L, 6, 3).addr1, NX.getTile(L, 7, 3).addr1], [2, 3, 4], 'nieuwe knop en adressen');
-      eq(NX.getTile(L, 7, 3).lamps, 3, 'sein met zijn lampen');
+      eq(NX.lampCount(NX.getTile(L, 7, 3)), 3, 'sein met zijn lampen');
     });
 
     await test('Verplaatsen, ook over zichzelf, en niet op een bezet vak', function () {
@@ -258,12 +258,47 @@
       return L;
     }
 
-    await test('Sein komt in de route van zijn rijrichting, na de wissels', function () {
+    await test('Sein in de rijrichting: beeld na de wissels; tegensein: rood vooraan', function () {
       var routes = NX.generateRoutes(signalPlan(0), [], []).routes;
-      eq(NX.findRoute(routes, 1, 2).entries, [{ addr: 1, value: 0, signal: false }, { addr: 20, value: 4, signal: true }], '1 → 2: wissel, dan sein groen');
-      eq(NX.findRoute(routes, 2, 1).entries, [{ addr: 1, value: 0, signal: false }], '2 → 1: het sein staat achterstevoren');
+      eq(NX.findRoute(routes, 1, 2).entries, [{ addr: 1, value: 0, signal: false }, { addr: 20, value: 1, signal: true }], '1 → 2: wissel, dan sein groen (lamp A)');
+      eq(NX.findRoute(routes, 2, 1).entries, [{ addr: 20, value: 8, signal: true, stop: 'tegen' }, { addr: 1, value: 0, signal: false }], '2 → 1: het sein kijkt de andere kant op: rood (lamp D)');
       routes = NX.generateRoutes(signalPlan(4), [], []).routes;
-      eq(NX.findRoute(routes, 2, 1).entries.length, 2, 'omgedraaid: nu in 2 → 1');
+      eq(NX.findRoute(routes, 2, 1).entries[1], { addr: 20, value: 1, signal: true }, 'omgedraaid: nu groen in 2 → 1');
+    });
+
+    // The plan of the screenshot: 1 -- S20 (east) -- turnout 1 -- S21 (west) -- 2, and via the curve S22 (west) -- 4
+    function junction() {
+      var L = NX.newLayout(10, 4);
+      NX.placeTile(L, 0, 1, 'button', 0).button = 1;
+      NX.placeTile(L, 1, 1, 'signal', 0).addr1 = 20;
+      NX.placeTile(L, 2, 1, 'turnoutR', 0).addr1 = 1;
+      NX.placeTile(L, 3, 1, 'signal', 4).addr1 = 21;
+      NX.placeTile(L, 4, 1, 'button', 0).button = 2;
+      NX.placeTile(L, 3, 2, 'curve', 1);
+      NX.placeTile(L, 4, 2, 'signal', 4).addr1 = 22;
+      NX.placeTile(L, 5, 2, 'button', 0).button = 4;
+      return L;
+    }
+
+    await test('Flankseinen: wie naar een omgelegde wissel kijkt, gaat op rood', function () {
+      var r = NX.findRoute(NX.generateRoutes(junction(), [], []).routes, 4, 1);
+      eq(r.entries, [
+        { addr: 20, value: 8, signal: true, stop: 'tegen' },        // op de rijweg, de andere kant op
+        { addr: 21, value: 8, signal: true, stop: 'flank' },        // bij 2: zijn route 2 → 1 wil wissel 1 recht
+        { addr: 1, value: 1, signal: false },
+        { addr: 22, value: 1, signal: true }                        // het eigen sein: groen
+      ], '4 → 1');
+      r = NX.findRoute(NX.generateRoutes(junction(), [], []).routes, 1, 2);
+      eq(r.entries.filter(function (e) { return e.stop; }).map(function (e) { return [e.addr, e.stop]; }),
+        [[21, 'tegen'], [22, 'flank']], '1 → 2: tegensein 21, flank 22');
+    });
+
+    await test('Stopsein per route weghalen en terugzetten', function () {
+      var r = NX.findRoute(NX.generateRoutes(junction(), [], [], { '4>1': { 21: -1 } }).routes, 4, 1);
+      eq(r.entries.map(function (e) { return e.addr; }), [20, 1, 22], 'flank 21 weggehaald');
+      eq(r.removed.map(function (e) { return e.addr; }), [21], 'onthouden als weggehaald');
+      r = NX.findRoute(NX.generateRoutes(junction(), [], [], { '4>1': { 20: 0x18 } }).routes, 4, 1);
+      eq([r.entries[0].value, r.entries[0].edited], [0x18, true], 'eigen beeld voor een stopsein');
     });
 
     await test('Aangepast seinbeeld blijft na het verder tekenen', function () {
@@ -278,19 +313,24 @@
       eq(r.entries[1].value, 2, 'zonder eigen beeld: dat van het sein');
     });
 
-    await test('Seinbeeld: lampen aan, uit en knipperend', function () {
-      var t = { lamps: 3, colors: ['red', 'yellow', 'green'] };
-      eq([NX.lampState(0x14, 2), NX.lampState(0x14, 0), NX.lampState(0x14, 1)], [1, 2, 0], 'groen aan, rood knipper');
-      eq(NX.setLampState(0x14, 0, 0), 0x04, 'rood uit');
-      eq(NX.aspectText(t, 0x20), 'geel knipper', 'tekst'); eq(NX.aspectText(t, 0x12), 'rood knipper + geel', 'tekst 2');
+    await test('Seinbeeld: lampen aan, uit en knipperend; D is rood en knippert niet', function () {
+      var t = { colors: ['green', 'yellow', null, 'red'] };
+      eq(NX.signalDefaults(2).colors, ['green', null, null, 'red'], '2-lichts: A groen, D rood');
+      eq([NX.lampState(0x14, 2), NX.lampState(0x14, 0), NX.lampState(0x14, 1)], [1, 2, 0], 'C aan, A knipper');
+      eq(NX.setLampState(0x14, 0, 0), 0x04, 'A uit');
+      eq(NX.setLampState(0, 3, 2), 0, 'D knippert niet');
+      eq(NX.aspectText(t, NX.STOP_ASPECT), 'rood', 'stopbeeld = D');
+      eq(NX.aspectText(t, 0x20), 'geel knipper', 'tekst'); eq(NX.aspectText(t, 0x12), 'groen knipper + geel', 'tekst 2');
     });
 
     await test('Sein in het bestand heen en terug', function () {
       var L = signalPlan(2), t = NX.getTile(L, 3, 1);
-      t.lamps = 4; t.colors = ['red', 'green', 'yellow', 'white']; t.aspect = 0x28;
+      t.colors = ['green', 'blue', null, 'red']; t.aspect = 0x28;
       var back = NX.layoutFromJSON(Object.assign({ format: 'nx-editor', version: 1 }, NX.layoutToJSON(L)));
       var b = NX.getTile(back, 3, 1);
-      eq([b.type, b.rot, b.addr1, b.lamps, b.colors, b.aspect], ['signal', 2, 20, 4, ['red', 'green', 'yellow', 'white'], 0x28], 'gelijk');
+      eq([b.type, b.rot, b.addr1, b.colors, b.aspect], ['signal', 2, 20, ['green', 'blue', null, 'red'], 0x28], 'gelijk');
+      var old = NX.layoutFromJSON({ grid: { w: 4, h: 2 }, tiles: [{ x: 0, y: 0, type: 'signal', rot: 0, addr1: 5, lamps: 2, colors: ['red', 'green'], aspect: 2 }] });
+      eq([NX.getTile(old, 0, 0).colors, NX.getTile(old, 0, 0).aspect], [['green', null, null, 'red'], 1], 'oud bestand: nieuwe lampindeling');
     });
 
     // ---------- IOcore export ----------
@@ -307,7 +347,7 @@
       eq(in0.route, [
         { output: 1, value: 1, raw: false, delay: 3 },                        // LED aan
         { output: 0, value: 1, raw: false, delay: 3, address: 1 },            // wissel 1 rechtdoor = DCC-richting 1
-        { output: 0, value: 4, raw: true, delay: 3, address: 20 },            // sein: het beeld als DCC extended
+        { output: 0, value: 1, raw: true, delay: 3, address: 20 },            // sein: het beeld (groen = A) als DCC extended
         { output: 1, value: 0, raw: false, delay: 3 }                         // LED uit
       ], 'stappen');
       eq(f.inputs[1].address, 202, 'route 2: DCC 202');

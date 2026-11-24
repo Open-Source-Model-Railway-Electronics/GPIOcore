@@ -48,23 +48,28 @@
 
   // -- Signals --------------------------------------------------------------
   // Aspect value (DCC extended, as on IOcore): bit k = lamp k on, bit 4+k = lamp k flashing.
-  NX.LAMP_COLORS = { red: '#e53935', yellow: '#fdd835', green: '#43a047', white: '#f5f5f5', blue: '#1e88e5' };
+  // Lamps A-D; colors[k] = null: lamp k is not there. Lamp D is always red (stop): on the block PCB it also
+  // switches the relay that cuts the track in front of the signal, so it never flashes.
+  NX.LAMP_COLORS = { red: '#ef4444', yellow: '#facc15', green: '#22c55e', white: '#f8fafc', blue: '#1e88e5' };
   NX.LAMP_NAMES = { red: 'rood', yellow: 'geel', green: 'groen', white: 'wit', blue: 'blauw' };
-  var DEFAULT_COLORS = { 2: ['red', 'green'], 3: ['red', 'yellow', 'green'], 4: ['red', 'yellow', 'green', 'white'] };
+  NX.STOP_ASPECT = 0x08;                                   // lamp D (red) only
+  var DEFAULT_COLORS = { 2: ['green', null, null, 'red'], 3: ['green', 'yellow', null, 'red'], 4: ['green', 'yellow', 'white', 'red'] };
   NX.signalDefaults = function (lamps) {
     var colors = DEFAULT_COLORS[lamps] || DEFAULT_COLORS[3];
-    return { lamps: colors.length, colors: colors.slice(), aspect: 1 << colors.indexOf('green') };
+    return { lamps: lamps in DEFAULT_COLORS ? lamps : 3, colors: colors.slice(), aspect: 0x01 };   // green = lamp A
   };
+  NX.lampCount = function (t) { return t.colors.filter(Boolean).length; };
   NX.signalTravelDir = function (t) { return (2 + (t.rot || 0)) % 8; };   // trains running this way see it
   NX.lampState = function (aspect, k) { return (aspect >> (4 + k)) & 1 ? 2 : (aspect >> k) & 1; };  // 0 off, 1 on, 2 flash
   NX.setLampState = function (aspect, k, s) {
+    if (k === 3 && s === 2) s = 0;                        // lamp D (red, relay) does not flash
     aspect &= ~((1 << k) | (1 << (4 + k)));
     return aspect | (s === 1 ? 1 << k : 0) | (s === 2 ? 1 << (4 + k) : 0);
   };
   NX.aspectText = function (t, aspect) {
     var parts = [];
-    for (var k = 0; k < t.lamps; k++) {
-      var s = NX.lampState(aspect, k);
+    for (var k = 0; k < 4; k++) {
+      var s = t.colors[k] ? NX.lampState(aspect, k) : 0;
       if (s) parts.push(NX.LAMP_NAMES[t.colors[k]] + (s === 2 ? ' knipper' : ''));
     }
     return parts.length ? parts.join(' + ') : 'alles uit';
@@ -152,7 +157,7 @@
     if (def.button) t.button = (old && old.button != null) ? old.button : NX.nextFreeButton(layout);
     if (def.signal) {
       var d = old && old.type === 'signal' ? old : NX.signalDefaults(3);
-      t.lamps = d.lamps; t.colors = d.colors.slice(); t.aspect = d.aspect;
+      t.colors = d.colors.slice(); t.aspect = d.aspect;
     }
     layout.tiles[NX.key(x, y)] = t;
     return t;
@@ -281,7 +286,7 @@
           if (t.addr1 !== undefined) o.addr1 = t.addr1;
           if (t.addr2 !== undefined) o.addr2 = t.addr2;
           if (t.button !== undefined) o.button = t.button;
-          if (t.type === 'signal') { o.lamps = t.lamps; o.colors = t.colors.slice(); o.aspect = t.aspect; }
+          if (t.type === 'signal') { o.colors = t.colors.slice(); o.aspect = t.aspect; }
           return o;
         })
     };
@@ -302,12 +307,12 @@
       if (def.addrs >= 1) t.addr1 = NX.validAddr(NX.toInt(s.addr1)) ? NX.toInt(s.addr1) : null;
       if (def.addrs >= 2) t.addr2 = NX.validAddr(NX.toInt(s.addr2)) ? NX.toInt(s.addr2) : null;
       if (def.button) t.button = NX.validButton(NX.toInt(s.button)) ? NX.toInt(s.button) : null;
-      if (def.signal) {
-        var lamps = NX.toInt(s.lamps), d = NX.signalDefaults(lamps >= 2 && lamps <= 4 ? lamps : 3);
-        var colors = Array.isArray(s.colors) && s.colors.length === d.lamps &&
-          s.colors.every(function (c) { return c in NX.LAMP_COLORS; }) ? s.colors.slice() : d.colors;
-        var aspect = NX.toInt(s.aspect);
-        t.lamps = d.lamps; t.colors = colors; t.aspect = aspect >= 0 && aspect <= 255 ? aspect : d.aspect;
+      if (def.signal) {                                   // lamps A-D with D red; older files get the defaults
+        var ok = Array.isArray(s.colors) && s.colors.length === 4 && s.colors[3] === 'red' &&
+          s.colors.every(function (c) { return c === null || c in NX.LAMP_COLORS; });
+        var d = NX.signalDefaults(NX.toInt(s.lamps) || 3), aspect = NX.toInt(s.aspect);
+        t.colors = ok ? s.colors.slice() : d.colors;
+        t.aspect = ok && aspect >= 0 && aspect <= 255 ? aspect : d.aspect;
       }
       layout.tiles[NX.key(x, y)] = t;
     });

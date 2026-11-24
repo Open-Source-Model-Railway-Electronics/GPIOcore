@@ -100,15 +100,17 @@
     ctx.lineTo(m[0] - ux * a + sx * a, m[1] - uy * a + sy * a);
     ctx.lineTo(m[0] - ux * a - sx * a, m[1] - uy * a - sy * a);
     ctx.closePath(); ctx.fill();
-    var lamps = t.lamps || 3, colors = t.colors || NX.signalDefaults(lamps).colors, r = cs * 0.075;
+    var colors = t.colors || NX.signalDefaults(3).colors, r = cs * 0.075, present = [];
+    for (var i = 0; i < 4; i++) if (colors[i]) present.push(i);
     var hx = m[0] + sx * cs * 0.3, hy = m[1] + sy * cs * 0.3;   // head, lamps along the travel direction
-    var len = (lamps - 1) * r * 2.3;
+    var len = (present.length - 1) * r * 2.3;
     ctx.strokeStyle = C.track; ctx.lineWidth = Math.max(1, cs * 0.035);
     ctx.beginPath(); ctx.moveTo(m[0] + sx * cs * 0.12, m[1] + sy * cs * 0.12); ctx.lineTo(hx, hy); ctx.stroke();
-    var aspect = o && o.addrState && o.addrState[t.addr1] != null ? o.addrState[t.addr1] : (o && o.sim ? 1 : null);
+    // in the simulation a signal that was never set shows stop (lamp D, red)
+    var aspect = o && o.addrState && o.addrState[t.addr1] != null ? o.addrState[t.addr1] : (o && o.sim ? NX.STOP_ASPECT : null);
     var blinkOn = Math.floor(Date.now() / 500) % 2 === 0;
-    for (var k = 0; k < lamps; k++) {
-      var off = -len / 2 + k * r * 2.3, lx = hx - ux * off, ly = hy - uy * off;
+    for (var j = 0; j < present.length; j++) {
+      var k = present[j], off = -len / 2 + j * r * 2.3, lx = hx - ux * off, ly = hy - uy * off;
       var state = aspect == null ? 1 : NX.lampState(aspect, k);
       ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2);
       ctx.fillStyle = '#05070a'; ctx.fill();
