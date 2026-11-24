@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NX-editor</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel2: #1e242c; --line: #2a313b;
+    --text: #d9dee5; --muted: #8a96a3; --accent: #3a8dde; --ok: #35d07f; --err: #ff6464; --warn: #ffb648;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px;
+    background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0 6px 0 0; }
+  .group { display: flex; gap: 4px; align-items: center; padding-right: 8px; border-right: 1px solid var(--line); }
+  .group:last-child { border-right: 0; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 5px;
+    padding: 5px 9px; cursor: pointer; font: inherit; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.on, button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--err); }
+  button.icon { padding: 1px 7px; }
+  button.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
+  main { display: grid; grid-template-columns: 196px 1fr 340px; min-height: 0; }
+  aside { background: var(--panel); overflow: auto; padding: 10px; }
+  aside.left { border-right: 1px solid var(--line); }
+  aside.right { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  #palette { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .tool { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; font-size: 11px; }
+  .tool canvas { width: 34px; height: 34px; border-radius: 3px; }
+  .tool .glyph { font-size: 20px; height: 34px; line-height: 34px; }
+  .tool.on { background: #24415f; border-color: var(--accent); color: var(--text); }
+  #stage { overflow: auto; padding: 14px; }
+  #plan { display: block; cursor: crosshair; box-shadow: 0 0 0 1px var(--line); }
+  body.sim #plan { cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+  .row label { width: 84px; flex: none; color: var(--muted); }
+  input, select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+    padding: 4px 6px; font: inherit; min-width: 0; }
+  .row input, .row select { flex: 1; }
+  input.small-num { width: 56px; flex: none; }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 11px; }
+  .ok { color: var(--ok); }
+  .prop-title { font-weight: 600; margin-bottom: 4px; }
+  .section-routes { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; }
+  #routes { overflow: auto; flex: 1; }
+  .routes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .route { border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; margin-bottom: 5px; background: var(--panel2); }
+  .route:hover { border-color: var(--accent); }
+  .route.has-warn { border-color: var(--warn); }
+  .route-top { display: flex; align-items: center; gap: 4px; }
+  .route-name { font-weight: 600; flex: 1; }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-right: 2px; }
+  .badge.auto { background: #24415f; }
+  .badge.hand { background: #5a3d1a; }
+  .route-entries { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+  .warn { color: var(--warn); font-size: 12px; }
+  table.entries { width: 100%; border-collapse: collapse; margin: 6px 0 2px; }
+  table.entries th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; }
+  table.entries td { padding: 2px 3px 2px 0; }
+  table.entries input { width: 100%; }
+  #log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: #0b0e12; border: 1px solid var(--line);
+    border-radius: 5px; padding: 5px; height: 150px; overflow: auto; white-space: pre-wrap; }
+  #log .err { color: var(--err); }
+  #log .raw { color: #66727f; }
+  #log .ok { color: var(--ok); }
+  .log-head { display: flex; justify-content: space-between; align-items: center; }
+  footer { padding: 5px 10px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; min-height: 27px;
+    display: flex; justify-content: space-between; gap: 12px; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  .keys { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+  .keys b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NX-editor</h1>
+  <div class="group">
+    <button id="modeEdit" class="on" title="Sporenplan tekenen">Tekenen</button>
+    <button id="modeSim" title="Knoppen indrukken en routes testen">Simuleren</button>
+  </div>
+  <div class="group">
+    <button id="btnNew">Nieuw</button>
+    <button id="btnOpen" title="Plan openen (JSON)">Openen…</button>
+    <button id="btnSave" title="Plan opslaan als JSON">Opslaan</button>
+    <button id="btnExample">Voorbeeld</button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+  <div class="group">
+    <button id="btnUsb" title="Board via USB verbinden (Chrome/Edge)">Verbind USB</button>
+    <button id="btnMock" title="Ingebouwd test-board zonder hardware">Test-board</button>
+    <button id="btnDisconnect">Verbreek</button>
+    <button id="btnWrite" title="Alle routes naar het board schrijven">Schrijf naar board</button>
+    <button id="btnRead" title="Routes van het board lezen">Lees van board</button>
+  </div>
+  <div class="group">
+    <button id="btnZoomOut" title="Kleiner">−</button>
+    <button id="btnZoomIn" title="Groter">+</button>
+  </div>
+</header>
+
+<main>
+  <aside class="left">
+    <h2>Onderdelen</h2>
+    <div id="palette"></div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted">Draaiing</span>
+      <button id="btnRotL" class="icon" title="45° terug">⟲</button>
+      <span id="toolRot">0°</span>
+      <button id="btnRotR" class="icon" title="45° verder">⟳</button>
+    </div>
+    <h2 style="margin-top:14px">Raster</h2>
+    <div class="row">
+      <input id="gridW" class="small-num" type="number" min="4" max="120" title="Breedte">
+      <span class="muted">×</span>
+      <input id="gridH" class="small-num" type="number" min="4" max="120" title="Hoogte">
+      <button id="btnGrid">OK</button>
+    </div>
+    <h2 style="margin-top:14px">Toetsen</h2>
+    <div class="keys">
+      <b>Klik / sleep</b> plaatsen<br>
+      <b>Rechts / R</b> draaien 45°<br>
+      <b>Shift+R</b> terugdraaien<br>
+      <b>Delete</b> verwijderen<br>
+      <b>Esc</b> loslaten / annuleren
+    </div>
+  </aside>
+
+  <div id="stage"><canvas id="plan"></canvas></div>
+
+  <aside class="right">
+    <section>
+      <h2>Eigenschappen</h2>
+      <div id="props"></div>
+    </section>
+    <section class="section-routes">
+      <h2>Routes</h2>
+      <div id="routes"></div>
+    </section>
+    <section>
+      <div class="log-head"><h2>Logboek</h2><button id="btnClearLog" class="link">wissen</button></div>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <span id="status"></span>
+  <span id="linkState" class="muted">Niet verbonden</span>
+</footer>
+
+<script src="js/model.js"></script>
+<script src="js/protocol.js"></script>
+<script src="js/routes.js"></script>
+<script src="js/render.js"></script>
+<script src="js/serial.js"></script>
+<script src="js/example.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
