@@ -2015,19 +2015,20 @@ private slots:
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("signals-5x3-lamps.json"));
-            sim.dccAccessory(1, 1);                          // straight: green (lamp C on D5)
-            QTRY_VERIFY(sim.pin(5).level && !sim.pin(3).level && !sim.pin(4).level);
+            QTRY_VERIFY(sim.pin(5).level && !sim.pin(3).level);              // start: red (lamp D on D5)
+            sim.dccAccessory(1, 1);                          // straight: green (lamp A on D3)
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(4).level && !sim.pin(5).level);
             sim.dccExtended(1, 2);                           // aspect 2: yellow (lamp B on D4)
-            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);
         }
         {   // block signals: red = own block occupied, yellow = next block occupied, green = free
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-3-colour.json"));
-            QTRY_VERIFY(sim.pin(5).level && !sim.pin(3).level);              // signal 1: green
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(5).level);              // signal 1: green (A on D3)
             sim.setPinLevel(17, false);                                     // block 2 occupied (A3)
-            QTRY_VERIFY(sim.pin(4).level && !sim.pin(5).level);              // signal 1: yellow
-            QTRY_VERIFY(sim.pin(6).level);                                  // signal 2: red
+            QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);              // signal 1: yellow (B on D4)
+            QTRY_VERIFY(sim.pin(8).level);                                  // signal 2: red (D on D8)
         }
         {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
             SimulatedDevice sim;

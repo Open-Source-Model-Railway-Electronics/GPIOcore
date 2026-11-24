@@ -15,22 +15,23 @@
       "type": "blockSignal",
       "pinA": 3,
       "pinB": 4,
-      "pinC": 5,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 5,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         2,
-        4,
+        1,
         16
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal block 1",
       "index": 0
@@ -39,22 +40,23 @@
       "type": "blockSignal",
       "pinA": 6,
       "pinB": 7,
-      "pinC": 8,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 8,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         2,
-        4,
+        1,
         33
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal block 2",
       "index": 1
@@ -63,22 +65,23 @@
       "type": "blockSignal",
       "pinA": 9,
       "pinB": 10,
-      "pinC": 11,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 11,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         2,
-        4,
+        1,
         50
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal block 3",
       "index": 2
@@ -87,22 +90,23 @@
       "type": "blockSignal",
       "pinA": 12,
       "pinB": 14,
-      "pinC": 15,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 15,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         2,
-        4,
+        1,
         67
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal block 4",
       "index": 3

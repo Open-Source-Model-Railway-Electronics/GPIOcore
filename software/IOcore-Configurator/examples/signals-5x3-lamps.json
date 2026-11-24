@@ -15,22 +15,23 @@
       "type": "fourToneSignal",
       "pinA": 3,
       "pinB": 4,
-      "pinC": 5,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 5,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 1",
       "index": 0
@@ -39,22 +40,23 @@
       "type": "fourToneSignal",
       "pinA": 6,
       "pinB": 7,
-      "pinC": 8,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 8,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 2",
       "index": 1
@@ -63,22 +65,23 @@
       "type": "fourToneSignal",
       "pinA": 9,
       "pinB": 10,
-      "pinC": 11,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 11,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 3",
       "index": 2
@@ -87,22 +90,23 @@
       "type": "fourToneSignal",
       "pinA": 12,
       "pinB": 14,
-      "pinC": 15,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 15,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 4",
       "index": 3
@@ -111,22 +115,23 @@
       "type": "fourToneSignal",
       "pinA": 16,
       "pinB": 17,
-      "pinC": 18,
-      "pinD": null,
+      "pinC": null,
+      "pinD": 18,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 5",
       "index": 4
@@ -339,11 +344,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 4,
+          "value": 1,
           "raw": true
         }
       ],
@@ -358,11 +363,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 4,
+          "value": 1,
           "raw": true
         }
       ],
@@ -377,11 +382,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 4,
+          "value": 1,
           "raw": true
         }
       ],
@@ -396,11 +401,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 4,
+          "value": 1,
           "raw": true
         }
       ],
@@ -415,11 +420,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 4,
+          "value": 1,
           "raw": true
         }
       ],

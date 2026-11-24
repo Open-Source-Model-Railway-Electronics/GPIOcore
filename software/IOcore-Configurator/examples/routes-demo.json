@@ -90,22 +90,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 14,
-      "pinB": 15,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 15,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Entry signal",
       "index": 4
@@ -356,7 +358,7 @@
         },
         {
           "output": 4,
-          "value": 2,
+          "value": 1,
           "raw": true,
           "delay": 20
         },
@@ -396,7 +398,7 @@
         },
         {
           "output": 4,
-          "value": 1,
+          "value": 8,
           "raw": true,
           "delay": 3
         }

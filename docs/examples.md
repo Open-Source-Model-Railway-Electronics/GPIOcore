@@ -50,7 +50,8 @@ Open them with **File → Open example…**: change what you like and save under
 sound file that lasts longer than the crossing is closed. The timings of the German and Belgian crossings are a
 good-looking guess, not taken from a rulebook.
 
-**Signals:** a normal turnout command shows red (curved) or green (straight). Any other aspect with DCC extended:
+**Signals:** lamps A green, B yellow, C white, **D red**: red (stop) is always on D, also on a 2- or 3-lamp signal
+(A + D, or A + B + D). A normal turnout command shows red (curved) or green (straight). Any other aspect with DCC extended:
 lamp A = 1, B = 2, C = 4, D = 8, added up (flashing: 16, 32, 64, 128). Yellow on a 3-lamp signal = 2. The
 **Aspect numbers** button of the signal works it out for you.
 

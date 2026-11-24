@@ -116,8 +116,8 @@ fixed 1 Hz. Commands to it are ignored: inputs (toggle / absolute, own values), 
 | `data[3]` | 0–3 | input index (0–15) of the own block detector |
 | `data[3]` | 4–7 | input index of the next block detector; the same as the own block = no next block |
 
-Example: own block = input 3, next block = input 9, occupied = lamp C (`0x04`), next occupied = lamp B
-(`0x02`), free = lamp A (`0x01`): `data` = `04 02 01 93`. Without a next block (own = 5): `data[3]` = `0x55`.
+Example: own block = input 3, next block = input 9, occupied = lamp D, red (`0x08`), next occupied = lamp B
+(`0x02`), free = lamp A (`0x01`): `data` = `08 02 01 93`. By convention red (stop) is always lamp D. Without a next block (own = 5): `data[3]` = `0x55`.
 
 Until 2026-11-16 this was a mode of the 4-aspect signal (type 10, `data[3]` bit7, with lamp numbers in
 `data[2]`/`data[3]`). That mode is removed: type 10 is a manual signal again, and the GUI loads such a signal

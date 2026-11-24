@@ -101,7 +101,7 @@ checksum : XOR of command and all payload bytes</code></pre>
 <tr><td><code>data[3]</code></td><td>0–3</td><td>input index (0–15) of the own block detector</td></tr>
 <tr><td><code>data[3]</code></td><td>4–7</td><td>input index of the next block detector; the same as the own block = no next block</td></tr>
 </tbody></table>
-<p>Example: own block = input 3, next block = input 9, occupied = lamp C (<code>0x04</code>), next occupied = lamp B (<code>0x02</code>), free = lamp A (<code>0x01</code>): <code>data</code> = <code>04 02 01 93</code>. Without a next block (own = 5): <code>data[3]</code> = <code>0x55</code>.</p>
+<p>Example: own block = input 3, next block = input 9, occupied = lamp D, red (<code>0x08</code>), next occupied = lamp B (<code>0x02</code>), free = lamp A (<code>0x01</code>): <code>data</code> = <code>08 02 01 93</code>. By convention red (stop) is always lamp D. Without a next block (own = 5): <code>data[3]</code> = <code>0x55</code>.</p>
 <p>Until 2026-11-16 this was a mode of the 4-aspect signal (type 10, <code>data[3]</code> bit7, with lamp numbers in <code>data[2]</code>/<code>data[3]</code>). That mode is removed: type 10 is a manual signal again, and the GUI loads such a signal from an old board file as a manual signal (<code>data[2]</code> = <code>data[3]</code> = 0).</p>
 <p>**Servo as semaphore arm (type 11, <code>data[3]</code> bit7).** The servo follows input <code>data[3] &amp; 0x0F</code>: occupied → state 0 (curved = arm at stop), free → state 1 (straight = clear); bit6 swaps them. It moves at its own speed through the normal state change (and reports it like any state change); checked every 50 ms.</p>
 <table><thead><tr><th><code>data[3]</code> bits</th><th>Meaning</th></tr></thead><tbody>

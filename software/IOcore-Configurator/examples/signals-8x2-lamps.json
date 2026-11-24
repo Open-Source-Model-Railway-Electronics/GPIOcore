@@ -14,22 +14,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 3,
-      "pinB": 4,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 4,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 1",
       "index": 0
@@ -37,22 +39,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 5,
-      "pinB": 6,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 6,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 2",
       "index": 1
@@ -60,22 +64,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 7,
-      "pinB": 8,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 8,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 3",
       "index": 2
@@ -83,22 +89,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 9,
-      "pinB": 10,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 10,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 4",
       "index": 3
@@ -106,22 +114,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 11,
-      "pinB": 12,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 12,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 5",
       "index": 4
@@ -129,22 +139,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 14,
-      "pinB": 15,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 15,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 6",
       "index": 5
@@ -152,22 +164,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 16,
-      "pinB": 17,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 17,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 7",
       "index": 6
@@ -175,22 +189,24 @@
     {
       "type": "fourToneSignal",
       "pinA": 18,
-      "pinB": 19,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 19,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        1,
+        8,
         10,
         0,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Signal 8",
       "index": 7
@@ -349,11 +365,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -368,11 +384,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -387,11 +403,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -406,11 +422,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -425,11 +441,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -444,11 +460,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -463,11 +479,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],
@@ -482,11 +498,11 @@
       "route": [],
       "values": [
         {
-          "value": 1,
+          "value": 8,
           "raw": true
         },
         {
-          "value": 2,
+          "value": 1,
           "raw": true
         }
       ],

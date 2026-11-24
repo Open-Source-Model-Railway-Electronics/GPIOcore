@@ -410,8 +410,8 @@ void OutputEditor::buildUi()
         case Pwm:            m_cfg.data = { { 128, 0, 0, 0 } };   break;
         case FourToneSignal: m_cfg.data[2] = m_cfg.data[3] = 0;  // keep the aspect the board has
                              break;
-        case BlockSignal:    // own block = the first sensor input, no next block; red C / yellow B / green A
-            m_cfg.data = { { 0x04, 0x02, 0x01, 0 } };
+        case BlockSignal:    // own block = the first sensor input, no next block; red D / yellow B / green A
+            m_cfg.data = { { 0x08, 0x02, 0x01, 0 } };
             m_cfg.setBlockInputs(qMax(0, int(m_inputTypes.indexOf(quint8(Sensor)))), -1);
             break;
         case SoundEffect:    m_cfg.data = { { 0, 0, 0, 0 } };     // the input chooses the track

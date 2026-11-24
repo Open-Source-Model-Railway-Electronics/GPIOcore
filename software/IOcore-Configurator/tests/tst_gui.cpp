@@ -1293,20 +1293,20 @@ private slots:
         InputConfig sensor = view->board().inputs[4];
         sensor.type = Sensor; sensor.pin = 19; sensor.address = AddrNone;
         emit ied->changed(4, sensor);
-        // default lamp colours: A green, B yellow, C red, D white
+        // default lamp colours: A green, B yellow, C white, D red
         QCOMPARE(Ui::lampColor(OutputConfig(), 0), QColor(0x22, 0xC5, 0x5E));
         QCOMPARE(Ui::lampColor(OutputConfig(), 1), QColor(0xFA, 0xCC, 0x15));
-        QCOMPARE(Ui::lampColor(OutputConfig(), 2), QColor(0xEF, 0x44, 0x44));
-        QCOMPARE(Ui::lampColor(OutputConfig(), 3), QColor(0xF8, 0xFA, 0xFC));
+        QCOMPARE(Ui::lampColor(OutputConfig(), 3), QColor(0xEF, 0x44, 0x44));   // D = red (stop)
+        QCOMPARE(Ui::lampColor(OutputConfig(), 2), QColor(0xF8, 0xFA, 0xFC));   // C = white
 
         QComboBox *type = comboWith(oed, outputTypeName(SingleSteady));
         QVERIFY(type);
         type->setCurrentIndex(type->findData(int(BlockSignal)));
         QCOMPARE(type->currentText(), QStringLiteral("Block signal"));
-        // defaults: own block = the first sensor input, no next block; occupied C, next occupied B, free A
+        // defaults: own block = the first sensor input, no next block; occupied D (red), next occupied B, free A
         const OutputConfig sig = view->board().outputs[0];
         QCOMPARE(int(sig.type), int(BlockSignal));
-        QCOMPARE(sig.data, (std::array<quint8, 4>{ { 0x04, 0x02, 0x01, 0x44 } }));
+        QCOMPARE(sig.data, (std::array<quint8, 4>{ { 0x08, 0x02, 0x01, 0x44 } }));
         QCOMPARE(sig.blockOwn(), 4);
         QCOMPARE(sig.blockNext(), -1);
         auto visibleCombo = [oed](const QString &first) -> QComboBox * {
@@ -1323,7 +1323,7 @@ private slots:
         for (QSpinBox *b : oed->findChildren<QSpinBox *>())
             if (b->isVisibleTo(oed) && b->prefix() == QLatin1String("aspect ")) aspects << b;
         QCOMPARE(aspects.size(), 3);
-        QCOMPARE(aspects[0]->value(), 4);
+        QCOMPARE(aspects[0]->value(), 8);                    // red = lamp D
         QCOMPARE(aspects[1]->value(), 2);
         QCOMPARE(aspects[2]->value(), 1);
         QVERIFY(aspects[0]->isEnabled() && !aspects[1]->isEnabled() && aspects[2]->isEnabled());   // no next block

@@ -14,22 +14,24 @@
     {
       "type": "blockSignal",
       "pinA": 3,
-      "pinB": 4,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 4,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
+        8,
+        8,
         1,
-        1,
-        2,
         0
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Main signal 1",
       "index": 0
@@ -45,14 +47,16 @@
       "relayC": null,
       "state": 0,
       "data": [
-        1,
-        1,
         2,
+        2,
+        1,
         0
       ],
       "lampColors": [
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Distant signal 1",
       "index": 1
@@ -60,22 +64,24 @@
     {
       "type": "blockSignal",
       "pinA": 7,
-      "pinB": 8,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 8,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
+        8,
+        8,
         1,
-        1,
-        2,
         17
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Main signal 2",
       "index": 2
@@ -91,14 +97,16 @@
       "relayC": null,
       "state": 0,
       "data": [
-        1,
-        1,
         2,
+        2,
+        1,
         17
       ],
       "lampColors": [
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Distant signal 2",
       "index": 3
@@ -106,22 +114,24 @@
     {
       "type": "blockSignal",
       "pinA": 11,
-      "pinB": 12,
+      "pinB": null,
       "pinC": null,
-      "pinD": null,
+      "pinD": 12,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
+        8,
+        8,
         1,
-        1,
-        2,
         34
       ],
       "lampColors": [
-        "#e53935",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Main signal 3",
       "index": 4
@@ -137,14 +147,16 @@
       "relayC": null,
       "state": 0,
       "data": [
-        1,
-        1,
         2,
+        2,
+        1,
         34
       ],
       "lampColors": [
-        "#fdd835",
-        "#43a047"
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
       ],
       "name": "Distant signal 3",
       "index": 5

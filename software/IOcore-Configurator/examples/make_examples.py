@@ -14,8 +14,11 @@ ABOUT = ("IOcore board file. 'board' = settings stored on the board; outputs[i] 
          "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. "
          "See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.")
 
-RED, YELLOW, GREEN, WHITE = "#e53935", "#fdd835", "#43a047", "#f5f5f5"
+RED, YELLOW, GREEN, WHITE = "#ef4444", "#facc15", "#22c55e", "#f8fafc"
 LAMP_A, LAMP_B, LAMP_C, LAMP_D = 0x01, 0x02, 0x04, 0x08      # aspect: bits 0-3 lamp on, bits 4-7 flashing
+# Lamps by convention: A green, B yellow, C white, D red. Red (stop) is always D, also on a signal with fewer
+# lamps: on the block PCB, D also switches the relay that cuts the track in front of the signal.
+COLORS = (GREEN, YELLOW, WHITE, RED)
 
 
 def out(type_="notInUse", a=None, b=None, c=None, d=None, ra=None, rb=None, rc=None, data=(0, 0, 0, 0), name="",
@@ -120,19 +123,25 @@ save("coil-decoder-5-unifrog.json", board("Coils unifrog",
       for k in range(5)], dcc_inputs(5)))
 
 # ── Light signals: a normal turnout command gives red (curved) or green (straight), DCC extended any aspect ──
-def signals(n, lamps, colors, red, green, label):
-    outs = []
+def signal_pins(pins, used):
+    """The next pins on the lamps that are used ("ABD": A, B and D), the others not in use."""
+    it = iter(pins)
+    return [next(it) if lamp in used else None for lamp in "ABCD"]
+
+
+def signals(n, used, label):
+    outs, w = [], len(used)
     for k in range(n):
-        p = PINS[lamps * k: lamps * k + lamps] + [None] * (4 - lamps)
-        outs.append(out("fourToneSignal", *p, data=(red, 10, 0, 0), lamps=colors, name=f"Signal {k + 1}"))
-    ins = [inp("latching", k + 1, None, k, values=(red, green), name=f"Signal {k + 1} (DCC {k + 1})")
+        outs.append(out("fourToneSignal", *signal_pins(PINS[w * k: w * k + w], used), data=(LAMP_D, 10, 0, 0),
+                        lamps=COLORS, name=f"Signal {k + 1}"))
+    ins = [inp("latching", k + 1, None, k, values=(LAMP_D, LAMP_A), name=f"Signal {k + 1} (DCC {k + 1})")
            for k in range(n)]
     return board(label, outs, ins)
 
 
-save("signals-8x2-lamps.json", signals(8, 2, (RED, GREEN), LAMP_A, LAMP_B, "Signals 2-lamp"))
-save("signals-5x3-lamps.json", signals(5, 3, (RED, YELLOW, GREEN), LAMP_A, LAMP_C, "Signals 3-lamp"))
-save("signals-4x4-lamps.json", signals(4, 4, (RED, YELLOW, GREEN, WHITE), LAMP_A, LAMP_C, "Signals 4-lamp"))
+save("signals-8x2-lamps.json", signals(8, "AD", "Signals 2-lamp"))       # A green, D red
+save("signals-5x3-lamps.json", signals(5, "ABD", "Signals 3-lamp"))      # A green, B yellow, D red
+save("signals-4x4-lamps.json", signals(4, "ABCD", "Signals 4-lamp"))     # A green, B yellow, C white, D red
 
 # ── Day and night with RGBW and sound ────────────────────────────────────────────────────────────────────────
 # Colours after the black-body colour of daylight: dawn ~1500 K (pink-red), morning ~3000 K (warm gold),
@@ -242,21 +251,21 @@ def detectors(pins, first=1):
 
 
 # 4 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
-# Block 5 is the first block of the next board, on A6 (occupied = below 512).
-outs = [out("blockSignal", *PINS[3 * k: 3 * k + 3], data=block_data(LAMP_A, LAMP_B, LAMP_C, k, k + 1),
-            lamps=(RED, YELLOW, GREEN), name=f"Signal block {k + 1}") for k in range(4)]
+# Lamps A green, B yellow, D red. Block 5 is the first block of the next board, on A6 (occupied = below 512).
+outs = [out("blockSignal", *signal_pins(PINS[3 * k: 3 * k + 3], "ABD"), data=block_data(LAMP_D, LAMP_B, LAMP_A, k, k + 1),
+            lamps=COLORS, name=f"Signal block {k + 1}") for k in range(4)]
 ins = detectors(PINS[12:16]) + [inp("sensor", None, None, name="Block 5 (next board) occupied",
                                     analog={"mode": "below", "channel": 6, "threshold": 512})]
 save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
 
-# Main signals (red / green) with their distant signals (yellow / green), blocks not linked:
+# Main signals (A green, D red) with their distant signals (A green, B yellow), blocks not linked:
 # the distant signal shows what the main signal ahead shows, from the same detector.
 outs = []
 for k in range(3):
     p = PINS[4 * k: 4 * k + 4]
-    outs += [out("blockSignal", p[0], p[1], data=block_data(LAMP_A, LAMP_A, LAMP_B, k), lamps=(RED, GREEN),
+    outs += [out("blockSignal", *signal_pins(p[0:2], "AD"), data=block_data(LAMP_D, LAMP_D, LAMP_A, k), lamps=COLORS,
                  name=f"Main signal {k + 1}"),
-             out("blockSignal", p[2], p[3], data=block_data(LAMP_A, LAMP_A, LAMP_B, k), lamps=(YELLOW, GREEN),
+             out("blockSignal", *signal_pins(p[2:4], "AB"), data=block_data(LAMP_B, LAMP_B, LAMP_A, k), lamps=COLORS,
                  name=f"Distant signal {k + 1}")]
 save("block-signals-main-distant.json", board("Block main+dist", outs, detectors(PINS[12:15])))
 
@@ -276,13 +285,13 @@ save("routes-demo.json", board("Routes demo",
       out("servo", 6, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),
       out("doublePulse", 8, 9, data=COIL, name="Turnout 3 (coils)"),
       out("doublePulse", 10, 11, data=COIL, name="Turnout 4 (coils)"),
-      out("fourToneSignal", 14, 15, data=(LAMP_A, 10, 0, 0), lamps=(RED, GREEN), name="Entry signal"),
+      out("fourToneSignal", 14, None, None, 15, data=(LAMP_D, 10, 0, 0), lamps=COLORS, name="Entry signal"),
       out("singleSteady", 12, name="Platform lamp"),
       out("servo", 18, data=(30, 150, 10, 0), name="Crane")],
      [inp("momentary", 1, 16, 0, name="Turnout 1 button (DCC 1)"),
       inp("latching", 2, None, 1, name="Turnout 2 (DCC 2)"),
-      inp("route", 10, 17, route=[step(0, 1), step(1, 0), step(2, 1, delay=5), step(4, LAMP_B, True, 20),
+      inp("route", 10, 17, route=[step(0, 1), step(1, 0), step(2, 1, delay=5), step(4, LAMP_A, True, 20),
                                   step(6, 45, True, 10), step(6, 135, True)], name="Entry track 1 (DCC 10)"),
-      inp("route", 11, None, route=[step(0, 0), step(3, 1), step(4, LAMP_A, True)], name="Back to normal (DCC 11)"),
+      inp("route", 11, None, route=[step(0, 0), step(3, 1), step(4, LAMP_D, True)], name="Back to normal (DCC 11)"),
       inp("latching", 3, None, 5, name="Platform lamp (DCC 3)"),
       inp("momentary", None, 19, 6, name="Crane button")], timing=True))
