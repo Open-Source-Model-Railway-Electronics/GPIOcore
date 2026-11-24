@@ -3,8 +3,10 @@
  * Press a start and a stop button together and the controller sets the route: it sends the turnout and
  * signal commands of that route over the board link (TX) to the IOcore decoders.
  *
- * Done:   serial link with the NX editor (PROTOCOL.md), board settings, routes in an I2C EEPROM (24LC256).
- * Later:  the button matrix (8 x 8 with diodes, up to 64 buttons) and the route code (state machine).
+ * - serial link with the NX editor (PROTOCOL.md), board settings, routes in an I2C EEPROM (24LC256)
+ * - a button matrix of 8 x 8 with diodes (up to 64 buttons), one row per millisecond (buttonMatrix)
+ * - the NX flow as a state machine: start button, stop button, find the route, set it (nxStateMachine)
+ * - an ERROR message and a fast blinking LED when the route EEPROM or the I2C bus is not OK
  *
  * The serial line works as on IOcore: after a reset the editor has 5 s to say HELLO (115200 baud).
  * Without HELLO the line becomes the board link (9600 baud) until the next reset.
@@ -19,10 +21,13 @@
 #include "config.h"
 #include "messageParser.h"
 #include "routeStore.h"
+#include "buttonMatrix.h"
+#include "nxStateMachine.h"
 
 NmraDcc         dcc ;
 Transceiver     transceiver ;
 Timer           tick ;                      // 50 ms
+Timer           scan ;                      // 1 ms: one row of the button matrix
 BoardSettings   board ;
 uint8_t         configSession     = 0 ;     // 1 after HELLO
 uint8_t         serialIsIO        = 0 ;     // 1 when no HELLO came within the serial window: board link mode
@@ -88,6 +93,33 @@ void linkSend( uint8_t extended, uint8_t address, uint8_t value, uint8_t hops )
 }
 
 
+// ── Messages to the editor that it did not ask for (only in a session) ───────
+void reportError( uint8_t error )
+{
+    if( !configSession || serialIsIO || error == ERROR_NONE ) return ;
+    Message m ;
+    m.command    = OPCODE_ERROR ;
+    m.payload[0] = error ;
+    transceiver.sendMessage( &m ) ;
+}
+
+void reportRoute( uint8_t k1, uint8_t k2, uint8_t result )
+{
+    if( !configSession || serialIsIO ) return ;
+    Message m ;
+    m.command    = OPCODE_ROUTE_EVENT ;
+    m.payload[0] = k1 ;
+    m.payload[1] = k2 ;
+    m.payload[2] = result ;
+    transceiver.sendMessage( &m ) ;
+}
+
+void statusLed()                                // every 50 ms: a store error blinks the LED at 4 Hz
+{
+    if( routeStoreError() != ERROR_NONE ) digitalWrite( STATUS_LED_PIN, ( millis() / 125 ) & 1 ) ;
+}
+
+
 // ── DCC (input on D2) ───────────────────────────────────────────────────────
 // Later: e.g. start a route from the command station, or follow turnout positions for the panel.
 void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t outputPower )
@@ -110,10 +142,12 @@ void setup()
     dcc.init( MAN_ID_DIY, 11, FLAGS_OUTPUT_ADDRESS_MODE | FLAGS_DCC_ACCESSORY_DECODER, 0 ) ;
 
     boardBegin() ;
-    routesBegin() ;
+    routesBegin() ;                             // an error shows on the LED, and goes to the editor after HELLO
+    matrixBegin() ;
 
     pinMode( STATUS_LED_PIN, OUTPUT ) ;
     tick.set( TIMER_BLEEP, 50 ) ;
+    scan.set( TIMER_BLEEP, 1 ) ;
 }
 
 void loop()
@@ -122,9 +156,13 @@ void loop()
 
     dcc.process() ;
 
+    if( scan.update( 1 ) ) matrixUpdate() ;      // one row per millisecond
+
+    nxStateMachine() ;
+
     if( tick.update( 1 ) )
     {
         serialCheck() ;
-        // later: buttonMatrix.update() and the route state machine
+        statusLed() ;
     }
 }

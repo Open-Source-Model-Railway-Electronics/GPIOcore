@@ -21,9 +21,17 @@ void sendHelloReply()
     m.payload[1] = MAX_ROUTE_ENTRIES ;
     m.payload[2] = capacity & 0xFF ;
     m.payload[3] = capacity >> 8 ;
-    m.payload[4] = HELLO_BOARD | HELLO_NX_CONTROLLER ;
+    m.payload[4] = HELLO_BOARD | HELLO_NX_CONTROLLER | ( routeStoreError() ? HELLO_STORE_ERROR : 0 ) ;
     transceiver.sendMessage( &m ) ;
 }
+
+static void failed( uint8_t nack )      // a route message failed: NACK, and tell what is wrong
+{
+    transceiver.nack = nack ;
+    if( routeStoreError() ) reportError( routeStoreError() ) ;
+}
+
+static uint8_t validButton( uint8_t b ) { return b >= 1 && b <= MAX_BUTTONS ; }
 
 OPCODE( OPCODE_REQ_VERSION )
 {
@@ -34,6 +42,7 @@ OPCODE( OPCODE_HELLO )
 {
     configSession = 1 ;
     sendHelloReply() ;
+    if( routeStoreError() ) reportError( routeStoreError() ) ;
 }
 
 // ── Board settings: the same message as IOcore ───────────────────────────────
@@ -89,15 +98,15 @@ OPCODE( OPCODE_GET_ROUTE )
     uint16_t route = msg->payload[0] | msg->payload[1] << 8 ;
     uint8_t  first = msg->payload[2] ;
     uint8_t  header[ ROUTE_HEADER_BYTES ] ;
-    if( route >= routeCount() )                                        { transceiver.nack = NACK_INVALID ;   return ; }
-    if( !readRouteBytes( route, 0, header, ROUTE_HEADER_BYTES ) )     { transceiver.nack = NACK_NO_EEPROM ; return ; }
+    if( route >= routeCount() )                                        { transceiver.nack = NACK_INVALID ; return ; }
+    if( !readRouteBytes( route, 0, header, ROUTE_HEADER_BYTES ) )     { failed( NACK_NO_EEPROM ) ;        return ; }
 
     uint8_t total = header[2] ;
     uint8_t n     = first < total ? total - first : 0 ;
     if( n > ROUTE_CHUNK_ENTRIES ) n = ROUTE_CHUNK_ENTRIES ;
     if( n && !readRouteBytes( route, ROUTE_HEADER_BYTES + ENTRY_BYTES * first, &msg->payload[7], ENTRY_BYTES * n ) )
     {
-        transceiver.nack = NACK_NO_EEPROM ;
+        failed( NACK_NO_EEPROM ) ;
         return ;
     }
     msg->command    = OPCODE_SET_ROUTE ;
@@ -112,8 +121,9 @@ OPCODE( OPCODE_GET_ROUTE )
 }
 
 // <len> <route lo> <route hi> <k1> <k2> <total> <first> <entry ...>
-// first = 0 writes the header (and adds the route when it is the next free number); the entries are
-// written in place, so a route of up to 20 entries arrives in chunks of 8.
+// first = 0 writes the header and the index entry (and adds the route when it is the next free number);
+// the entries are written in place, so a route of up to 20 entries arrives in chunks of 8.
+// Buttons 1-64; k2 = 255 for a route with one button.
 OPCODE( OPCODE_SET_ROUTE )
 {
     uint8_t  len   = msg->payload[0] ;
@@ -124,20 +134,26 @@ OPCODE( OPCODE_SET_ROUTE )
     uint16_t count = routeCount() ;
 
     if( len < 7 || ( len - 7 ) % ENTRY_BYTES || total > MAX_ROUTE_ENTRIES || first + n > total
-     || msg->payload[3] == NO_BUTTON || route > count )                { transceiver.nack = NACK_INVALID ;   return ; }
-    if( route >= routeCapacity() )                                     { transceiver.nack = routeCapacity() ? NACK_FULL : NACK_NO_EEPROM ; return ; }
+     || !validButton( msg->payload[3] ) || !( validButton( msg->payload[4] ) || msg->payload[4] == NO_BUTTON )
+     || route > count )                                                { transceiver.nack = NACK_INVALID ; return ; }
+    if( routeCapacity() == 0 )                                         { failed( NACK_NO_EEPROM ) ;        return ; }
+    if( route >= routeCapacity() )                                     { transceiver.nack = NACK_FULL ;    return ; }
 
     if( first == 0 && !writeRouteBytes( route, 0, &msg->payload[3], ROUTE_HEADER_BYTES ) )
     {
-        transceiver.nack = NACK_NO_EEPROM ;
+        failed( NACK_NO_EEPROM ) ;
         return ;
     }
     if( n && !writeRouteBytes( route, ROUTE_HEADER_BYTES + ENTRY_BYTES * first, &msg->payload[7], ENTRY_BYTES * n ) )
     {
-        transceiver.nack = NACK_NO_EEPROM ;
+        failed( NACK_NO_EEPROM ) ;
         return ;
     }
-    if( first == 0 && route == count ) setRouteCount( count + 1 ) ;   // a new route at the end
+    if( first == 0 )
+    {
+        setRouteKeys( route, msg->payload[3], msg->payload[4] ) ;     // the index: buttons -> page
+        if( route == count ) setRouteCount( count + 1 ) ;             // a new route at the end
+    }
 }
 
 #undef OPCODE
