@@ -6,7 +6,8 @@
   var C = NX.COLORS = {
     bg: '#14181d', grid: '#232a33', gridSim: '#181d23', track: '#e6e9ee', dim: '#4b535e',
     route: '#35d07f', preview: '#5fa8ff', held: '#ffd23f', button: '#2f6fd6',
-    select: '#ff9f1c', hover: '#3a4552', label: '#8fa3b8', record: '#ff9f1c'
+    select: '#ff9f1c', hover: '#3a4552', label: '#8fa3b8', record: '#ff9f1c',
+    open: '#ff5a5a', ok: '#35d07f', bad: '#ff5a5a', rubber: '#5fa8ff'
   };
 
   // Pixel position of an edge point (d = 0..7) or of the cell centre (d < 0).
@@ -71,6 +72,12 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(label, m[0], m[1] + 0.5);
     }
+    if (t.type === 'signal') drawSignal(ctx, t, cs, o);
+    if (o && o.labels && t.type === 'signal') {
+      ctx.font = Math.round(cs * 0.25) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = C.label;
+      ctx.fillText('S' + (t.addr1 == null ? '?' : t.addr1), t.x * cs + 2, t.y * cs + 1);
+    }
     if (o && o.labels && NX.isSwitch(t)) {
       var txt = (t.addr1 == null ? '?' : t.addr1) +
         (t.type === 'dslip' ? '/' + (t.addr2 == null ? '?' : t.addr2) : '');
@@ -79,6 +86,38 @@
       ctx.fillText(txt, t.x * cs + 2, t.y * cs + 1);
     }
   };
+
+  // A signal: a small arrow on the track for the direction it applies to, and the signal head on the
+  // right-hand side of that direction. In the simulation the lamps show the aspect (default: lamp A).
+  function drawSignal(ctx, t, cs, o) {
+    var d = NX.signalTravelDir(t), side = (d + 2) % 8, m = pt(t.x, t.y, -1, cs);
+    var ux = NX.DX[d], uy = NX.DY[d], ul = Math.sqrt(ux * ux + uy * uy); ux /= ul; uy /= ul;
+    var sx = NX.DX[side], sy = NX.DY[side], sl = Math.sqrt(sx * sx + sy * sy); sx /= sl; sy /= sl;
+    var a = cs * 0.13;                                   // arrow on the track
+    ctx.fillStyle = C.track;
+    ctx.beginPath();
+    ctx.moveTo(m[0] + ux * a * 1.3, m[1] + uy * a * 1.3);
+    ctx.lineTo(m[0] - ux * a + sx * a, m[1] - uy * a + sy * a);
+    ctx.lineTo(m[0] - ux * a - sx * a, m[1] - uy * a - sy * a);
+    ctx.closePath(); ctx.fill();
+    var lamps = t.lamps || 3, colors = t.colors || NX.signalDefaults(lamps).colors, r = cs * 0.075;
+    var hx = m[0] + sx * cs * 0.3, hy = m[1] + sy * cs * 0.3;   // head, lamps along the travel direction
+    var len = (lamps - 1) * r * 2.3;
+    ctx.strokeStyle = C.track; ctx.lineWidth = Math.max(1, cs * 0.035);
+    ctx.beginPath(); ctx.moveTo(m[0] + sx * cs * 0.12, m[1] + sy * cs * 0.12); ctx.lineTo(hx, hy); ctx.stroke();
+    var aspect = o && o.addrState && o.addrState[t.addr1] != null ? o.addrState[t.addr1] : (o && o.sim ? 1 : null);
+    var blinkOn = Math.floor(Date.now() / 500) % 2 === 0;
+    for (var k = 0; k < lamps; k++) {
+      var off = -len / 2 + k * r * 2.3, lx = hx - ux * off, ly = hy - uy * off;
+      var state = aspect == null ? 1 : NX.lampState(aspect, k);
+      ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#05070a'; ctx.fill();
+      var lit = aspect == null ? 0.45 : (state === 1 || (state === 2 && blinkOn)) ? 1 : 0.12;
+      ctx.globalAlpha = lit; ctx.fillStyle = NX.LAMP_COLORS[colors[k]] || '#888';
+      ctx.beginPath(); ctx.arc(lx, ly, r * 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
 
   NX.drawTile = function (ctx, t, cs, o) {
     NX.drawTileTrack(ctx, t, cs, o);
@@ -124,18 +163,32 @@
     ctx.stroke();
 
     var tiles = NX.allTiles(L);
-    var opt = { addrState: o.addrState, record: o.recordAddrs, held: o.held, labels: o.mode === 'edit' };
+    var opt = { addrState: o.addrState, record: o.recordAddrs, held: o.held, labels: o.mode === 'edit', sim: o.mode === 'sim' };
     tiles.forEach(function (t) { NX.drawTileTrack(ctx, t, cs, opt); });
     if (o.highlight && o.highlight.path) drawHighlight(ctx, L, o.highlight.path, cs, o.highlight.color);
     tiles.forEach(function (t) { NX.drawTileDeco(ctx, t, cs, opt); });
 
-    if (o.ghost && o.hover && !NX.getTile(L, o.hover.x, o.hover.y)) {
-      ctx.save(); ctx.globalAlpha = 0.35;
-      NX.drawTile(ctx, { x: o.hover.x, y: o.hover.y, type: o.ghost.type, rot: o.ghost.rot, button: null }, cs, { addrState: {} });
-      ctx.restore();
+    if (o.openEnds) {                                    // track ends that connect to nothing
+      ctx.fillStyle = C.open;
+      o.openEnds.forEach(function (e) {
+        var p = pt(e.x, e.y, e.d, cs);
+        ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, cs * 0.08), 0, Math.PI * 2); ctx.fill();
+      });
     }
-    if (o.hover) cellRect(ctx, o.hover, cs, C.hover, 1);
-    if (o.selected) cellRect(ctx, o.selected, cs, C.select, 2);
+    (o.selection || []).forEach(function (c) { cellRect(ctx, c, cs, C.select, 2); });
+    if (o.rubber) {
+      var r = o.rubber;
+      ctx.strokeStyle = C.rubber; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(r.x0 * cs + 1, r.y0 * cs + 1, (r.x1 - r.x0 + 1) * cs - 2, (r.y1 - r.y0 + 1) * cs - 2);
+      ctx.setLineDash([]);
+    }
+    if (o.ghosts && o.ghosts.tiles.length) {             // what is being dragged or pasted
+      ctx.save(); ctx.globalAlpha = 0.55;
+      o.ghosts.tiles.forEach(function (g) { NX.drawTile(ctx, g, cs, { addrState: {}, labels: false }); });
+      ctx.restore();
+      o.ghosts.tiles.forEach(function (g) { cellRect(ctx, g, cs, o.ghosts.ok ? C.ok : C.bad, 2); });
+    }
+    if (o.hover && !(o.ghosts && o.ghosts.tiles.length)) cellRect(ctx, o.hover, cs, C.hover, 1);
   };
 
   // Small preview of a tile type for the palette.

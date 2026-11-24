@@ -11,15 +11,27 @@ ze via USB naar het board.
    daar normaal onder, maar is dat bij jou niet zo, gebruik dan een lokale server
    (`python -m http.server` in deze map, dan `http://localhost:8000`) of zet de map online
    (bijv. GitHub Pages). Firefox en Safari kunnen geen USB-poort openen.
-2. **Tekenen**: kies links een onderdeel en klik of sleep in het raster.
-   - Rechtermuisknop of `R` draait 45°, `Shift+R` terug, `Delete` verwijdert.
-   - Met *Selecteer* klik je een vak aan en wijzig je rechts het adres of het knopnummer.
-   - Nieuwe wissels en knoppen krijgen automatisch het eerstvolgende vrije nummer.
+2. **Tekenen**: er is geen "geladen gereedschap" meer; je overschrijft nooit per ongeluk iets.
+   - **Slepen** uit de lijst links naar het raster zet een onderdeel neer. **Klikken** in de lijst
+     neemt het mee: klik in het raster om het neer te zetten, Shift+klik om er nog een te zetten.
+   - Tijdens het slepen of meenemen draai je met **← →**, **R** of het muiswiel.
+   - **Klik** een onderdeel om het te kiezen (rechts de eigenschappen), **sleep** het om het te
+     verplaatsen (groen = vrij, rood = bezet). **Ctrl+klik** zet er meer bij.
+   - **Slepen over leeg raster** kiest een blok. Klik daarna een onderdeel in de lijst om de lege
+     vakken te vullen (Shift+klik: alles overschrijven).
+   - **Shift+klik** trekt recht spoor vanaf het vorige stuk: horizontaal, verticaal of 45° schuin.
+   - **Ctrl+C / X / V**: kopiëren, knippen, plakken (het geplakte blok hangt aan de muis; wissels,
+     seinen en knoppen krijgen nieuwe nummers). **Ctrl+A**: alles. **Delete**: weg.
+     **Pijltjes**: de selectie één vak verschuiven. **R / Shift+R / rechtermuisknop**: draaien.
+   - **Ctrl+Z / Ctrl+Y** (of ↶ ↷ bovenaan): alles ongedaan maken en opnieuw doen, ook routes,
+     seinbeelden en een geopend bestand.
+   - Een **rood stipje** is een spooreinde dat nergens op aansluit.
+   - Nieuwe wissels, seinen en knoppen krijgen automatisch het eerstvolgende vrije nummer.
 3. **Routes** worden na elke wijziging automatisch berekend. Rechts staat de lijst:
    - muis boven een route = route blauw in het plan;
    - ▶ = route in de simulatie stellen, ✎ = met de hand aanpassen, ✕ = verbergen/verwijderen;
    - *+ Nieuwe route* maakt een handmatige route, ook voor één knop (stopknop "geen").
-   - Tijdens het bewerken klik je in het plan op wissels: 0 → 1 → weg.
+   - Tijdens het bewerken klik je in het plan op wissels (0 → 1 → weg) en op seinen (erin / eruit).
 4. **Simuleren**: klik een knop (blijft geel vastgehouden), daarna een tweede knop. De route wordt
    gesteld en kort groen getoond. Dezelfde knop nog een keer = enkele-knop-route. Klik op een
    wissel om hem met de hand om te zetten. `Esc` laat een knop los.
@@ -32,12 +44,42 @@ ze via USB naar het board.
 Op de pc hoeft niets geïnstalleerd te worden behalve Chrome/Edge en, als Windows hem niet zelf
 vindt, de CH340-driver van WCH.
 
+## Seinen
+
+Een sein is een recht stuk spoor met een sein eraan. Het **pijltje op het spoor** wijst de rijrichting
+aan waarvoor het geldt (draaien met R). Eigenschappen: adres (een eigen adres, niet dat van een
+wissel), 2–4 lampen met hun kleuren, en het **beeld in de route**.
+
+- Elke route die in de richting van het pijltje langs het sein rijdt, krijgt het sein **automatisch**,
+  ná de wissels, met het beeld in de route. A → B en B → A zijn aparte routes en kunnen dus elk
+  hun eigen seinen en beelden hebben.
+- In de routelijst staat elk sein met zijn lampjes: **klik een lampje** om het uit / aan /
+  knipperend te zetten. Zo'n eigen beeld blijft bewaard, ook als je het plan verder tekent en de
+  route opnieuw berekend wordt. ↺ zet het terug naar het beeld van het sein.
+- Het beeld is een DCC-extended-waarde: lamp A = 1, B = 2, C = 4, D = 8 opgeteld; knipperend 16,
+  32, 64, 128. Over de board link gaat het als extended frame.
+
+## IOcore (export)
+
+Kies bovenaan **IOcore (export)**. Dan krijgt elke route een **IO**-knop: zet zo maximaal 16 routes op
+volgorde. *Exporteer IOcore-bestand* maakt een bordbestand voor de IOcore Configurator (openen, of
+via *Bestand → Importeren* bij een bestaand board):
+
+- route 1–8 op een weerstandsladder op **A6**, 9–16 op **A7** (1 kΩ-stappen, 4k7 pull-up);
+- route *k* ook op DCC-adres *eerste adres* + *k* − 1 (standaard 201): elke richting start hem;
+- een **LED per route** op P1–P16 (single steady): aan als eerste stap, uit als laatste, dus hij brandt
+  zolang de rijweg gesteld wordt;
+- de wissels en seinen als stappen naar één uitgang **Board link (TX)**; interlocking *aan*.
+
+Een route mag op IOcore maximaal 14 wissels en seinen hebben (16 stappen met de LED), alle routes
+samen 254 stappen.
+
 ## Regels voor routes
 
 - Een route loopt van knop naar knop en gaat **nooit door een andere knop**. Langere rijwegen
   maak je door twee routes achter elkaar te zetten.
 - Zijn er meerdere wegen tussen twee knoppen, dan kiest de editor de kortste (minste vakken).
-- A → B en B → A zijn twee aparte routes (straks belangrijk voor seinbeelden).
+- A → B en B → A zijn twee aparte routes, elk met hun eigen seinen.
 - Maximaal 20 wissels per route; een Engelse wissel telt als 2 (twee adressen).
 - Adressen 1–255 (de adressen van de board link en de IOcore-decoders), knoppen 1–64
   (een matrix van 8 × 8: knop = rij × 8 + kolom + 1).
@@ -55,6 +97,7 @@ vindt, de CH340-driver van WCH.
 | `js/routes.js` | zoeken van routes (breadth-first search), route-hulpfuncties |
 | `js/render.js` | tekenen op het canvas |
 | `js/serial.js` | Web Serial-poort, nagebootst NX-Controller-board (`MockLink`), protocol-client |
+| `js/iocore.js` | export naar een IOcore-bordbestand (routeknoppen, LED per route, board link) |
 | `js/example.js` | ingebouwd voorbeeldplan (zelfde inhoud als `examples/voorbeeld.json`) |
 | `js/app.js` | gebruikersinterface: tekenen, simulatie, routelijst, bestanden, board |
 | `tests.html` + `js/tests.js` | automatische tests; open `tests.html` in de browser |

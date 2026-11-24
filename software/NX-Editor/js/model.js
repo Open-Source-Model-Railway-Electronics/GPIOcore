@@ -38,10 +38,42 @@
         { a: 6, b: 1, set: { s1: 0, s2: 1 } },
         { a: 5, b: 2, set: { s1: 1, s2: 0 } }
       ]
-    }
+    },
+    // Signal on a straight piece of track. addr1 = its DCC address; it applies to trains running
+    // towards E (rotated with the tile). lamps / colors / aspect: see NX.signalDefaults().
+    signal: { label: 'Sein', addrs: 1, signal: true, paths: [{ a: 6, b: 2, set: {} }] }
   };
   NX.TILE_ORDER = ['straight', 'curve', 'curve90', 'end', 'button',
-    'turnoutL', 'turnoutR', 'cross45', 'cross90', 'dslip'];
+    'turnoutL', 'turnoutR', 'cross45', 'cross90', 'dslip', 'signal'];
+
+  // -- Signals --------------------------------------------------------------
+  // Aspect value (DCC extended, as on IOcore): bit k = lamp k on, bit 4+k = lamp k flashing.
+  NX.LAMP_COLORS = { red: '#e53935', yellow: '#fdd835', green: '#43a047', white: '#f5f5f5', blue: '#1e88e5' };
+  NX.LAMP_NAMES = { red: 'rood', yellow: 'geel', green: 'groen', white: 'wit', blue: 'blauw' };
+  var DEFAULT_COLORS = { 2: ['red', 'green'], 3: ['red', 'yellow', 'green'], 4: ['red', 'yellow', 'green', 'white'] };
+  NX.signalDefaults = function (lamps) {
+    var colors = DEFAULT_COLORS[lamps] || DEFAULT_COLORS[3];
+    return { lamps: colors.length, colors: colors.slice(), aspect: 1 << colors.indexOf('green') };
+  };
+  NX.signalTravelDir = function (t) { return (2 + (t.rot || 0)) % 8; };   // trains running this way see it
+  NX.lampState = function (aspect, k) { return (aspect >> (4 + k)) & 1 ? 2 : (aspect >> k) & 1; };  // 0 off, 1 on, 2 flash
+  NX.setLampState = function (aspect, k, s) {
+    aspect &= ~((1 << k) | (1 << (4 + k)));
+    return aspect | (s === 1 ? 1 << k : 0) | (s === 2 ? 1 << (4 + k) : 0);
+  };
+  NX.aspectText = function (t, aspect) {
+    var parts = [];
+    for (var k = 0; k < t.lamps; k++) {
+      var s = NX.lampState(aspect, k);
+      if (s) parts.push(NX.LAMP_NAMES[t.colors[k]] + (s === 2 ? ' knipper' : ''));
+    }
+    return parts.length ? parts.join(' + ') : 'alles uit';
+  };
+  NX.signalTile = function (layout, addr) {
+    var all = NX.allTiles(layout);
+    for (var i = 0; i < all.length; i++) if (all[i].type === 'signal' && all[i].addr1 === addr) return all[i];
+    return null;
+  };
 
   NX.toInt = function (v) {
     if (v === null || v === undefined || v === '') return NaN;
@@ -57,7 +89,8 @@
     return Object.keys(layout.tiles).map(function (k) { return layout.tiles[k]; });
   };
   NX.tileDef = function (tile) { return NX.TILE_TYPES[tile.type]; };
-  NX.isSwitch = function (tile) { return !!(tile && NX.TILE_TYPES[tile.type].addrs); };
+  NX.isSwitch = function (tile) { return !!(tile && NX.TILE_TYPES[tile.type].addrs && !NX.TILE_TYPES[tile.type].signal); };
+  NX.isSignal = function (tile) { return !!(tile && tile.type === 'signal'); };
   NX.isButton = function (tile) { return !!(tile && tile.type === 'button'); };
 
   // Paths of a tile with its rotation applied (new objects on every call).
@@ -117,8 +150,108 @@
     if (def.addrs >= 1) t.addr1 = (old && old.addr1 != null) ? old.addr1 : NX.nextFreeAddress(layout);
     if (def.addrs >= 2) t.addr2 = (old && old.addr2 != null) ? old.addr2 : NX.nextFreeAddress(layout, [t.addr1]);
     if (def.button) t.button = (old && old.button != null) ? old.button : NX.nextFreeButton(layout);
+    if (def.signal) {
+      var d = old && old.type === 'signal' ? old : NX.signalDefaults(3);
+      t.lamps = d.lamps; t.colors = d.colors.slice(); t.aspect = d.aspect;
+    }
     layout.tiles[NX.key(x, y)] = t;
     return t;
+  };
+
+  NX.copyTile = function (t) { return JSON.parse(JSON.stringify(t)); };
+
+  // -- Block operations (selection, clipboard, fill, line) -------------------
+  // Tiles of the cells "keys" (x,y) as a clipboard: positions relative to the top-left one.
+  NX.copyTiles = function (layout, keys) {
+    var tiles = keys.map(function (k) { return layout.tiles[k]; }).filter(Boolean);
+    if (!tiles.length) return null;
+    var x0 = Math.min.apply(null, tiles.map(function (t) { return t.x; }));
+    var y0 = Math.min.apply(null, tiles.map(function (t) { return t.y; }));
+    return tiles.map(function (t) { var c = NX.copyTile(t); c.dx = t.x - x0; c.dy = t.y - y0; delete c.x; delete c.y; return c; });
+  };
+
+  // Can a clipboard land with its top-left at (x, y)? Inside the grid and on free cells
+  // (cells in "ignore" count as free: the tiles that are being moved).
+  NX.canPlace = function (layout, clip, x, y, ignore) {
+    return clip.every(function (c) {
+      var nx = x + c.dx, ny = y + c.dy;
+      if (nx < 0 || ny < 0 || nx >= layout.w || ny >= layout.h) return false;
+      var k = NX.key(nx, ny);
+      return !layout.tiles[k] || !!(ignore && ignore[k]);
+    });
+  };
+
+  // Pastes a clipboard with its top-left at (x, y). Switches, signals and buttons get new free numbers
+  // (the same old number gets the same new one), so the copy never clashes. Returns the new keys.
+  NX.pasteTiles = function (layout, clip, x, y) {
+    var addrMap = {}, keys = [], extra = [];
+    function newAddr(a) {
+      if (a == null) return null;
+      if (!(a in addrMap)) { addrMap[a] = NX.nextFreeAddress(layout, extra); extra.push(addrMap[a]); }
+      return addrMap[a];
+    }
+    clip.forEach(function (c) {
+      var t = NX.copyTile(c);
+      delete t.dx; delete t.dy;
+      t.x = x + c.dx; t.y = y + c.dy;
+      if ('addr1' in t) t.addr1 = newAddr(c.addr1);
+      if ('addr2' in t) t.addr2 = newAddr(c.addr2);
+      if (t.type === 'button') t.button = null;
+      layout.tiles[NX.key(t.x, t.y)] = t;
+      keys.push(NX.key(t.x, t.y));
+    });
+    keys.forEach(function (k) {                          // buttons: the next free numbers
+      var t = layout.tiles[k];
+      if (t.type === 'button') t.button = NX.nextFreeButton(layout);
+    });
+    return keys;
+  };
+
+  // Moves tiles (keys) by dx, dy; they keep their numbers. Returns the new keys, or null if a cell is taken.
+  NX.moveTiles = function (layout, keys, dx, dy) {
+    var ignore = {}; keys.forEach(function (k) { ignore[k] = true; });
+    var tiles = keys.map(function (k) { return layout.tiles[k]; }).filter(Boolean);
+    var clip = tiles.map(function (t) { return { dx: t.x, dy: t.y }; });
+    if (!NX.canPlace(layout, clip, dx, dy, ignore)) return null;
+    tiles.forEach(function (t) { delete layout.tiles[NX.key(t.x, t.y)]; });
+    tiles.forEach(function (t) { t.x += dx; t.y += dy; layout.tiles[NX.key(t.x, t.y)] = t; });
+    return tiles.map(function (t) { return NX.key(t.x, t.y); });
+  };
+
+  // Fills a rectangle {x0,y0,x1,y1} with a tile type: empty cells only, or every cell with "overwrite".
+  NX.fillRect = function (layout, r, type, rot, overwrite) {
+    var n = 0;
+    for (var y = r.y0; y <= r.y1; y++) for (var x = r.x0; x <= r.x1; x++) {
+      if (!overwrite && NX.getTile(layout, x, y)) continue;
+      NX.placeTile(layout, x, y, type, rot); n++;
+    }
+    return n;
+  };
+
+  // Straight track from cell a (not included) to cell b: horizontal, vertical or at 45 degrees.
+  // Returns {cells, rot}, or null when b is not in line with a.
+  NX.lineCells = function (a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y, n = Math.max(Math.abs(dx), Math.abs(dy)), rot;
+    if (!n) return null;
+    if (dy === 0) rot = 0;
+    else if (dx === 0) rot = 2;
+    else if (Math.abs(dx) === Math.abs(dy)) rot = (dx > 0) === (dy > 0) ? 1 : 3;
+    else return null;
+    var cells = [], sx = Math.sign(dx), sy = Math.sign(dy);
+    for (var i = 1; i <= n; i++) cells.push({ x: a.x + sx * i, y: a.y + sy * i });
+    return { cells: cells, rot: rot };
+  };
+
+  // Track ends that connect to nothing: [{x, y, d}]
+  NX.openEnds = function (layout) {
+    var out = [];
+    NX.allTiles(layout).forEach(function (t) {
+      NX.tileEnds(t).forEach(function (d) {
+        var n = NX.getTile(layout, t.x + NX.DX[d], t.y + NX.DY[d]);
+        if (!n || NX.tileEnds(n).indexOf(NX.opp(d)) < 0) out.push({ x: t.x, y: t.y, d: d });
+      });
+    });
+    return out;
   };
 
   // Button tiles with a valid number, sorted by number.
@@ -148,6 +281,7 @@
           if (t.addr1 !== undefined) o.addr1 = t.addr1;
           if (t.addr2 !== undefined) o.addr2 = t.addr2;
           if (t.button !== undefined) o.button = t.button;
+          if (t.type === 'signal') { o.lamps = t.lamps; o.colors = t.colors.slice(); o.aspect = t.aspect; }
           return o;
         })
     };
@@ -168,6 +302,13 @@
       if (def.addrs >= 1) t.addr1 = NX.validAddr(NX.toInt(s.addr1)) ? NX.toInt(s.addr1) : null;
       if (def.addrs >= 2) t.addr2 = NX.validAddr(NX.toInt(s.addr2)) ? NX.toInt(s.addr2) : null;
       if (def.button) t.button = NX.validButton(NX.toInt(s.button)) ? NX.toInt(s.button) : null;
+      if (def.signal) {
+        var lamps = NX.toInt(s.lamps), d = NX.signalDefaults(lamps >= 2 && lamps <= 4 ? lamps : 3);
+        var colors = Array.isArray(s.colors) && s.colors.length === d.lamps &&
+          s.colors.every(function (c) { return c in NX.LAMP_COLORS; }) ? s.colors.slice() : d.colors;
+        var aspect = NX.toInt(s.aspect);
+        t.lamps = d.lamps; t.colors = colors; t.aspect = aspect >= 0 && aspect <= 255 ? aspect : d.aspect;
+      }
       layout.tiles[NX.key(x, y)] = t;
     });
     return layout;

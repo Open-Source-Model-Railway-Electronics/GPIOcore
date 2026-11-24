@@ -199,6 +199,134 @@
       eq(events, ['Knoppen 1 → 3: route gesteld', 'Knoppen 1 → 4: geen route'], 'meldingen');
     });
 
+    // ---------- drawing helpers ----------
+
+    function line(w, y, x0, x1) { var L = NX.newLayout(w, 6); for (var x = x0; x <= x1; x++) NX.placeTile(L, x, y, 'straight', 0); return L; }
+
+    await test('Kopiëren en plakken geeft nieuwe nummers', function () {
+      var L = NX.newLayout(20, 6);
+      NX.placeTile(L, 1, 1, 'button', 0);                               // knop 1
+      NX.placeTile(L, 2, 1, 'turnoutR', 0);                             // wissel 1
+      NX.placeTile(L, 3, 1, 'signal', 0);                               // sein 2
+      var clip = NX.copyTiles(L, ['1,1', '2,1', '3,1']);
+      eq(clip.map(function (c) { return [c.dx, c.dy, c.type]; }), [[0, 0, 'button'], [1, 0, 'turnoutR'], [2, 0, 'signal']], 'klembord');
+      ok(NX.canPlace(L, clip, 5, 3) && !NX.canPlace(L, clip, 0, 1) && !NX.canPlace(L, clip, 18, 1), 'past / past niet');
+      var keys = NX.pasteTiles(L, clip, 5, 3);
+      eq(keys, ['5,3', '6,3', '7,3'], 'plek');
+      eq([NX.getTile(L, 5, 3).button, NX.getTile(L, 6, 3).addr1, NX.getTile(L, 7, 3).addr1], [2, 3, 4], 'nieuwe knop en adressen');
+      eq(NX.getTile(L, 7, 3).lamps, 3, 'sein met zijn lampen');
+    });
+
+    await test('Verplaatsen, ook over zichzelf, en niet op een bezet vak', function () {
+      var L = line(10, 2, 1, 3);
+      var keys = NX.moveTiles(L, ['1,2', '2,2', '3,2'], 1, 0);
+      eq(keys, ['2,2', '3,2', '4,2'], 'een vak naar rechts (over zichzelf heen)');
+      NX.placeTile(L, 6, 2, 'straight', 0);
+      eq(NX.moveTiles(L, ['2,2', '3,2', '4,2'], 2, 0), null, 'op een bezet vak: niet');
+      ok(NX.getTile(L, 2, 2) && !NX.getTile(L, 1, 2), 'niets veranderd');
+    });
+
+    await test('Selectie vullen en een lijn trekken', function () {
+      var L = NX.newLayout(10, 6);
+      NX.placeTile(L, 2, 1, 'turnoutL', 0);
+      eq(NX.fillRect(L, { x0: 1, y0: 1, x1: 4, y1: 2 }, 'straight', 0, false), 7, '7 lege vakken');
+      eq(NX.getTile(L, 2, 1).type, 'turnoutL', 'wissel blijft staan');
+      eq(NX.fillRect(L, { x0: 2, y0: 1, x1: 2, y1: 1 }, 'straight', 0, true), 1, 'overschrijven');
+      eq(NX.lineCells({ x: 1, y: 1 }, { x: 4, y: 4 }), { cells: [{ x: 2, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 4 }], rot: 1 }, 'schuin');
+      eq(NX.lineCells({ x: 1, y: 4 }, { x: 3, y: 2 }).rot, 3, 'schuin omhoog');
+      eq(NX.lineCells({ x: 1, y: 1 }, { x: 1, y: 3 }).rot, 2, 'verticaal');
+      eq(NX.lineCells({ x: 1, y: 1 }, { x: 3, y: 2 }), null, 'niet op één lijn');
+    });
+
+    await test('Losse spooreinden', function () {
+      var L = line(10, 2, 2, 4);
+      eq(NX.openEnds(L).map(function (e) { return [e.x, e.d]; }), [[2, 6], [4, 2]], 'twee open einden');
+      NX.placeTile(L, 1, 2, 'end', 4); NX.placeTile(L, 5, 2, 'end', 0);
+      eq(NX.openEnds(L).length, 0, 'met stootjukken: geen');
+    });
+
+    // ---------- signals ----------
+
+    function signalPlan(rot) {
+      var L = NX.newLayout(10, 4);
+      NX.placeTile(L, 0, 1, 'button', 0).button = 1;
+      NX.placeTile(L, 1, 1, 'turnoutR', 0).addr1 = 1;
+      NX.placeTile(L, 2, 1, 'straight', 0);
+      var s = NX.placeTile(L, 3, 1, 'signal', rot);
+      s.addr1 = 20;
+      NX.placeTile(L, 4, 1, 'button', 0).button = 2;
+      return L;
+    }
+
+    await test('Sein komt in de route van zijn rijrichting, na de wissels', function () {
+      var routes = NX.generateRoutes(signalPlan(0), [], []).routes;
+      eq(NX.findRoute(routes, 1, 2).entries, [{ addr: 1, value: 0, signal: false }, { addr: 20, value: 4, signal: true }], '1 → 2: wissel, dan sein groen');
+      eq(NX.findRoute(routes, 2, 1).entries, [{ addr: 1, value: 0, signal: false }], '2 → 1: het sein staat achterstevoren');
+      routes = NX.generateRoutes(signalPlan(4), [], []).routes;
+      eq(NX.findRoute(routes, 2, 1).entries.length, 2, 'omgedraaid: nu in 2 → 1');
+    });
+
+    await test('Aangepast seinbeeld blijft na het verder tekenen', function () {
+      var L = signalPlan(0), aspects = { '1>2': { 20: 0x11 } };
+      var r = NX.findRoute(NX.generateRoutes(L, [], [], aspects).routes, 1, 2);
+      eq([r.entries[1].value, !!r.entries[1].edited], [0x11, true], 'eigen beeld');
+      NX.placeTile(L, 6, 3, 'straight', 0);                             // het plan verandert
+      NX.getTile(L, 3, 1).aspect = 2;                                   // ook het standaardbeeld
+      r = NX.findRoute(NX.generateRoutes(L, [], [], aspects).routes, 1, 2);
+      eq(r.entries[1].value, 0x11, 'nog steeds het eigen beeld');
+      r = NX.findRoute(NX.generateRoutes(L, [], [], {}).routes, 1, 2);
+      eq(r.entries[1].value, 2, 'zonder eigen beeld: dat van het sein');
+    });
+
+    await test('Seinbeeld: lampen aan, uit en knipperend', function () {
+      var t = { lamps: 3, colors: ['red', 'yellow', 'green'] };
+      eq([NX.lampState(0x14, 2), NX.lampState(0x14, 0), NX.lampState(0x14, 1)], [1, 2, 0], 'groen aan, rood knipper');
+      eq(NX.setLampState(0x14, 0, 0), 0x04, 'rood uit');
+      eq(NX.aspectText(t, 0x20), 'geel knipper', 'tekst'); eq(NX.aspectText(t, 0x12), 'rood knipper + geel', 'tekst 2');
+    });
+
+    await test('Sein in het bestand heen en terug', function () {
+      var L = signalPlan(2), t = NX.getTile(L, 3, 1);
+      t.lamps = 4; t.colors = ['red', 'green', 'yellow', 'white']; t.aspect = 0x28;
+      var back = NX.layoutFromJSON(Object.assign({ format: 'nx-editor', version: 1 }, NX.layoutToJSON(L)));
+      var b = NX.getTile(back, 3, 1);
+      eq([b.type, b.rot, b.addr1, b.lamps, b.colors, b.aspect], ['signal', 2, 20, 4, ['red', 'green', 'yellow', 'white'], 0x28], 'gelijk');
+    });
+
+    // ---------- IOcore export ----------
+
+    await test('IOcore-export: routeknoppen, LED per route, board link', function () {
+      var routes = NX.generateRoutes(signalPlan(0), [], []).routes;
+      var res = NX.iocoreExport([NX.findRoute(routes, 1, 2), NX.findRoute(routes, 2, 1)], { start: 201, name: 'Test' });
+      eq(res.errors, [], 'geen fouten');
+      var f = res.file;
+      eq([f.format, f.board.interlock, f.board.timing, f.outputs.length, f.inputs.length], ['IOcore-config', 'on', false, 16, 16], 'bestand');
+      eq([f.outputs[0].type, f.outputs[0].pinA, f.outputs[1].type, f.outputs[1].pinA, f.outputs[2].pinA], ['boardLink', 1, 'singleSteady', 3, 4], 'uitgangen');
+      var in0 = f.inputs[0];
+      eq([in0.type, in0.address, in0.analog], ['route', 201, { mode: 'at', channel: 6, threshold: 176 }], 'ingang 1: A6 knop 1, DCC 201');
+      eq(in0.route, [
+        { output: 1, value: 1, raw: false, delay: 3 },                        // LED aan
+        { output: 0, value: 1, raw: false, delay: 3, address: 1 },            // wissel 1 rechtdoor = DCC-richting 1
+        { output: 0, value: 4, raw: true, delay: 3, address: 20 },            // sein: het beeld als DCC extended
+        { output: 1, value: 0, raw: false, delay: 3 }                         // LED uit
+      ], 'stappen');
+      eq(f.inputs[1].address, 202, 'route 2: DCC 202');
+    });
+
+    await test('IOcore-export: grenzen', function () {
+      var r = { k1: 1, k2: 2, entries: [], warnings: [] }, many = [];
+      for (var i = 0; i < 17; i++) many.push(r);
+      ok(NX.iocoreExport(many, {}).errors.length > 0, '17 routes');
+      var long = { k1: 1, k2: 2, warnings: [], entries: [] };
+      for (i = 0; i < 15; i++) long.entries.push({ addr: i + 1, value: 0, signal: false });
+      ok(NX.iocoreExport([long], {}).errors.join().indexOf('14') >= 0, '15 wissels: max 14');
+      var clash = NX.iocoreExport([{ k1: 1, k2: 2, warnings: [], entries: [{ addr: 201, value: 0 }] }], { start: 201 });
+      ok(clash.file && clash.warnings.length === 1, 'adres van de route is ook een wissel: waarschuwing');
+      var b = { k1: 1, k2: 2, warnings: [], entries: [] }, list = [];
+      for (i = 0; i < 9; i++) list.push(b);
+      eq(NX.iocoreExport(list, {}).file.inputs[8].analog, { mode: 'at', channel: 7, threshold: 176 }, 'route 9: A7 knop 1');
+    });
+
     await test('Plan naar JSON en terug', function () {
       var layout = NX.layoutFromJSON(NX.EXAMPLE);
       var again = NX.layoutFromJSON(Object.assign({ format: 'nx-editor', version: 1 }, NX.layoutToJSON(layout)));

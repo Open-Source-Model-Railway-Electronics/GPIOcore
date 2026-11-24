@@ -50,11 +50,18 @@
     return null;
   };
 
-  // Turns a found path into a route with one entry per switch address.
+  // Turns a found path into a route with one entry per switch address, then one per signal that the
+  // train passes in its direction (signals last: they show their aspect when the turnouts are set).
   NX.routeFromPath = function (layout, k1, k2, steps) {
-    var entries = [], byAddr = {}, warnings = [];
+    var entries = [], signals = [], byAddr = {}, warnings = [];
     steps.forEach(function (s) {
       var tile = NX.getTile(layout, s.x, s.y);
+      if (NX.isSignal(tile)) {
+        if (s.exit !== NX.signalTravelDir(tile)) return;        // seen from behind: not for this route
+        if (!NX.validAddr(tile.addr1)) { warnings.push('Sein op vak ' + s.x + ',' + s.y + ' heeft geen geldig adres'); return; }
+        signals.push({ addr: tile.addr1, value: tile.aspect, signal: true });
+        return;
+      }
       ['s1', 's2'].forEach(function (key) {
         if (!(key in s.set)) return;
         var addr = key === 's1' ? tile.addr1 : tile.addr2;
@@ -70,7 +77,8 @@
         entries.push({ addr: addr, value: s.set[key], signal: false });
       });
     });
-    if (entries.length > P.MAX_ENTRIES) warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels; plaats een tussenknop');
+    entries = entries.concat(signals);
+    if (entries.length > P.MAX_ENTRIES) warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen; plaats een tussenknop');
     return {
       k1: k1, k2: k2, auto: true, entries: entries, warnings: warnings,
       path: steps.map(function (s) { return { x: s.x, y: s.y, entry: s.entry, exit: s.exit }; })
@@ -85,7 +93,9 @@
 
   // Recomputes all automatic routes. Manual routes are kept and win over automatic
   // ones with the same buttons; "suppressed" holds keys of hidden automatic routes.
-  NX.generateRoutes = function (layout, oldRoutes, suppressed) {
+  // "aspects" holds the signal aspects edited in automatic routes: {"k1>k2": {addr: aspect}}.
+  // They are put back after every recomputation, so changing the plan never loses them.
+  NX.generateRoutes = function (layout, oldRoutes, suppressed, aspects) {
     var manual = (oldRoutes || []).filter(function (r) { return !r.auto; });
     var skip = {}, out = manual.slice(), notes = [], count = {};
     manual.forEach(function (r) { skip[NX.routeKey(r.k1, r.k2)] = true; });
@@ -105,13 +115,17 @@
         var steps = NX.findPath(layout, a, b.button);
         if (!steps) return;
         skip[key] = true;
-        out.push(NX.routeFromPath(layout, a.button, b.button, steps));
+        var r = NX.routeFromPath(layout, a.button, b.button, steps), own = aspects && aspects[key];
+        if (own) r.entries.forEach(function (e) {
+          if (e.signal && own[e.addr] != null) { e.value = own[e.addr]; e.edited = true; }
+        });
+        out.push(r);
       });
     });
 
     manual.forEach(function (r) {
       r.warnings = [];
-      if (r.entries.length > P.MAX_ENTRIES) r.warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels');
+      if (r.entries.length > P.MAX_ENTRIES) r.warnings.push('Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen');
     });
     if (out.length > P.MAX_ROUTES) notes.push('Meer dan ' + P.MAX_ROUTES + ' routes; de EEPROM is te klein');
     return { routes: NX.sortRoutes(out), notes: notes };

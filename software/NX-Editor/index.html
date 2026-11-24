@@ -79,6 +79,22 @@
   #status.err { color: var(--err); }
   .keys { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
   .keys b { color: var(--text); font-weight: 600; }
+  #stage { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  #hint { color: var(--muted); font-size: 12px; min-height: 18px; }
+  #plan { touch-action: none; }
+  .tool { touch-action: none; cursor: grab; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .route-signal { display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+  .lamps { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  button.lamp { width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid #555;
+    background: #0a0c0f; position: relative; }
+  button.lamp.s1 { background: var(--c); border-color: var(--c); }
+  button.lamp.s2 { background: var(--c); border: 2px dashed #fff; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  button.io.on { background: #2b5f3a; border-color: var(--ok); }
+  .io-only { display: none; }
+  body.iocore .io-only { display: block; }
+  body.iocore .nx-only { display: none; }
 </style>
 </head>
 <body>
@@ -89,6 +105,10 @@
     <button id="modeSim" title="Knoppen indrukken en routes testen">Simuleren</button>
   </div>
   <div class="group">
+    <button id="btnUndo" title="Ongedaan maken (Ctrl+Z)">↶</button>
+    <button id="btnRedo" title="Opnieuw (Ctrl+Y)">↷</button>
+  </div>
+  <div class="group">
     <button id="btnNew">Nieuw</button>
     <button id="btnOpen" title="Plan openen (JSON)">Openen…</button>
     <button id="btnSave" title="Plan opslaan als JSON">Opslaan</button>
@@ -96,6 +116,12 @@
     <input type="file" id="fileInput" accept=".json,application/json" hidden>
   </div>
   <div class="group">
+    <select id="target" title="Voor welk board de routes zijn">
+      <option value="nx">NX-Controller</option>
+      <option value="iocore">IOcore (export)</option>
+    </select>
+  </div>
+  <div class="group nx-only">
     <button id="btnUsb" title="Board via USB verbinden (Chrome/Edge)">Verbind USB</button>
     <button id="btnMock" title="Ingebouwd test-board zonder hardware">Test-board</button>
     <button id="btnDisconnect">Verbreek</button>
@@ -127,20 +153,31 @@
     </div>
     <h2 style="margin-top:14px">Toetsen</h2>
     <div class="keys">
-      <b>Klik / sleep</b> plaatsen<br>
-      <b>Rechts / R</b> draaien 45°<br>
-      <b>Shift+R</b> terugdraaien<br>
-      <b>Delete</b> verwijderen<br>
-      <b>Esc</b> loslaten / annuleren
+      <b>Slepen</b> uit de lijst: neerzetten<br>
+      <b>Klik</b> in de lijst: meenemen<br>
+      <b>← → / R / wiel</b> draaien<br>
+      <b>Klik</b> onderdeel: kiezen<br>
+      <b>Slepen</b> onderdeel: verplaatsen<br>
+      <b>Slepen</b> over leeg: blok<br>
+      <b>Ctrl+klik</b> erbij / eraf<br>
+      <b>Shift+klik</b> recht spoor trekken<br>
+      <b>Ctrl+C / X / V</b> kopiëren / knippen / plakken<br>
+      <b>Ctrl+Z / Y</b> terug / opnieuw<br>
+      <b>Delete</b> verwijderen · <b>Esc</b> annuleren<br>
+      <b>Selectie + klik</b> in de lijst: vullen
     </div>
   </aside>
 
-  <div id="stage"><canvas id="plan"></canvas></div>
+  <div id="stage"><canvas id="plan"></canvas><div id="hint"></div></div>
 
   <aside class="right">
     <section>
       <h2>Eigenschappen</h2>
       <div id="props"></div>
+    </section>
+    <section class="io-only">
+      <h2>IOcore-export</h2>
+      <div id="iocorePanel"></div>
     </section>
     <section class="section-routes">
       <h2>Routes</h2>
@@ -163,6 +200,7 @@
 <script src="js/routes.js"></script>
 <script src="js/render.js"></script>
 <script src="js/serial.js"></script>
+<script src="js/iocore.js"></script>
 <script src="js/example.js"></script>
 <script src="js/app.js"></script>
 </body>
