@@ -89,6 +89,7 @@
     layoutChanged(true);
   }
   function undo() {
+    if (st.teach) st.teach = null;
     if (!st.undo.length) { status('Niets om ongedaan te maken'); return; }
     st.redo.push(snapshot());
     restore(st.undo.pop());
@@ -144,7 +145,7 @@
   }
 
   function render() {
-    var addrState = st.addrState, record = null, recording = st.edit || st.teach;
+    var addrState = st.addrState, record = null, recording = st.edit || (st.teach && teachTile());
     if (recording) {
       addrState = {}; record = {};
       recording.entries.forEach(function (e) { addrState[e.addr] = e.value; record[e.addr] = true; });
@@ -175,7 +176,7 @@
   function updateHint() {
     var h = '', d = st.drag;
     if (st.mode === 'sim') h = 'Simulatie: klik een knop en daarna een tweede knop. Dezelfde knop twee keer = enkele-knop-route. Klik een wissel om hem om te zetten. Esc laat los.';
-    else if (st.teach) h = 'Inleren ' + teachName() + ': klik wissels (0 → 1 → weg) en seinen (erin / eruit)  ·  Enter = opslaan  ·  Esc = annuleren  ·  een andere rijwegknop = opslaan en verder';
+    else if (st.teach) h = 'Inleren ' + teachName() + ': klik wissels (1× recht, 2× afbuigend, 3× eruit) en seinen (erin / eruit), meteen bewaard  ·  Enter of een lege plek = klaar  ·  Esc = terugzetten  ·  een andere rijwegknop = verder met die';
     else if (st.edit) h = 'Route bewerken: klik op wissels (0 → 1 → weg) en seinen (erin / eruit). Enter = opslaan, Esc = annuleren.';
     else if (d && d.kind === 'new') h = (d.sticky ? 'Klik = neerzetten, Shift+klik = nog een' : 'Loslaten = neerzetten') +
       '  ·  ← → of R draait (of het muiswiel)  ·  Esc annuleert';
@@ -447,11 +448,14 @@
 
   function onKey(ev) {
     var tag = (ev.target && ev.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var ctrl = ev.ctrlKey || ev.metaKey, k = ev.key;
-    if (k === 'Enter' && st.teach) { ev.preventDefault(); saveTeach(); return; }
+    if (st.teach && (k === 'Enter' || k === 'Escape') && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      ev.preventDefault();
+      if (k === 'Enter') finishTeach(); else cancelTeach();
+      return;
+    }
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (k === 'Enter' && st.edit) { ev.preventDefault(); saveEdit(); return; }
-    if (k === 'Escape' && st.teach) { cancelTeach(); return; }
     if (k === 'Escape') {
       if (st.drag) { st.drag = null; render(); return; }
       if (st.edit) { cancelEdit(); return; }
@@ -514,50 +518,69 @@
     return t && t.rnum != null ? 'R' + t.rnum : 'R?';
   }
 
+  // Teaching works on the route button itself: every click is stored at once (and saved with the plan),
+  // so nothing is lost by saving the plan, switching mode or closing the page. Esc puts back what the
+  // button had when teaching started; one Ctrl+Z undoes the whole teaching session.
+  function copyEntries(list) { return list.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; }); }
+
+  function teachTile() { return st.teach && st.layout.tiles[st.teach.key]; }
+
   function startTeach(t) {
-    st.teach = { key: NX.key(t.x, t.y), entries: t.entries.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; }) };
+    if (st.teach) finishTeach();
+    st.teach = { key: NX.key(t.x, t.y), orig: copyEntries(t.entries), undone: false };
     st.edit = null; st.drag = null; st.preview = null;
     st.sel = {}; st.sel[st.teach.key] = true;
     renderProps(); renderRoutes(); render();
   }
 
+  // A change while teaching: straight into the button, remembered for Ctrl+Z (once per session), saved.
+  function teachSet(entries) {
+    var t = teachTile();
+    if (!t) return;
+    if (!st.teach.undone) { pushUndo(); st.teach.undone = true; }
+    t.entries = NX.orderEntries(copyEntries(entries));
+    autosave();
+    $('btnUndo').disabled = !st.undo.length;
+    renderProps(); renderRoutes(); render();
+  }
+
   function teachClick(c) {
     var t = NX.getTile(st.layout, c.x, c.y);
-    if (!t) return;
+    if (!t) { finishTeach(); return; }                   // a click on empty grid: done
     if (NX.isRouteButton(t)) {
-      if (NX.key(t.x, t.y) === st.teach.key) return;
-      saveTeach(); startTeach(t);                         // another route button: save this one, go on with that one
+      if (NX.key(t.x, t.y) !== st.teach.key) startTeach(t);   // another route button: go on with that one
       return;
     }
-    var res = NX.toggleEntry(st.teach.entries, t);
+    var res = NX.toggleEntry(teachTile().entries, t);
     if (typeof res === 'string') { status(res, 'err'); return; }
-    st.teach.entries = res;
-    renderRoutes(); render();
+    teachSet(res);
   }
 
-  function saveTeach() {
-    var T = st.teach, t = T && st.layout.tiles[T.key];
+  function finishTeach() {
+    var t = teachTile();
     st.teach = null;
-    if (!t) { renderRoutes(); render(); return; }
-    var entries = NX.orderEntries(T.entries);
-    var same = JSON.stringify(entries) === JSON.stringify(t.entries);
-    if (!same) change(function () { t.entries = entries; });
-    log('Rijwegknop ' + teachName(t) + ' ' + (same ? 'ongewijzigd' : 'opgeslagen') + ': ' + entries.length + ' wissels en seinen', 'ok');
-    status('Rijwegknop ' + teachName(t) + ' opgeslagen', 'ok');
-    renderProps(); renderRoutes(); render();
+    if (t) {
+      log('Rijwegknop ' + teachName(t) + ': ' + t.entries.length + ' wissels en seinen', 'ok');
+      status('Rijwegknop ' + teachName(t) + ' klaar (' + t.entries.length + ')', 'ok');
+    }
+    layoutChanged();
   }
+  var saveTeach = finishTeach;
 
   function cancelTeach() {
+    var T = st.teach, t = teachTile();
     st.teach = null;
-    status('Inleren geannuleerd');
-    renderProps(); renderRoutes(); render();
+    if (t && T.undone) { t.entries = T.orig; st.undo.pop(); }   // back to what it had; the undo step is not needed
+    status('Inleren teruggezet');
+    layoutChanged();
   }
 
   function renderTeachEditor(box) {
-    var T = st.teach, t = st.layout.tiles[T.key];
+    var t = teachTile(), entries = t.entries;
     box.appendChild(el('div', 'prop-title', 'Rijwegknop ' + teachName(t) + ' inleren'));
-    box.appendChild(el('div', 'hint', 'Klik in het plan de wissels (0 = recht, 1 = afbuigend, nog eens = eruit) en de seinen ' +
-      '(erin / eruit). Oranje = hoort bij deze rijweg. Enter = opslaan, Esc = annuleren.'));
+    box.appendChild(el('div', 'hint', 'Klik in het plan de wissels (1× recht, 2× afbuigend, 3× eruit) en de seinen ' +
+      '(erin / eruit). Oranje = hoort bij deze rijweg. Alles wordt meteen bewaard. ' +
+      'Klaar: Enter, of klik op een lege plek. Esc zet terug wat de knop eerst had.'));
     var r0 = el('div', 'row'), pick = document.createElement('select');
     r0.appendChild(el('label', null, 'Begin met'));
     pick.appendChild(new Option('— een berekende route…', ''));
@@ -565,9 +588,9 @@
     pick.addEventListener('change', function () {
       var r = st.routes[NX.toInt(pick.value)];
       if (!r) return;
-      T.entries = r.entries.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; });
-      status('Route ' + routeName(r) + ' overgenomen: vul aan of haal weg, en sla op');
-      renderRoutes(); render();
+      teachSet(r.entries);
+      pick.blur();
+      status('Route ' + routeName(r) + ' overgenomen: vul aan of haal weg');
     });
     r0.appendChild(pick); box.appendChild(r0);
 
@@ -575,28 +598,29 @@
     var hr = el('tr');
     ['', 'Adres', 'Stand / beeld', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
     table.appendChild(hr);
-    NX.orderEntries(T.entries).forEach(function (e) {
+    entries.forEach(function (e, i) {
       var tr = el('tr'), td2 = el('td');
+      function setValue(v) { var list = copyEntries(entries); list[i].value = v; teachSet(list); }
       if (e.signal) {
         var sig = NX.signalTile(st.layout, e.addr);
-        if (sig) td2.appendChild(lampPicker(sig, e.value, function (v) { e.value = v; renderRoutes(); }));
+        if (sig) td2.appendChild(lampPicker(sig, e.value, setValue));
         else td2.appendChild(el('span', 'muted', String(e.value)));
       } else {
-        td2.appendChild(button(e.value ? 'afbuigend' : 'recht', function () { e.value = e.value ? 0 : 1; renderRoutes(); render(); }, null, 'Klik om om te zetten'));
+        td2.appendChild(button(e.value ? 'afbuigend' : 'recht', function () { setValue(e.value ? 0 : 1); }, null, 'Klik om om te zetten'));
       }
       var td3 = el('td');
-      td3.appendChild(button('✕', function () { T.entries = T.entries.filter(function (x) { return x !== e; }); renderRoutes(); render(); }, 'icon', 'Weghalen'));
+      td3.appendChild(button('✕', function () { teachSet(entries.filter(function (x, j) { return j !== i; })); }, 'icon', 'Weghalen'));
       tr.appendChild(el('td', 'mono', e.signal ? 'S' : 'W')); tr.appendChild(el('td', 'mono', String(e.addr)));
       tr.appendChild(td2); tr.appendChild(td3);
       table.appendChild(tr);
     });
     box.appendChild(table);
-    var n = T.entries.length, max = NX.IOCORE.MAX_STEPS - 2;
+    var n = entries.length, max = NX.IOCORE.MAX_STEPS - 2;
     box.appendChild(el('div', n > max ? 'warn' : 'muted small', n + ' / ' + max + ' wissels en seinen (IOcore: 16 stappen, 2 voor de LED)'));
     var acts = el('div', 'row');
-    acts.appendChild(button('Opslaan', saveTeach, 'primary', 'Enter'));
-    acts.appendChild(button('Annuleren', cancelTeach, null, 'Esc'));
-    acts.appendChild(button('Leegmaken', function () { T.entries = []; renderRoutes(); render(); }, 'danger'));
+    acts.appendChild(button('Klaar', finishTeach, 'primary', 'Enter'));
+    acts.appendChild(button('Terugzetten', cancelTeach, null, 'Esc: terug naar wat de knop eerst had'));
+    acts.appendChild(button('Leegmaken', function () { teachSet([]); }, 'danger'));
     box.appendChild(acts);
   }
 
@@ -810,6 +834,7 @@
     var slots = [], keys = [], missing = 0, overflow = 0, i;
     for (i = 0; i < NX.IOCORE.MAX_ROUTES; i++) { slots.push(null); keys.push(null); }
     NX.routeButtons(st.layout).forEach(function (t) {
+      if (!t.entries.length) return;                      // not taught yet: its number stays free
       if (!NX.validRouteButton(t.rnum) || slots[t.rnum - 1]) { overflow++; return; }
       slots[t.rnum - 1] = { label: 'R' + t.rnum, entries: t.entries,
         warnings: t.entries.length > P.MAX_ENTRIES ? ['Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen'] : [] };
@@ -1110,7 +1135,7 @@
     type.value = st.iocore.boardType; r3.appendChild(type);
     box.appendChild(r3);
     var r4 = el('div', 'row');
-    r4.appendChild(button('Exporteer IOcore-bestand', exportIocore, 'primary', 'Open of importeer het bestand in de IOcore Configurator'));
+    r4.appendChild(button('Exporteer IOcore-bestand', exportIocore, 'primary', 'Het bestand voor de IOcore Configurator (openen of importeren daar). Plan opslaan is iets anders: dat is voor deze editor.'));
     box.appendChild(r4);
     $('ioStart').addEventListener('change', function () {
       var v = NX.toInt($('ioStart').value);
@@ -1124,6 +1149,9 @@
   function exportIocore() {
     var slots = ioSlots().slots, last = -1;
     slots.forEach(function (r, i) { if (r) last = i; });
+    NX.routeButtons(st.layout).forEach(function (t) {
+      if (!t.entries.length) log('Rijwegknop ' + teachName(t) + ' is nog leeg en is overgeslagen (klik hem om in te leren)', 'err');
+    });
     var routes = slots.slice(0, last + 1);
     var res = NX.iocoreExport(routes, st.iocore);
     res.warnings.forEach(function (w) { log(w, 'err'); });
@@ -1132,9 +1160,10 @@
       status('Exporteren lukt niet: ' + res.errors[0], 'err');
       return;
     }
-    download((st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '.json', res.file);
-    log(routes.filter(Boolean).length + ' routes geëxporteerd voor IOcore: open of importeer het bestand in de IOcore Configurator', 'ok');
-    status('IOcore-bestand gemaakt', 'ok');
+    download((st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '-iocore.json', res.file);
+    var fname = (st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '-iocore.json';
+    log(routes.filter(Boolean).length + ' routes geëxporteerd naar ' + fname + ': open of importeer dat bestand in de IOcore Configurator', 'ok');
+    status('IOcore-bestand gemaakt: ' + fname + ' (in je Downloads)', 'ok');
   }
 
   // ---------- files ----------
@@ -1392,6 +1421,7 @@
     $('btnRead').addEventListener('click', downloadFromBoard);
     $('btnClearLog').addEventListener('click', function () { $('log').innerHTML = ''; });
     $('target').addEventListener('change', function () { setTarget($('target').value); });
+    $('btnExportIo').addEventListener('click', exportIocore);
 
     var loaded = false;
     try {

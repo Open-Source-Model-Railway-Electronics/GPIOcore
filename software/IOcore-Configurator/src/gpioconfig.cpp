@@ -598,6 +598,12 @@ QJsonObject BoardConfig::toJson() const
 
 bool BoardConfig::fromJson(const QJsonObject &root, BoardConfig &out, QString *error)
 {
+    if (root["format"].toString() == QLatin1String("nx-editor"))
+    {
+        if (error) *error = QStringLiteral("This is a track plan of the NX editor, not an IOcore board file. In the NX editor, "
+                                           "choose \"IOcore (export)\" and click \"Export IOcore file\"; open that file here.");
+        return false;
+    }
     if (root["format"].toString() != QLatin1String("IOcore-config"))
     {
         if (error) *error = QStringLiteral("Not an IOcore configuration file.");

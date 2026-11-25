@@ -98,6 +98,8 @@
   .io-only { display: none; }
   body.iocore .io-only { display: block; }
   body.iocore .nx-only { display: none; }
+  .io-only-inline { display: none; }
+  body.iocore .io-only-inline { display: flex; }
 </style>
 </head>
 <body>
@@ -114,7 +116,7 @@
   <div class="group">
     <button id="btnNew">Nieuw</button>
     <button id="btnOpen" title="Plan openen (JSON)">Openen…</button>
-    <button id="btnSave" title="Plan opslaan als JSON">Opslaan</button>
+    <button id="btnSave" title="Het plan opslaan (railplan.json), om later verder te tekenen in deze editor">Plan opslaan</button>
     <button id="btnExample">Voorbeeld</button>
     <input type="file" id="fileInput" accept=".json,application/json" hidden>
   </div>
@@ -123,6 +125,9 @@
       <option value="nx">NX-Controller</option>
       <option value="iocore">IOcore (export)</option>
     </select>
+  </div>
+  <div class="group io-only-inline">
+    <button id="btnExportIo" class="primary" title="Het bestand voor de IOcore Configurator maken (openen of importeren daar)">Exporteer IOcore-bestand</button>
   </div>
   <div class="group nx-only">
     <button id="btnUsb" title="Board via USB verbinden (Chrome/Edge)">Verbind USB</button>

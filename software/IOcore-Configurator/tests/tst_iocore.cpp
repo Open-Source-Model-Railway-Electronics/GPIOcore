@@ -2089,6 +2089,9 @@ private slots:
         QCOMPARE(int(b.outputs[0].type), int(BoardLink));
         QCOMPARE(int(b.inputs[0].type), int(Route));
         QCOMPARE(b.inputs[0].route.size(), 5);
+        BoardConfig plan;                                    // the NX editor's own plan file: a clear message
+        QVERIFY(!BoardConfig::fromJson(QJsonObject{ { "format", "nx-editor" } }, plan, &error));
+        QVERIFY(error.contains(QLatin1String("NX editor")));
         SimulatedDevice sim;
         QVERIFY(sim.open(QIODevice::ReadWrite));
         linkMode(sim);
