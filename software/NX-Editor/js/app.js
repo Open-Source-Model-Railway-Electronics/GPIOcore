@@ -29,6 +29,8 @@
     flash: null,             // {path, until} route shown after it was set
     preview: null,           // path shown while hovering a route in the list
     edit: null,              // route being edited: {orig, k1, k2, entries}
+    teach: null,             // route button being taught: {key, entries}
+    litRoute: null,          // simulation: the route button that was pressed last
     link: null, client: null, mock: null, busy: false
   };
   var canvas;
@@ -83,7 +85,7 @@
   }
   function restore(json) {
     applyPlan(JSON.parse(json));
-    st.sel = {}; st.selRect = null; st.drag = null;
+    st.sel = {}; st.selRect = null; st.drag = null; st.teach = null;
     layoutChanged(true);
   }
   function undo() {
@@ -142,12 +144,12 @@
   }
 
   function render() {
-    var addrState = st.addrState, record = null;
-    if (st.edit) {
+    var addrState = st.addrState, record = null, recording = st.edit || st.teach;
+    if (recording) {
       addrState = {}; record = {};
-      st.edit.entries.forEach(function (e) { addrState[e.addr] = e.value; record[e.addr] = true; });
+      recording.entries.forEach(function (e) { addrState[e.addr] = e.value; record[e.addr] = true; });
     }
-    var drawing = st.mode === 'edit' && !st.edit;
+    var drawing = st.mode === 'edit' && !recording;
     var highlight = null;
     if (st.preview) highlight = { path: st.preview, color: C.preview };
     else if (st.flash && st.flash.until > Date.now()) highlight = { path: st.flash.path, color: C.route };
@@ -163,7 +165,9 @@
       selection: sel, rubber: drawing ? rubberRect() : null,
       hover: drawing || st.mode === 'sim' ? st.hover : null,
       ghosts: drawing ? ghostTiles() : null,
-      openEnds: drawing ? NX.openEnds(st.layout) : null
+      openEnds: drawing ? NX.openEnds(st.layout) : null,
+      teach: st.teach ? cellOf(st.teach.key) : null,
+      litRoute: st.mode === 'sim' ? st.litRoute : null
     });
     updateHint();
   }
@@ -171,7 +175,8 @@
   function updateHint() {
     var h = '', d = st.drag;
     if (st.mode === 'sim') h = 'Simulatie: klik een knop en daarna een tweede knop. Dezelfde knop twee keer = enkele-knop-route. Klik een wissel om hem om te zetten. Esc laat los.';
-    else if (st.edit) h = 'Route bewerken: klik op wissels (0 → 1 → weg) en seinen (erin / eruit). Esc annuleert.';
+    else if (st.teach) h = 'Inleren ' + teachName() + ': klik wissels (0 → 1 → weg) en seinen (erin / eruit)  ·  Enter = opslaan  ·  Esc = annuleren  ·  een andere rijwegknop = opslaan en verder';
+    else if (st.edit) h = 'Route bewerken: klik op wissels (0 → 1 → weg) en seinen (erin / eruit). Enter = opslaan, Esc = annuleren.';
     else if (d && d.kind === 'new') h = (d.sticky ? 'Klik = neerzetten, Shift+klik = nog een' : 'Loslaten = neerzetten') +
       '  ·  ← → of R draait (of het muiswiel)  ·  Esc annuleert';
     else if (d && d.kind === 'move') h = 'Loslaten = verplaatsen  ·  groen = vrij, rood = bezet';
@@ -200,6 +205,7 @@
     var box = $('palette');
     box.innerHTML = '';
     NX.TILE_ORDER.forEach(function (type) {
+      if (type === 'routebtn' && st.target !== 'iocore') return;   // route buttons are for IOcore
       var b = el('button', 'tool', null);
       b.title = NX.TILE_TYPES[type].label + ': slepen naar het raster, of klikken (met een selectie: vullen)';
       var c = document.createElement('canvas'); NX.drawIcon(c, type, st.toolRot); b.appendChild(c);
@@ -228,7 +234,7 @@
   // ---------- modes ----------
 
   function setMode(m) {
-    st.mode = m; st.held = null; st.drag = null;
+    st.mode = m; st.held = null; st.drag = null; st.teach = null; st.litRoute = null;
     document.body.classList.toggle('sim', m === 'sim');
     $('modeEdit').classList.toggle('on', m === 'edit');
     $('modeSim').classList.toggle('on', m === 'sim');
@@ -239,7 +245,7 @@
     st.target = t === 'iocore' ? 'iocore' : 'nx';
     document.body.classList.toggle('iocore', st.target === 'iocore');
     $('target').value = st.target;
-    autosave(); renderRoutes(); renderIocore();
+    autosave(); renderPalette(); renderRoutes(); renderIocore();
   }
 
   // ---------- canvas input ----------
@@ -254,6 +260,7 @@
   function onCanvasDown(ev) {
     var c = cellAt(ev.clientX, ev.clientY);
     if (!c) return;
+    if (st.teach) { if (ev.button === 0) teachClick(c); ev.preventDefault(); return; }
     if (st.edit) { if (ev.button === 0) recordClick(c); return; }
     if (st.mode === 'sim') { if (ev.button === 0) simClick(c); return; }
     ev.preventDefault();
@@ -325,7 +332,13 @@
       renderProps(); render();
       return;
     }
-    if (d.kind === 'press') { st.drag = null; renderProps(); render(); return; }
+    if (d.kind === 'press') {
+      st.drag = null;
+      var pressed = NX.getTile(st.layout, d.startCell.x, d.startCell.y);
+      if (NX.isRouteButton(pressed) && selKeys().length === 1 && !ev.ctrlKey) { startTeach(pressed); return; }
+      renderProps(); render();
+      return;
+    }
     if (d.kind === 'rubber') {
       st.drag = null;
       if (!d.moved) { render(); return; }
@@ -436,6 +449,9 @@
     var tag = (ev.target && ev.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var ctrl = ev.ctrlKey || ev.metaKey, k = ev.key;
+    if (k === 'Enter' && st.teach) { ev.preventDefault(); saveTeach(); return; }
+    if (k === 'Enter' && st.edit) { ev.preventDefault(); saveEdit(); return; }
+    if (k === 'Escape' && st.teach) { cancelTeach(); return; }
     if (k === 'Escape') {
       if (st.drag) { st.drag = null; render(); return; }
       if (st.edit) { cancelEdit(); return; }
@@ -445,7 +461,7 @@
     }
     if (ctrl && (k === 'z' || k === 'Z')) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
     if (ctrl && (k === 'y' || k === 'Y')) { ev.preventDefault(); redo(); return; }
-    if (st.mode !== 'edit' || st.edit) return;
+    if (st.mode !== 'edit' || st.edit || st.teach) return;
     var carrying = st.drag && st.drag.kind === 'new';
     if (carrying && (k === 'ArrowLeft' || k === 'ArrowRight')) { ev.preventDefault(); rotateTool(k === 'ArrowRight' ? 1 : -1); return; }
     if (k === 'r' || k === 'R') {
@@ -476,7 +492,112 @@
     var t = NX.getTile(st.layout, c.x, c.y);
     if (!t) return;
     if (t.type === 'button') { if (t.button != null) pressButton(t.button); return; }
+    if (NX.isRouteButton(t)) { pressRouteButton(t); return; }
     if (NX.isSwitch(t)) { toggleSwitch(t); render(); }
+  }
+
+  function pressRouteButton(t) {
+    if (!t.entries.length) { status('Rijwegknop ' + teachName(t) + ' is nog leeg', 'err'); return; }
+    t.entries.forEach(function (e) { st.addrState[e.addr] = e.value; });
+    st.litRoute = t.rnum;
+    var r = { k1: 0, k2: 0, entries: t.entries };
+    log('Rijwegknop ' + teachName(t) + ' gesteld · ' + entriesText(r) + signalsText(r), 'ok');
+    status('Rijwegknop ' + teachName(t) + ' gesteld', 'ok');
+    render();
+    setTimeout(function () { if (st.litRoute === t.rnum) { st.litRoute = null; render(); } }, 1800);
+  }
+
+  // ---------- teaching a route button (IOcore) ----------
+
+  function teachName(t) {
+    t = t || (st.teach && st.layout.tiles[st.teach.key]);
+    return t && t.rnum != null ? 'R' + t.rnum : 'R?';
+  }
+
+  function startTeach(t) {
+    st.teach = { key: NX.key(t.x, t.y), entries: t.entries.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; }) };
+    st.edit = null; st.drag = null; st.preview = null;
+    st.sel = {}; st.sel[st.teach.key] = true;
+    renderProps(); renderRoutes(); render();
+  }
+
+  function teachClick(c) {
+    var t = NX.getTile(st.layout, c.x, c.y);
+    if (!t) return;
+    if (NX.isRouteButton(t)) {
+      if (NX.key(t.x, t.y) === st.teach.key) return;
+      saveTeach(); startTeach(t);                         // another route button: save this one, go on with that one
+      return;
+    }
+    var res = NX.toggleEntry(st.teach.entries, t);
+    if (typeof res === 'string') { status(res, 'err'); return; }
+    st.teach.entries = res;
+    renderRoutes(); render();
+  }
+
+  function saveTeach() {
+    var T = st.teach, t = T && st.layout.tiles[T.key];
+    st.teach = null;
+    if (!t) { renderRoutes(); render(); return; }
+    var entries = NX.orderEntries(T.entries);
+    var same = JSON.stringify(entries) === JSON.stringify(t.entries);
+    if (!same) change(function () { t.entries = entries; });
+    log('Rijwegknop ' + teachName(t) + ' ' + (same ? 'ongewijzigd' : 'opgeslagen') + ': ' + entries.length + ' wissels en seinen', 'ok');
+    status('Rijwegknop ' + teachName(t) + ' opgeslagen', 'ok');
+    renderProps(); renderRoutes(); render();
+  }
+
+  function cancelTeach() {
+    st.teach = null;
+    status('Inleren geannuleerd');
+    renderProps(); renderRoutes(); render();
+  }
+
+  function renderTeachEditor(box) {
+    var T = st.teach, t = st.layout.tiles[T.key];
+    box.appendChild(el('div', 'prop-title', 'Rijwegknop ' + teachName(t) + ' inleren'));
+    box.appendChild(el('div', 'hint', 'Klik in het plan de wissels (0 = recht, 1 = afbuigend, nog eens = eruit) en de seinen ' +
+      '(erin / eruit). Oranje = hoort bij deze rijweg. Enter = opslaan, Esc = annuleren.'));
+    var r0 = el('div', 'row'), pick = document.createElement('select');
+    r0.appendChild(el('label', null, 'Begin met'));
+    pick.appendChild(new Option('— een berekende route…', ''));
+    st.routes.forEach(function (r, i) { pick.appendChild(new Option(routeName(r) + ' (' + r.entries.length + ')', String(i))); });
+    pick.addEventListener('change', function () {
+      var r = st.routes[NX.toInt(pick.value)];
+      if (!r) return;
+      T.entries = r.entries.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; });
+      status('Route ' + routeName(r) + ' overgenomen: vul aan of haal weg, en sla op');
+      renderRoutes(); render();
+    });
+    r0.appendChild(pick); box.appendChild(r0);
+
+    var table = el('table', 'entries');
+    var hr = el('tr');
+    ['', 'Adres', 'Stand / beeld', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    table.appendChild(hr);
+    NX.orderEntries(T.entries).forEach(function (e) {
+      var tr = el('tr'), td2 = el('td');
+      if (e.signal) {
+        var sig = NX.signalTile(st.layout, e.addr);
+        if (sig) td2.appendChild(lampPicker(sig, e.value, function (v) { e.value = v; renderRoutes(); }));
+        else td2.appendChild(el('span', 'muted', String(e.value)));
+      } else {
+        td2.appendChild(button(e.value ? 'afbuigend' : 'recht', function () { e.value = e.value ? 0 : 1; renderRoutes(); render(); }, null, 'Klik om om te zetten'));
+      }
+      var td3 = el('td');
+      td3.appendChild(button('✕', function () { T.entries = T.entries.filter(function (x) { return x !== e; }); renderRoutes(); render(); }, 'icon', 'Weghalen'));
+      tr.appendChild(el('td', 'mono', e.signal ? 'S' : 'W')); tr.appendChild(el('td', 'mono', String(e.addr)));
+      tr.appendChild(td2); tr.appendChild(td3);
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    var n = T.entries.length, max = NX.IOCORE.MAX_STEPS - 2;
+    box.appendChild(el('div', n > max ? 'warn' : 'muted small', n + ' / ' + max + ' wissels en seinen (IOcore: 16 stappen, 2 voor de LED)'));
+    var acts = el('div', 'row');
+    acts.appendChild(button('Opslaan', saveTeach, 'primary', 'Enter'));
+    acts.appendChild(button('Annuleren', cancelTeach, null, 'Esc'));
+    acts.appendChild(button('Leegmaken', function () { T.entries = []; renderRoutes(); render(); }, 'danger'));
+    box.appendChild(acts);
   }
 
   function toggleSwitch(t) {
@@ -613,6 +734,17 @@
     }
     if (NX.isSwitch(t)) box.appendChild(el('div', 'hint', 'Stand 0 = rechtdoor, 1 = afbuigend.'));
     if (def.signal) renderSignalProps(box, t);
+    if (def.routeButton) {
+      box.appendChild(numRow('Nummer (R)', 'pRnum', t.rnum, 1, NX.MAX_ROUTE_BUTTONS));
+      var dup = NX.routeButtons(st.layout).filter(function (x) { return x !== t && x.rnum === t.rnum; }).length;
+      if (dup) box.appendChild(el('div', 'warn', '⚠ R' + t.rnum + ' staat er ' + (dup + 1) + ' keer in'));
+      box.appendChild(el('div', null, t.entries.length + ' wissels en seinen'));
+      var tr = el('div', 'row');
+      tr.appendChild(button('Inleren', function () { startTeach(t); }, 'primary', 'Of klik de knop in het plan'));
+      box.appendChild(tr);
+      box.appendChild(el('div', 'hint', 'Rijwegknop voor IOcore: R1-R8 = knop 1-8 op de ladder op A6, R9-R16 = 1-8 op A7, ' +
+        'LED op P1-P15, DCC-adres = eerste adres + nummer - 1. Klik de knop in het plan om de rijweg in te leren; slepen verplaatst hem.'));
+    }
 
     var del = el('div', 'row');
     del.appendChild(button('Verwijderen', deleteSelection, 'danger'));
@@ -621,6 +753,7 @@
     bindNumber('pAddr1', function (v) { t.addr1 = v; }, NX.validAddr, 'Adres moet tussen ' + P.MIN_ADDR + ' en ' + P.MAX_ADDR + ' liggen');
     bindNumber('pAddr2', function (v) { t.addr2 = v; }, NX.validAddr, 'Adres moet tussen ' + P.MIN_ADDR + ' en ' + P.MAX_ADDR + ' liggen');
     bindNumber('pBtn', function (v) { t.button = v; }, NX.validButton, 'Knopnummer moet tussen ' + P.MIN_BUTTON + ' en ' + P.MAX_BUTTON + ' liggen (8 x 8 knoppen)');
+    bindNumber('pRnum', function (v) { t.rnum = v; }, NX.validRouteButton, 'Een rijwegknop heeft een nummer van 1 tot ' + NX.MAX_ROUTE_BUTTONS);
   }
 
   function renderSignalProps(box, t) {
@@ -671,11 +804,31 @@
 
   // ---------- routes panel ----------
 
-  function ioIndex(r) { return st.iocore.routes.indexOf(NX.routeKey(r.k1, r.k2)); }
+  // The 16 IOcore routes: a route button on its own number (R3 = route 3), the routes chosen with IO in
+  // the free numbers, in the order they were chosen. Returns {slots (null = free), keys, missing, overflow}.
+  function ioSlots() {
+    var slots = [], keys = [], missing = 0, overflow = 0, i;
+    for (i = 0; i < NX.IOCORE.MAX_ROUTES; i++) { slots.push(null); keys.push(null); }
+    NX.routeButtons(st.layout).forEach(function (t) {
+      if (!NX.validRouteButton(t.rnum) || slots[t.rnum - 1]) { overflow++; return; }
+      slots[t.rnum - 1] = { label: 'R' + t.rnum, entries: t.entries,
+        warnings: t.entries.length > P.MAX_ENTRIES ? ['Meer dan ' + P.MAX_ENTRIES + ' wissels en seinen'] : [] };
+    });
+    st.iocore.routes.forEach(function (k) {
+      var p = k.split('>'), r = NX.findRoute(st.routes, NX.toInt(p[0]), NX.toInt(p[1]));
+      if (!r) { missing++; return; }
+      var free = slots.indexOf(null);
+      if (free < 0) { overflow++; return; }
+      slots[free] = r; keys[free] = k;
+    });
+    return { slots: slots, keys: keys, missing: missing, overflow: overflow };
+  }
+
+  function ioIndex(r) { return ioSlots().keys.indexOf(NX.routeKey(r.k1, r.k2)); }
 
   function toggleIo(r) {
     var k = NX.routeKey(r.k1, r.k2), i = st.iocore.routes.indexOf(k);
-    if (i < 0 && st.iocore.routes.length >= NX.IOCORE.MAX_ROUTES) { status('Een IOcore-board heeft plaats voor ' + NX.IOCORE.MAX_ROUTES + ' routes', 'err'); return; }
+    if (i < 0 && ioSlots().slots.indexOf(null) < 0) { status('Alle ' + NX.IOCORE.MAX_ROUTES + ' IOcore-routes zijn bezet', 'err'); return; }
     change(function () { if (i >= 0) st.iocore.routes.splice(i, 1); else st.iocore.routes.push(k); });
   }
 
@@ -713,6 +866,7 @@
   function renderRoutes() {
     var box = $('routes');
     box.innerHTML = '';
+    if (st.teach) { renderTeachEditor(box); return; }
     if (st.edit) { renderRouteEditor(box); return; }
 
     var head = el('div', 'routes-head');
@@ -934,22 +1088,17 @@
 
   // ---------- IOcore export ----------
 
-  function ioRoutes() {
-    return st.iocore.routes.map(function (k) {
-      var p = k.split('>');
-      return NX.findRoute(st.routes, NX.toInt(p[0]), NX.toInt(p[1]));
-    });
-  }
-
   function renderIocore() {
     var box = $('iocorePanel');
     if (!box) return;
     box.innerHTML = '';
-    var routes = ioRoutes(), missing = routes.filter(function (r) { return !r; }).length;
-    box.appendChild(el('div', 'hint', 'Eén knop per route: kies routes met de IO-knop in de routelijst (max. 16). ' +
-      'Knop 1-8 op A6, 9-16 op A7 (weerstandsladder), LED per route op P1-P16, wissels en seinen via de board link (TX).'));
-    box.appendChild(el('div', null, 'Gekozen: ' + routes.length + ' / ' + NX.IOCORE.MAX_ROUTES +
-      (missing ? ' (' + missing + ' bestaan niet meer)' : '')));
+    var io = ioSlots(), used = io.slots.filter(Boolean).length;
+    var buttons = NX.routeButtons(st.layout).length, chosen = used - Math.min(buttons, used);
+    box.appendChild(el('div', 'hint', 'Eén knop per rijweg: zet rijwegknoppen (R1-R16) in het plan en leer ze in, ' +
+      'en/of kies berekende routes met de IO-knop in de routelijst. Knop 1-8 op A6, 9-16 op A7 (weerstandsladder), ' +
+      'LED op P1-P15 (route 16 heeft geen LED: één uitgang is de board link), wissels en seinen via de board link (TX).'));
+    box.appendChild(el('div', null, 'Routes: ' + used + ' / ' + NX.IOCORE.MAX_ROUTES + ' (rijwegknoppen ' + buttons + ', IO ' + chosen + ')' +
+      (io.missing ? ' · ' + io.missing + ' IO-route(s) bestaan niet meer' : '') + (io.overflow ? ' · ' + io.overflow + ' passen niet' : '')));
     var r1 = numRow('Eerste DCC-adres', 'ioStart', st.iocore.start, 1, 2044);
     box.appendChild(r1);
     var r2 = el('div', 'row'), name = document.createElement('input');
@@ -973,7 +1122,9 @@
   }
 
   function exportIocore() {
-    var routes = ioRoutes().filter(Boolean);
+    var slots = ioSlots().slots, last = -1;
+    slots.forEach(function (r, i) { if (r) last = i; });
+    var routes = slots.slice(0, last + 1);
     var res = NX.iocoreExport(routes, st.iocore);
     res.warnings.forEach(function (w) { log(w, 'err'); });
     if (!res.file) {
@@ -982,7 +1133,7 @@
       return;
     }
     download((st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '.json', res.file);
-    log(routes.length + ' routes geëxporteerd voor IOcore: open of importeer het bestand in de IOcore Configurator', 'ok');
+    log(routes.filter(Boolean).length + ' routes geëxporteerd voor IOcore: open of importeer het bestand in de IOcore Configurator', 'ok');
     status('IOcore-bestand gemaakt', 'ok');
   }
 
@@ -1021,7 +1172,7 @@
 
   function loadPlan(obj) {
     applyPlan(obj);
-    st.sel = {}; st.selRect = null; st.anchor = null; st.drag = null;
+    st.sel = {}; st.selRect = null; st.anchor = null; st.drag = null; st.teach = null;
     st.held = null; st.addrState = {}; st.edit = null; st.preview = null; st.flash = null;
     st.undo = []; st.redo = [];
     layoutChanged();
@@ -1259,7 +1410,8 @@
     pressButton: pressButton, setMode: setMode, setTarget: setTarget, connect: connect, disconnect: disconnect,
     upload: upload, downloadFromBoard: downloadFromBoard, startEditRoute: startEditRoute, saveEdit: saveEdit,
     undo: undo, redo: redo, change: change, copySelection: copySelection, startPaste: startPaste,
-    fillSelection: fillSelection, setAspect: setAspect, exportIocore: exportIocore, toggleIo: toggleIo
+    fillSelection: fillSelection, setAspect: setAspect, exportIocore: exportIocore, toggleIo: toggleIo,
+    startTeach: startTeach, teachClick: teachClick, saveTeach: saveTeach, cancelTeach: cancelTeach, ioSlots: ioSlots
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

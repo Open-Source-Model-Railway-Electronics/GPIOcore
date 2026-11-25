@@ -41,10 +41,26 @@
     },
     // Signal on a straight piece of track. addr1 = its DCC address; it applies to trains running
     // towards E (rotated with the tile). lamps / colors / aspect: see NX.signalDefaults().
-    signal: { label: 'Sein', addrs: 1, signal: true, paths: [{ a: 6, b: 2, set: {} }] }
+    signal: { label: 'Sein', addrs: 1, signal: true, paths: [{ a: 6, b: 2, set: {} }] },
+    // IOcore route button R1-R16: a push button on the panel, not on the track. It holds its own route
+    // (entries, taught by clicking turnouts and signals); its number is the IOcore route number.
+    routebtn: { label: 'Rijwegknop', routeButton: true, paths: [] }
   };
   NX.TILE_ORDER = ['straight', 'curve', 'curve90', 'end', 'button',
-    'turnoutL', 'turnoutR', 'cross45', 'cross90', 'dslip', 'signal'];
+    'turnoutL', 'turnoutR', 'cross45', 'cross90', 'dslip', 'signal', 'routebtn'];
+  NX.MAX_ROUTE_BUTTONS = 16;
+
+  NX.isRouteButton = function (tile) { return !!(tile && tile.type === 'routebtn'); };
+  NX.routeButtons = function (layout) {
+    return NX.allTiles(layout).filter(NX.isRouteButton).sort(function (a, b) { return (a.rnum || 99) - (b.rnum || 99); });
+  };
+  NX.nextFreeRouteButton = function (layout) {
+    var used = {};
+    NX.routeButtons(layout).forEach(function (t) { if (t.rnum != null) used[t.rnum] = true; });
+    for (var n = 1; n <= NX.MAX_ROUTE_BUTTONS; n++) if (!used[n]) return n;
+    return null;
+  };
+  NX.validRouteButton = function (n) { return Number.isInteger(n) && n >= 1 && n <= NX.MAX_ROUTE_BUTTONS; };
 
   // -- Signals --------------------------------------------------------------
   // Aspect value (DCC extended, as on IOcore): bit k = lamp k on, bit 4+k = lamp k flashing.
@@ -159,6 +175,10 @@
       var d = old && old.type === 'signal' ? old : NX.signalDefaults(3);
       t.colors = d.colors.slice(); t.aspect = d.aspect;
     }
+    if (def.routeButton) {
+      t.rnum = old && old.type === 'routebtn' ? old.rnum : NX.nextFreeRouteButton(layout);
+      t.entries = old && old.type === 'routebtn' ? old.entries : [];
+    }
     layout.tiles[NX.key(x, y)] = t;
     return t;
   };
@@ -202,12 +222,14 @@
       if ('addr1' in t) t.addr1 = newAddr(c.addr1);
       if ('addr2' in t) t.addr2 = newAddr(c.addr2);
       if (t.type === 'button') t.button = null;
+      if (t.type === 'routebtn') t.rnum = null;           // a copy of a route button keeps its route
       layout.tiles[NX.key(t.x, t.y)] = t;
       keys.push(NX.key(t.x, t.y));
     });
     keys.forEach(function (k) {                          // buttons: the next free numbers
       var t = layout.tiles[k];
       if (t.type === 'button') t.button = NX.nextFreeButton(layout);
+      if (t.type === 'routebtn') t.rnum = NX.nextFreeRouteButton(layout);
     });
     return keys;
   };
@@ -287,6 +309,10 @@
           if (t.addr2 !== undefined) o.addr2 = t.addr2;
           if (t.button !== undefined) o.button = t.button;
           if (t.type === 'signal') { o.colors = t.colors.slice(); o.aspect = t.aspect; }
+          if (t.type === 'routebtn') {
+            o.rnum = t.rnum;
+            o.entries = t.entries.map(function (e) { return { addr: e.addr, value: e.value, signal: !!e.signal }; });
+          }
           return o;
         })
     };
@@ -313,6 +339,12 @@
         var d = NX.signalDefaults(NX.toInt(s.lamps) || 3), aspect = NX.toInt(s.aspect);
         t.colors = ok ? s.colors.slice() : d.colors;
         t.aspect = ok && aspect >= 0 && aspect <= 255 ? aspect : d.aspect;
+      }
+      if (def.routeButton) {
+        t.rnum = NX.validRouteButton(NX.toInt(s.rnum)) ? NX.toInt(s.rnum) : null;
+        t.entries = (Array.isArray(s.entries) ? s.entries : []).map(function (e) {
+          return { addr: NX.toInt(e.addr), value: NX.toInt(e.value), signal: !!e.signal };
+        }).filter(function (e) { return NX.validAddr(e.addr) && e.value >= 0 && e.value <= 255; });
       }
       layout.tiles[NX.key(x, y)] = t;
     });

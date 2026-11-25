@@ -79,18 +79,32 @@ Over de board link gaat het als extended frame.
 
 ## IOcore (export)
 
-Kies bovenaan **IOcore (export)**. Dan krijgt elke route een **IO**-knop: zet zo maximaal 16 routes op
-volgorde. *Exporteer IOcore-bestand* maakt een bordbestand voor de IOcore Configurator (openen, of
-via *Bestand → Importeren* bij een bestaand board):
+Kies bovenaan **IOcore (export)**. Op IOcore is er één knop per rijweg (maximaal 16). Een rijweg maak je
+op twee manieren, door elkaar te gebruiken:
+
+1. **Rijwegknop inleren.** Sleep een **Rijwegknop** (R1–R16, alleen in de IOcore-stand in de lijst) ergens
+   op het paneel; hij hoort niet op het spoor. **Klik** hem: je zit in inleren. Klik in het plan de
+   **wissels** (0 = recht, 1 = afbuigend, nog eens = eruit) en de **seinen** (erin / eruit); wat erbij hoort
+   kleurt oranje. Rechts zet je een wissel om of stel je het seinbeeld in. **Enter** = opslaan, **Esc** =
+   annuleren; een andere rijwegknop klikken slaat op en gaat verder met die. Met *Begin met* neem je een
+   berekende route over en vul je die aan. **Slepen** verplaatst de knop (dan geen inleren).
+2. **Een berekende route kiezen** met de **IO**-knop in de routelijst (knoppen op het spoor als begin en eind).
+
+Een rijwegknop R*n* is altijd IOcore-route *n*; de IO-routes vullen de vrije nummers, in de volgorde
+waarin je ze kiest. In de simulatie klik je een rijwegknop om zijn rijweg te stellen.
+
+*Exporteer IOcore-bestand* maakt een bordbestand voor de IOcore Configurator (openen, of via
+*Bestand → Importeren* bij een bestaand board):
 
 - route 1–8 op een weerstandsladder op **A6**, 9–16 op **A7** (1 kΩ-stappen, 4k7 pull-up);
-- route *k* ook op DCC-adres *eerste adres* + *k* − 1 (standaard 201): elke richting start hem;
-- een **LED per route** op P1–P16 (single steady): aan als eerste stap, uit als laatste, dus hij brandt
-  zolang de rijweg gesteld wordt;
+- route *n* ook op DCC-adres *eerste adres* + *n* − 1 (standaard 201): elke richting start hem;
+- een **LED per route** op P1–P15 (single steady): aan als eerste stap, uit als laatste, dus hij brandt
+  zolang de rijweg gesteld wordt. **Route 16 heeft geen LED**: IOcore heeft 16 uitgangen en één is de
+  board link;
 - de wissels en seinen als stappen naar één uitgang **Board link (TX)**; interlocking *aan*.
 
 Een route mag op IOcore maximaal 14 wissels en seinen hebben (16 stappen met de LED), alle routes
-samen 254 stappen.
+samen 254 stappen. Lege rijwegknoppen en te lange routes geven een melding in plaats van een bestand.
 
 ## Regels voor routes
 
@@ -115,7 +129,7 @@ samen 254 stappen.
 | `js/routes.js` | zoeken van routes (breadth-first search), route-hulpfuncties |
 | `js/render.js` | tekenen op het canvas |
 | `js/serial.js` | Web Serial-poort, nagebootst NX-Controller-board (`MockLink`), protocol-client |
-| `js/iocore.js` | export naar een IOcore-bordbestand (routeknoppen, LED per route, board link) |
+| `js/iocore.js` | export naar een IOcore-bordbestand (rijwegknoppen, LED per route, board link) |
 | `js/example.js` | ingebouwd voorbeeldplan (zelfde inhoud als `examples/voorbeeld.json`) |
 | `js/app.js` | gebruikersinterface: tekenen, simulatie, routelijst, bestanden, board |
 | `tests.html` + `js/tests.js` | automatische tests; open `tests.html` in de browser |

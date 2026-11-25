@@ -7,7 +7,7 @@
     bg: '#14181d', grid: '#232a33', gridSim: '#181d23', track: '#e6e9ee', dim: '#4b535e',
     route: '#35d07f', preview: '#5fa8ff', held: '#ffd23f', button: '#2f6fd6',
     select: '#ff9f1c', hover: '#3a4552', label: '#8fa3b8', record: '#ff9f1c',
-    open: '#ff5a5a', ok: '#35d07f', bad: '#ff5a5a', rubber: '#5fa8ff'
+    open: '#ff5a5a', ok: '#35d07f', bad: '#ff5a5a', rubber: '#5fa8ff', routebtn: '#7c3aed', teach: '#ffd23f'
   };
 
   // Pixel position of an edge point (d = 0..7) or of the cell centre (d < 0).
@@ -73,6 +73,20 @@
       ctx.fillText(label, m[0], m[1] + 0.5);
     }
     if (t.type === 'signal') drawSignal(ctx, t, cs, o);
+    if (t.type === 'routebtn') {                         // panel push button R1-R16 (IOcore), not on the track
+      var q = cs * 0.14, w = cs - 2 * q, teaching = o && o.teach && o.teach.x === t.x && o.teach.y === t.y;
+      var lit = o && o.litRoute != null && o.litRoute === t.rnum;
+      ctx.fillStyle = teaching || lit ? C.teach : C.routebtn;
+      ctx.strokeStyle = C.track; ctx.lineWidth = Math.max(1.5, cs * 0.05);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(t.x * cs + q, t.y * cs + q, w, w, cs * 0.12); else ctx.rect(t.x * cs + q, t.y * cs + q, w, w);
+      ctx.fill(); ctx.stroke();
+      var txt = t.rnum == null ? 'R?' : 'R' + t.rnum, c2 = pt(t.x, t.y, -1, cs);
+      ctx.fillStyle = teaching || lit ? '#14181d' : '#ffffff';
+      ctx.font = 'bold ' + Math.round(cs * (txt.length > 2 ? 0.27 : 0.32)) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, c2[0], c2[1] + 0.5);
+    }
     if (o && o.labels && t.type === 'signal') {
       ctx.font = Math.round(cs * 0.25) + 'px system-ui, sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = C.label;
@@ -165,7 +179,8 @@
     ctx.stroke();
 
     var tiles = NX.allTiles(L);
-    var opt = { addrState: o.addrState, record: o.recordAddrs, held: o.held, labels: o.mode === 'edit', sim: o.mode === 'sim' };
+    var opt = { addrState: o.addrState, record: o.recordAddrs, held: o.held, labels: o.mode === 'edit', sim: o.mode === 'sim',
+                teach: o.teach, litRoute: o.litRoute };
     tiles.forEach(function (t) { NX.drawTileTrack(ctx, t, cs, opt); });
     if (o.highlight && o.highlight.path) drawHighlight(ctx, L, o.highlight.path, cs, o.highlight.color);
     tiles.forEach(function (t) { NX.drawTileDeco(ctx, t, cs, opt); });

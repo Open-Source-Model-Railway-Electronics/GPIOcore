@@ -87,6 +87,40 @@
 
   NX.routeKey = function (k1, k2) { return k1 + '>' + k2; };
 
+  // A click on a tile while making a route by hand: a switch goes not in route -> 0 -> 1 -> out
+  // (a double slip through its four positions), a signal in (with its aspect) / out.
+  // Returns the new list, or an error text when the tile has no valid address.
+  NX.toggleEntry = function (entries, t) {
+    function find(a, sig) {
+      for (var i = 0; i < entries.length; i++) if (!!entries[i].signal === sig && entries[i].addr === a) return entries[i];
+      return null;
+    }
+    if (NX.isSignal(t)) {
+      if (!NX.validAddr(t.addr1)) return 'Dit sein heeft nog geen geldig adres';
+      var s = find(t.addr1, true);
+      return s ? entries.filter(function (e) { return e !== s; }) : entries.concat([{ addr: t.addr1, value: t.aspect, signal: true }]);
+    }
+    if (!NX.isSwitch(t)) return entries;
+    if (!NX.validAddr(t.addr1) || (t.type === 'dslip' && !NX.validAddr(t.addr2))) return 'Deze wissel heeft nog geen geldig adres';
+    if (t.type === 'dslip') {
+      var seq = [null, [0, 0], [0, 1], [1, 0], [1, 1]], e1 = find(t.addr1, false), e2 = find(t.addr2, false), idx = 0;
+      if (e1 && e2) for (var k = 1; k < seq.length; k++) if (seq[k][0] === e1.value && seq[k][1] === e2.value) idx = k;
+      var next = seq[(idx + 1) % seq.length];
+      var out = entries.filter(function (e) { return e !== e1 && e !== e2; });
+      if (next) out = out.concat([{ addr: t.addr1, value: next[0], signal: false }, { addr: t.addr2, value: next[1], signal: false }]);
+      return out;
+    }
+    var e = find(t.addr1, false);
+    if (!e) return entries.concat([{ addr: t.addr1, value: 0, signal: false }]);
+    if (e.value === 0) return entries.map(function (x) { return x === e ? { addr: x.addr, value: 1, signal: false } : x; });
+    return entries.filter(function (x) { return x !== e; });
+  };
+
+  // Turnouts first, then signals (as in the computed routes)
+  NX.orderEntries = function (entries) {
+    return entries.filter(function (e) { return !e.signal; }).concat(entries.filter(function (e) { return e.signal; }));
+  };
+
   NX.sortRoutes = function (list) {
     return list.sort(function (a, b) { return a.k1 - b.k1 || a.k2 - b.k2; });
   };

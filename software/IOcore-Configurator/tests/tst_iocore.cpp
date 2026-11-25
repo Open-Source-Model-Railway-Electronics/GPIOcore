@@ -2076,6 +2076,29 @@ private slots:
             QTRY_COMPARE(sim.linkSent(), linkFrame(false, 2, 1));
         }
     }
+
+    // A board file exported by the NX editor (software/NX-Editor, IOcore export) loads and runs:
+    // ladder button 1 on A6 starts route R1, which sends its turnouts and signal over the board link
+    void nxEditorExportRuns()
+    {
+        BoardConfig b;
+        QFile f(QStringLiteral(IOCORE_EXAMPLES_DIR "/../tests/data/nx-export.json"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QString error;
+        QVERIFY2(BoardConfig::fromJson(QJsonDocument::fromJson(f.readAll()).object(), b, &error), qPrintable(error));
+        QCOMPARE(int(b.outputs[0].type), int(BoardLink));
+        QCOMPARE(int(b.inputs[0].type), int(Route));
+        QCOMPARE(b.inputs[0].route.size(), 5);
+        SimulatedDevice sim;
+        QVERIFY(sim.open(QIODevice::ReadWrite));
+        linkMode(sim);
+        loadExample(sim, b);
+        sim.clearLinkSent();
+        sim.setAnalogValue(6, 176);                          // ladder button 1 on A6: route R1
+        QTRY_VERIFY(sim.pin(3).level);                       // its LED on P1 (D3) while the route runs
+        QTRY_COMPARE_WITH_TIMEOUT(sim.linkSent(), linkFrame(false, 1, 1) + linkFrame(false, 2, 0) + linkFrame(true, 20, 1), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(!sim.pin(3).level, 3000);   // and off when it is done
+    }
 };
 
 QTEST_GUILESS_MAIN(TestIOcore)

@@ -5,6 +5,7 @@
 //                                  DCC address start + k - 1 (any direction starts it)
 //                      output k  = LED on P k (single steady): on as the first step, off as the last one
 //                      steps     = the turnouts and signals of the route to output 0, the Board link (TX)
+// IOcore has 16 outputs and the board link takes one: routes 1-15 get a LED, route 16 has none.
 (function () {
   'use strict';
   var NX = window.NX, P = NX.PROTO;
@@ -15,6 +16,7 @@
     POOL: 254,                  // all routes together, board setting "own wait time per step" off
     PINS: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19],   // P1-P16 = D3-D12, A0-A5
     TX: 1,
+    LEDS: 15,                   // 16 outputs, one of them is the board link
     // 8 buttons per ladder, 1 kOhm steps with a 4k7 pull-up: 1023 k / (k + 4.7), in steps of 8
     LADDER: [176, 304, 400, 472, 528, 576, 616, 648]
   };
@@ -29,43 +31,51 @@
       ? { type: 'notInUse', pinA: null, pinB: null, pinC: null, pinD: null, relayA: null, relayB: null, relayC: null, state: 0, data: [0, 0, 0, 0] }
       : { type: 'notInUse', address: null, pin: null, output: 0, route: [] };
   }
-  function routeLabel(r) { return r.k2 === P.NA ? 'knop ' + r.k1 : r.k1 + ' → ' + r.k2; }
+  function routeLabel(r) { return r.label || (r.k2 === P.NA ? 'knop ' + r.k1 : r.k1 + ' → ' + r.k2); }
 
-  // routes: the chosen routes in order (max 16); opts: {start (DCC address of route 1), name, boardType}
-  // Returns {file, warnings, errors}; with errors there is no file.
+  // routes: the routes per slot (index 0 = route 1 ...), null = an empty slot; max 16.
+  // A route: {entries, warnings} with k1 / k2, or a label (a route button: "R3").
+  // opts: {start (DCC address of route 1), name, boardType}. Returns {file, warnings, errors}; with errors no file.
   NX.iocoreExport = function (routes, opts) {
     opts = opts || {};
     var start = opts.start == null ? 201 : opts.start, errors = [], warnings = [], steps = 0;
-    if (!routes.length) errors.push('Kies eerst de routes voor IOcore (de IO-knop bij een route)');
+    var count = routes.filter(Boolean).length;
+    if (!count) errors.push('Nog geen routes voor IOcore: zet rijwegknoppen in het plan, of kies routes met de IO-knop');
     if (routes.length > I.MAX_ROUTES) errors.push('Maximaal ' + I.MAX_ROUTES + ' routes per IOcore-board; je koos er ' + routes.length);
     if (!(start >= 1 && start + Math.min(routes.length, I.MAX_ROUTES) - 1 <= 2044)) errors.push('Ongeldig startadres ' + start);
     var used = {};
-    routes.forEach(function (r) {
+    routes.forEach(function (r, i) {
+      if (!r) return;
+      var ledSteps = i < I.LEDS ? 2 : 0;
+      if (!r.entries.length) errors.push('Route ' + routeLabel(r) + ' is nog leeg: klik de knop en dan de wissels');
       (r.warnings || []).forEach(function (w) { errors.push('Route ' + routeLabel(r) + ': ' + w); });
-      if (r.entries.length + 2 > I.MAX_STEPS) {
-        errors.push('Route ' + routeLabel(r) + ': ' + r.entries.length + ' wissels en seinen; op IOcore passen er ' + (I.MAX_STEPS - 2) + ' (plus de LED aan en uit)');
+      if (r.entries.length + ledSteps > I.MAX_STEPS) {
+        errors.push('Route ' + routeLabel(r) + ': ' + r.entries.length + ' wissels en seinen; op IOcore passen er ' +
+                    (I.MAX_STEPS - ledSteps) + (ledSteps ? ' (plus de LED aan en uit)' : ''));
       }
-      steps += r.entries.length + 2;
+      if (!ledSteps) warnings.push('Route ' + (i + 1) + ' (' + routeLabel(r) + ') heeft geen LED: IOcore heeft 16 uitgangen en één daarvan is de board link');
+      steps += r.entries.length + ledSteps;
       r.entries.forEach(function (e) { used[e.addr] = true; });
     });
     if (steps > I.POOL) errors.push('Alle routes samen hebben ' + steps + ' stappen; een IOcore-board heeft er ' + I.POOL);
-    for (var a = start; a < start + routes.length; a++) {
-      if (used[a]) warnings.push('DCC-adres ' + a + ' start een route, maar is ook een wissel of sein: kies een ander startadres');
+    for (var i = 0; i < routes.length; i++) {
+      if (routes[i] && used[start + i]) warnings.push('DCC-adres ' + (start + i) + ' start een route, maar is ook een wissel of sein: kies een ander startadres');
     }
     if (errors.length) return { file: null, warnings: warnings, errors: errors };
 
     var outputs = [out('boardLink', I.TX, 'Board link (TX)')];
     var inputs = [];
     routes.forEach(function (r, i) {
-      var led = i + 1, ladder = i < 8 ? 6 : 7, button = i % 8;
-      outputs.push(out('singleSteady', I.PINS[i], 'LED route ' + routeLabel(r)));
-      var route = [{ output: led, value: 1, raw: false, delay: 3 }];
+      var led = i < I.LEDS ? i + 1 : null, ladder = i < 8 ? 6 : 7, button = i % 8;
+      if (!r) { if (led) outputs.push(unused('out')); inputs.push(unused('in')); return; }   // empty slot: its pins stay free
+      if (led) outputs.push(out('singleSteady', I.PINS[i], 'LED route ' + routeLabel(r)));
+      var route = led ? [{ output: led, value: 1, raw: false, delay: 3 }] : [];
       r.entries.forEach(function (e) {
         // turnouts: the editor's 0 = straight is DCC direction 1; signals: the aspect as DCC extended
         route.push(e.signal ? { output: 0, value: e.value, raw: true, delay: 3, address: e.addr }
                             : { output: 0, value: e.value ? 0 : 1, raw: false, delay: 3, address: e.addr });
       });
-      route.push({ output: led, value: 0, raw: false, delay: 3 });
+      if (led) route.push({ output: led, value: 0, raw: false, delay: 3 });
       inputs.push({ type: 'route', address: start + i, pin: null, output: 0, route: route,
                     analog: { mode: 'at', channel: ladder, threshold: I.LADDER[button] },
                     name: 'Route ' + routeLabel(r) + ' (A' + ladder + ' knop ' + (button + 1) + ', DCC ' + (start + i) + ')' });

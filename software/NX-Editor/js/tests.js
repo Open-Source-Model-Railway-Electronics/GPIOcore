@@ -362,9 +362,56 @@
       ok(NX.iocoreExport([long], {}).errors.join().indexOf('14') >= 0, '15 wissels: max 14');
       var clash = NX.iocoreExport([{ k1: 1, k2: 2, warnings: [], entries: [{ addr: 201, value: 0 }] }], { start: 201 });
       ok(clash.file && clash.warnings.length === 1, 'adres van de route is ook een wissel: waarschuwing');
-      var b = { k1: 1, k2: 2, warnings: [], entries: [] }, list = [];
+      var b = { k1: 1, k2: 2, warnings: [], entries: [{ addr: 50, value: 0, signal: false }] }, list = [];
       for (i = 0; i < 9; i++) list.push(b);
       eq(NX.iocoreExport(list, {}).file.inputs[8].analog, { mode: 'at', channel: 7, threshold: 176 }, 'route 9: A7 knop 1');
+    });
+
+    // ---------- route buttons (IOcore) ----------
+
+    await test('Rijwegknop: nummers, niet op het spoor, kopiëren, bestand', function () {
+      var L = line(10, 1, 1, 4);
+      var r1 = NX.placeTile(L, 2, 0, 'routebtn', 0), r2 = NX.placeTile(L, 5, 1, 'routebtn', 0);
+      eq([r1.rnum, r2.rnum, r1.entries], [1, 2, []], 'R1, R2, leeg');
+      eq(NX.openEnds(L).length, 2, 'een rijwegknop naast het spoor sluit nergens op aan en heeft geen losse einden');
+      r1.entries = [{ addr: 7, value: 1, signal: false }];
+      var keys = NX.pasteTiles(L, NX.copyTiles(L, ['2,0']), 7, 3);
+      var copy = NX.getTile(L, 7, 3);
+      eq([copy.rnum, copy.entries], [3, [{ addr: 7, value: 1, signal: false }]], 'kopie: R3, zelfde rijweg');
+      var back = NX.layoutFromJSON(Object.assign({ format: 'nx-editor', version: 1 }, NX.layoutToJSON(L)));
+      eq([NX.getTile(back, 2, 0).rnum, NX.getTile(back, 2, 0).entries], [1, [{ addr: 7, value: 1, signal: false }]], 'bestand heen en terug');
+      for (var i = 0; i < 13; i++) NX.placeTile(L, i % 10, 5 + Math.floor(i / 10), 'routebtn', 0);
+      eq(NX.placeTile(L, 9, 2, 'routebtn', 0).rnum, null, 'na R16 geen nummer meer');
+      void keys;
+    });
+
+    await test('Inleren: klikken zet wissels 0 → 1 → eruit, seinen erin / eruit', function () {
+      var w = { type: 'turnoutR', addr1: 5 }, s = { type: 'signal', addr1: 30, aspect: 1, colors: ['green', null, null, 'red'] };
+      var e = NX.toggleEntry([], w);
+      eq(e, [{ addr: 5, value: 0, signal: false }], 'eerste klik: recht');
+      e = NX.toggleEntry(e, w); eq(e, [{ addr: 5, value: 1, signal: false }], 'tweede klik: afbuigend');
+      e = NX.toggleEntry(NX.toggleEntry(e, s), w);
+      eq(e, [{ addr: 30, value: 1, signal: true }], 'derde klik: wissel eruit; sein erin met zijn beeld');
+      eq(NX.toggleEntry(e, s), [], 'sein nog eens: eruit');
+      eq(NX.toggleEntry([], { type: 'turnoutL', addr1: null }), 'Deze wissel heeft nog geen geldig adres', 'zonder adres');
+      var ds = { type: 'dslip', addr1: 1, addr2: 2 }, d = [], seen = [];
+      for (var i = 0; i < 5; i++) { d = NX.toggleEntry(d, ds); seen.push(d.map(function (x) { return x.value; }).join('')); }
+      eq(seen, ['00', '01', '10', '11', ''], 'Engelse wissel: vier standen en eruit');
+      eq(NX.orderEntries([{ addr: 30, value: 1, signal: true }, { addr: 5, value: 1, signal: false }]).map(function (x) { return x.addr; }), [5, 30], 'wissels eerst');
+    });
+
+    await test('IOcore-export: vaste plekken, lege plekken, route 16 zonder LED', function () {
+      var w = function (a) { return { label: 'R', entries: [{ addr: a, value: 0, signal: false }], warnings: [] }; };
+      var slots = [w(1), null, w(3)];
+      var f = NX.iocoreExport(slots, {}).file;
+      eq([f.inputs[0].type, f.inputs[1].type, f.inputs[2].type, f.inputs[2].address, f.inputs[2].analog.threshold],
+        ['route', 'notInUse', 'route', 203, 400], 'R3 blijft route 3 (DCC 203, ladderknop 3)');
+      eq([f.outputs[1].type, f.outputs[2].type, f.outputs[3].type, f.outputs[3].pinA], ['singleSteady', 'notInUse', 'singleSteady', 5], 'LED van route 3 op P3 (D5)');
+      var sixteen = [];
+      for (var i = 0; i < 16; i++) sixteen.push(w(100 + i));
+      var res = NX.iocoreExport(sixteen, {});
+      eq([res.file.outputs.length, res.file.inputs[15].route.length, res.warnings.length], [16, 1, 1], '16 uitgangen; route 16: alleen de wissel, met een waarschuwing');
+      ok(NX.iocoreExport([{ label: 'R1', entries: [], warnings: [] }], {}).errors[0].indexOf('leeg') > 0, 'lege rijwegknop: fout');
     });
 
     await test('Plan naar JSON en terug', function () {
