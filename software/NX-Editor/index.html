@@ -26,7 +26,7 @@
   button.danger { color: var(--err); }
   button.icon { padding: 1px 7px; }
   button.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
-  main { display: grid; grid-template-columns: 196px 1fr 340px; min-height: 0; }
+  main { display: grid; grid-template-columns: 196px 1fr 400px; min-height: 0; }
   aside { background: var(--panel); overflow: auto; padding: 10px; }
   aside.left { border-right: 1px solid var(--line); }
   aside.right { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
@@ -50,7 +50,7 @@
   .small { font-size: 11px; }
   .ok { color: var(--ok); }
   .prop-title { font-weight: 600; margin-bottom: 4px; }
-  .section-routes { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; }
+  .section-routes { flex: 1 0 auto; min-height: 340px; display: flex; flex-direction: column; }
   #routes { overflow: auto; flex: 1; }
   .routes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .route { border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; margin-bottom: 5px; background: var(--panel2); }
@@ -67,12 +67,6 @@
   table.entries th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; }
   table.entries td { padding: 2px 3px 2px 0; }
   table.entries input { width: 100%; }
-  #log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: #0b0e12; border: 1px solid var(--line);
-    border-radius: 5px; padding: 5px; height: 150px; overflow: auto; white-space: pre-wrap; }
-  #log .err { color: var(--err); }
-  #log .raw { color: #66727f; }
-  #log .ok { color: var(--ok); }
-  .log-head { display: flex; justify-content: space-between; align-items: center; }
   footer { padding: 5px 10px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; min-height: 27px;
     display: flex; justify-content: space-between; gap: 12px; }
   #status.ok { color: var(--ok); }
@@ -146,12 +140,6 @@
   <aside class="left">
     <h2>Onderdelen</h2>
     <div id="palette"></div>
-    <div class="row" style="margin-top:8px">
-      <span class="muted">Draaiing</span>
-      <button id="btnRotL" class="icon" title="45° terug">⟲</button>
-      <span id="toolRot">0°</span>
-      <button id="btnRotR" class="icon" title="45° verder">⟳</button>
-    </div>
     <h2 style="margin-top:14px">Raster</h2>
     <div class="row">
       <input id="gridW" class="small-num" type="number" min="4" max="120" title="Breedte">
@@ -163,7 +151,7 @@
     <div class="keys">
       <b>Slepen</b> uit de lijst: neerzetten<br>
       <b>Klik</b> in de lijst: meenemen<br>
-      <b>← → / R / wiel</b> draaien<br>
+      <b>R / ← → / wiel</b> draaien: één onderdeel 45°, een selectie 90°<br>
       <b>Klik</b> onderdeel: kiezen<br>
       <b>Slepen</b> onderdeel: verplaatsen<br>
       <b>Slepen</b> over leeg: blok<br>
@@ -190,10 +178,6 @@
     <section class="section-routes">
       <h2>Routes</h2>
       <div id="routes"></div>
-    </section>
-    <section>
-      <div class="log-head"><h2>Logboek</h2><button id="btnClearLog" class="link">wissen</button></div>
-      <div id="log"></div>
     </section>
   </aside>
 </main>

@@ -414,6 +414,29 @@
       ok(NX.iocoreExport([{ label: 'R1', entries: [], warnings: [] }], {}).errors[0].indexOf('leeg') > 0, 'lege rijwegknop: fout');
     });
 
+    await test('Groep draaien: 90 graden, onderling blijft alles passen', function () {
+      var L = NX.newLayout(10, 10);
+      NX.placeTile(L, 2, 2, 'straight', 2); NX.placeTile(L, 3, 2, 'turnoutR', 2); NX.placeTile(L, 4, 2, 'straight', 2);
+      NX.placeTile(L, 4, 3, 'curve90', 0);
+      var keys = Object.keys(L.tiles), ends = NX.openEnds(L).length;
+      var turned = NX.rotateTiles(L, keys, 1);
+      ok(turned && turned.length === 4, 'gedraaid');
+      eq(['3,2', '3,3', '3,4', '2,4'].map(function (k) { var p = k.split(','); var t = NX.getTile(L, +p[0], +p[1]); return t && (t.type + t.rot); }),
+        ['straight4', 'turnoutR4', 'straight4', 'curve902'], 'rij van 3 staat nu verticaal, elk deel 90 graden verder; linkerboven blijft');
+      eq(NX.openEnds(L).length, ends, 'evenveel open einden: de delen sluiten nog op elkaar aan');
+      eq(NX.rotateTiles(L, turned, -1).length, 4, 'en terug');
+      eq(NX.getTile(L, 3, 2).type, 'turnoutR', 'terug op de oude plek');
+      NX.placeTile(L, 2, 4, 'straight', 0);
+      var before = JSON.stringify(NX.layoutToJSON(L));
+      eq(NX.rotateTiles(L, keys.filter(function (k) { return k !== '2,4'; }), 1), null, 'bezet vak: niet draaien');
+      eq(JSON.stringify(NX.layoutToJSON(L)), before, 'en niets veranderd');
+      var moved = NX.turnTiles(L, ['3,2', '4,2'], 1, 3, 2, 7, 7);
+      eq(moved, ['7,7', '7,8'], 'slepen + draaien: om het vastgepakte vak, neergezet op 7,7');
+      var clip = NX.rotateClip([{ dx: 0, dy: 0, type: 'straight', rot: 2 }, { dx: 1, dy: 0, type: 'straight', rot: 2 }], 1);
+      eq(clip.map(function (c) { return [c.dx, c.dy, c.rot]; }), [[0, 0, 4], [0, 1, 4]], 'klembord als groep gedraaid');
+      eq(NX.rotateClip([{ dx: 0, dy: 0, type: 'curve', rot: 7 }], 1)[0].rot, 0, 'één deel: 45 graden');
+    });
+
     await test('Plan naar JSON en terug', function () {
       var layout = NX.layoutFromJSON(NX.EXAMPLE);
       var again = NX.layoutFromJSON(Object.assign({ format: 'nx-editor', version: 1 }, NX.layoutToJSON(layout)));

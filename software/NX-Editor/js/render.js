@@ -17,10 +17,13 @@
   }
 
   // Track piece from edge point a via the cell centre to edge point b.
+  // Two ends a quarter turn apart (the small bend) are joined straight, not via the centre.
   function seg(ctx, x, y, a, b, cs) {
-    var p = pt(x, y, a, cs), c = pt(x, y, -1, cs), q = pt(x, y, b, cs);
+    var p = pt(x, y, a, cs), c = pt(x, y, -1, cs), q = pt(x, y, b, cs), turn = (a - b + 8) % 8;
     ctx.beginPath();
-    ctx.moveTo(p[0], p[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(q[0], q[1]);
+    ctx.moveTo(p[0], p[1]);
+    if (turn !== 2 && turn !== 6) ctx.lineTo(c[0], c[1]);
+    ctx.lineTo(q[0], q[1]);
     ctx.stroke();
   }
 

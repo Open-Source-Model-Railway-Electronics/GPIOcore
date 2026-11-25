@@ -15,8 +15,8 @@
   // "set" holds the switch values a path needs: s1 = addr1, s2 = addr2.
   NX.TILE_TYPES = {
     straight: { label: 'Recht', paths: [{ a: 6, b: 2, set: {} }] },
-    curve: { label: 'Bocht 45°', paths: [{ a: 6, b: 1, set: {} }] },
-    curve90: { label: 'Bocht 90°', paths: [{ a: 6, b: 0, set: {} }] },
+    curve: { label: 'Grote bocht', paths: [{ a: 6, b: 1, set: {} }] },        // 45 degrees
+    curve90: { label: 'Kleine bocht', paths: [{ a: 6, b: 0, set: {} }] },     // 90 degrees, drawn as a straight chord
     end: { label: 'Stootjuk', paths: [], ends: [6] },
     button: { label: 'Knop', button: true, paths: [{ a: 6, b: 2, set: {} }] },
     turnoutL: {
@@ -243,6 +243,61 @@
     tiles.forEach(function (t) { delete layout.tiles[NX.key(t.x, t.y)]; });
     tiles.forEach(function (t) { t.x += dx; t.y += dy; layout.tiles[NX.key(t.x, t.y)] = t; });
     return tiles.map(function (t) { return NX.key(t.x, t.y); });
+  };
+
+  // Positions [{dx, dy}] turned around (0, 0) by quarter turns: 1 = clockwise, -1 / 3 = anticlockwise
+  NX.turnCells = function (cells, turns) {
+    var n = ((turns % 4) + 4) % 4;
+    return cells.map(function (c) {
+      var x = c.dx, y = c.dy;
+      for (var i = 0; i < n; i++) { var t = x; x = -y; y = t; }
+      return { dx: x, dy: y };
+    });
+  };
+
+  // Turns the tiles (keys) as one group by quarter turns around the cell (px, py) and puts that cell
+  // at (tx, ty). Every tile also turns, so turnouts, signals and track keep fitting together.
+  // Returns the new keys, or null when a cell is taken or outside the grid (nothing changed then).
+  NX.turnTiles = function (layout, keys, turns, px, py, tx, ty) {
+    var tiles = keys.map(function (k) { return layout.tiles[k]; }).filter(Boolean);
+    if (!tiles.length) return null;
+    var to = NX.turnCells(tiles.map(function (t) { return { dx: t.x - px, dy: t.y - py }; }), turns);
+    var ignore = {}; keys.forEach(function (k) { ignore[k] = true; });
+    if (!NX.canPlace(layout, to, tx, ty, ignore)) return null;
+    tiles.forEach(function (t) { delete layout.tiles[NX.key(t.x, t.y)]; });
+    tiles.forEach(function (t, i) {
+      t.x = tx + to[i].dx; t.y = ty + to[i].dy; t.rot = (t.rot + 2 * turns + 64) % 8;
+      layout.tiles[NX.key(t.x, t.y)] = t;
+    });
+    return tiles.map(function (t) { return NX.key(t.x, t.y); });
+  };
+
+  // A selection turned in place by a quarter (dir 1 / -1): the group keeps its top-left corner.
+  NX.rotateTiles = function (layout, keys, dir) {
+    var tiles = keys.map(function (k) { return layout.tiles[k]; }).filter(Boolean);
+    if (!tiles.length) return null;
+    var x0 = Math.min.apply(null, tiles.map(function (t) { return t.x; }));
+    var y0 = Math.min.apply(null, tiles.map(function (t) { return t.y; }));
+    var to = NX.turnCells(tiles.map(function (t) { return { dx: t.x - x0, dy: t.y - y0 }; }), dir);
+    var mx = Math.min.apply(null, to.map(function (c) { return c.dx; }));
+    var my = Math.min.apply(null, to.map(function (c) { return c.dy; }));
+    return NX.turnTiles(layout, keys, dir, x0, y0, x0 - mx, y0 - my);
+  };
+
+  // The clipboard turned: one tile by 45 degrees, a group by 90 degrees.
+  NX.rotateClip = function (clip, dir) {
+    if (clip.length === 1) {
+      var one = NX.copyTile(clip[0]); one.rot = (one.rot + dir + 8) % 8;
+      return [one];
+    }
+    var to = NX.turnCells(clip, dir);
+    var mx = Math.min.apply(null, to.map(function (c) { return c.dx; }));
+    var my = Math.min.apply(null, to.map(function (c) { return c.dy; }));
+    to = to.map(function (c) { return { dx: c.dx - mx, dy: c.dy - my }; });
+    return clip.map(function (c, i) {
+      var t = NX.copyTile(c); t.dx = to[i].dx; t.dy = to[i].dy; t.rot = (t.rot + 2 * dir + 8) % 8;
+      return t;
+    });
   };
 
   // Fills a rectangle {x0,y0,x1,y1} with a tile type: empty cells only, or every cell with "overwrite".

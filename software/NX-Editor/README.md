@@ -14,7 +14,9 @@ ze via USB naar het board.
 2. **Tekenen**: er is geen "geladen gereedschap" meer; je overschrijft nooit per ongeluk iets.
    - **Slepen** uit de lijst links naar het raster zet een onderdeel neer. **Klikken** in de lijst
      neemt het mee: klik in het raster om het neer te zetten, Shift+klik om er nog een te zetten.
-   - Tijdens het slepen of meenemen draai je met **← →**, **R** of het muiswiel.
+   - Tijdens het slepen of meenemen draai je met **← →**, **R** of het muiswiel: één onderdeel 45°,
+     een groep (selectie of geplakt blok) 90° als geheel, zodat alles op elkaar blijft aansluiten.
+     De lijst links draait niet mee.
    - **Klik** een onderdeel om het te kiezen (rechts de eigenschappen), **sleep** het om het te
      verplaatsen (groen = vrij, rood = bezet). **Ctrl+klik** zet er meer bij.
    - **Slepen over leeg raster** kiest een blok. Klik daarna een onderdeel in de lijst om de lege
@@ -22,7 +24,8 @@ ze via USB naar het board.
    - **Shift+klik** trekt recht spoor vanaf het vorige stuk: horizontaal, verticaal of 45° schuin.
    - **Ctrl+C / X / V**: kopiëren, knippen, plakken (het geplakte blok hangt aan de muis; wissels,
      seinen en knoppen krijgen nieuwe nummers). **Ctrl+A**: alles. **Delete**: weg.
-     **Pijltjes**: de selectie één vak verschuiven. **R / Shift+R / rechtermuisknop**: draaien.
+     **Pijltjes**: de selectie één vak verschuiven. **R / Shift+R / rechtermuisknop**: draaien
+     (één onderdeel 45°, een selectie 90° als groep).
    - **Ctrl+Z / Ctrl+Y** (of ↶ ↷ bovenaan): alles ongedaan maken en opnieuw doen, ook routes,
      seinbeelden en een geopend bestand.
    - Een **rood stipje** is een spooreinde dat nergens op aansluit.
@@ -39,7 +42,7 @@ ze via USB naar het board.
    de browser (localStorage).
 6. **Board**: *Verbind USB* kiest de COM-poort; *Test-board* is een nagebootst board in de browser
    om zonder hardware te testen. Daarna *Schrijf naar board* of *Lees van board*.
-   Het logboek toont alle bytes die over de lijn gaan.
+   Wat er over de lijn gaat staat in de browserconsole (F12); fouten ook in de statusbalk.
 
 Op de pc hoeft niets geïnstalleerd te worden behalve Chrome/Edge en, als Windows hem niet zelf
 vindt, de CH340-driver van WCH.
@@ -150,8 +153,8 @@ aansluitpunten. Een pad heeft een `set` met de wisselstand die het nodig heeft
 | Type | Paden in draaiing 0 |
 |---|---|
 | straight | W–O |
-| curve | W–NO (45°) |
-| curve90 | W–N |
+| curve | W–NO (45°, *grote bocht*) |
+| curve90 | W–N (90°, *kleine bocht*: recht getekend tussen de twee aansluitingen) |
 | end | alleen aansluiting W (stootjuk) |
 | button | W–O, met knopnummer |
 | turnoutL | W–O (s1=0), W–NO (s1=1) |

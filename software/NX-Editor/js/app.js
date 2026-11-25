@@ -16,7 +16,7 @@
     target: 'nx',            // 'nx' = NX-Controller, 'iocore' = export for an IOcore board
     iocore: { routes: [], start: 201, name: 'NX routes', boardType: 'nano' },
     mode: 'edit',            // 'edit' = drawing, 'sim' = simulation
-    toolRot: 0,              // rotation of the next part taken from the list
+    ioMessages: [],          // what the last IOcore export had to say
     sel: {},                 // selected tiles: {"x,y": true}
     selRect: null,           // the selected rectangle {x0,y0,x1,y1} (for filling)
     anchor: null,            // start of a Shift+click line: the last placed or clicked cell
@@ -36,7 +36,6 @@
   var canvas;
 
   function $(id) { return document.getElementById(id); }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
   function key(c) { return NX.key(c.x, c.y); }
   function cellOf(k) { var p = k.split(','); return { x: +p[0], y: +p[1] }; }
   function selKeys() { return Object.keys(st.sel).filter(function (k) { return st.layout.tiles[k]; }); }
@@ -54,12 +53,11 @@
     return b;
   }
 
+  // No log panel: messages go to the browser console (F12), errors also to the status bar.
   function log(msg, cls) {
-    var box = $('log'), t = new Date();
-    var line = el('div', cls, pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) + '  ' + msg);
-    box.appendChild(line);
-    while (box.childNodes.length > 300) box.removeChild(box.firstChild);
-    box.scrollTop = box.scrollHeight;
+    if (cls === 'raw') { console.debug(msg); return; }
+    console.log(msg);
+    if (cls === 'err') status(msg, 'err');
   }
 
   function status(msg, cls) {
@@ -120,12 +118,14 @@
       if (d.type === 'signal') { var s = NX.signalDefaults(3); g.colors = s.colors; g.aspect = s.aspect; }
       return { tiles: [g], ok: true };
     }
-    if (d.kind === 'move') {
-      var dx = h.x - d.startCell.x, dy = h.y - d.startCell.y, ignore = {};
+    if (d.kind === 'move') {                            // turned around the grabbed cell by d.turns quarters
+      var ignore = {}, src = d.keys.map(function (k) { return st.layout.tiles[k]; });
       d.keys.forEach(function (k) { ignore[k] = true; });
-      var tiles = d.keys.map(function (k) { var t = NX.copyTile(st.layout.tiles[k]); t.x += dx; t.y += dy; return t; });
-      var clip = d.keys.map(function (k) { var t = st.layout.tiles[k]; return { dx: t.x, dy: t.y }; });
-      return { tiles: tiles, ok: NX.canPlace(st.layout, clip, dx, dy, ignore) };
+      var rel = NX.turnCells(src.map(function (t) { return { dx: t.x - d.startCell.x, dy: t.y - d.startCell.y }; }), d.turns || 0);
+      var tiles = src.map(function (s, i) {
+        var t = NX.copyTile(s); t.x = h.x + rel[i].dx; t.y = h.y + rel[i].dy; t.rot = (t.rot + 2 * (d.turns || 0) + 64) % 8; return t;
+      });
+      return { tiles: tiles, ok: NX.canPlace(st.layout, rel, h.x, h.y, ignore) };
     }
     if (d.kind === 'paste') {
       return {
@@ -209,25 +209,34 @@
       if (type === 'routebtn' && st.target !== 'iocore') return;   // route buttons are for IOcore
       var b = el('button', 'tool', null);
       b.title = NX.TILE_TYPES[type].label + ': slepen naar het raster, of klikken (met een selectie: vullen)';
-      var c = document.createElement('canvas'); NX.drawIcon(c, type, st.toolRot); b.appendChild(c);
+      var c = document.createElement('canvas'); NX.drawIcon(c, type, 0); b.appendChild(c);
       b.appendChild(el('span', null, NX.TILE_TYPES[type].label));
       b.addEventListener('pointerdown', function (ev) { if (ev.button === 0) startNewDrag(type, ev); });
       box.appendChild(b);
     });
-    $('toolRot').textContent = (st.toolRot * 45) + '°';
   }
 
+  // Turns what the mouse carries: a new part (45 degrees) or the clipboard (a group 90 degrees)
   function rotateTool(step) {
-    st.toolRot = (st.toolRot + step + 8) % 8;
-    if (st.drag && st.drag.kind === 'new') st.drag.rot = st.toolRot;
-    renderPalette(); render();
+    var d = st.drag;
+    if (d && d.kind === 'new') d.rot = (d.rot + step + 8) % 8;
+    else if (d && d.kind === 'paste') d.clip = NX.rotateClip(d.clip, step > 0 ? 1 : -1);
+    render();
+  }
+
+  // A click in the grid or the list takes the keyboard away from a field or menu, so R and the
+  // arrows work again (they did nothing while e.g. the "IOcore (export)" menu still had the focus)
+  function releaseFocus() {
+    var a = document.activeElement;
+    if (a && a !== document.body && a.blur) a.blur();
   }
 
   function startNewDrag(type, ev) {
     if (st.mode !== 'edit') setMode('edit');
     if (st.edit) return;
     ev.preventDefault();
-    st.drag = { kind: 'new', type: type, rot: st.toolRot, sticky: false, startX: ev.clientX, startY: ev.clientY,
+    releaseFocus();
+    st.drag = { kind: 'new', type: type, rot: 0, sticky: false, startX: ev.clientX, startY: ev.clientY,
                 moved: false, fromPalette: true };
     render();
   }
@@ -261,15 +270,17 @@
   function onCanvasDown(ev) {
     var c = cellAt(ev.clientX, ev.clientY);
     if (!c) return;
+    releaseFocus();
     if (st.teach) { if (ev.button === 0) teachClick(c); ev.preventDefault(); return; }
     if (st.edit) { if (ev.button === 0) recordClick(c); return; }
     if (st.mode === 'sim') { if (ev.button === 0) simClick(c); return; }
     ev.preventDefault();
     if (ev.button === 2) {                              // right button: rotate
-      if (st.drag && (st.drag.kind === 'new')) { rotateTool(1); return; }
+      if (st.drag && (st.drag.kind === 'new' || st.drag.kind === 'paste')) { rotateTool(1); return; }
       var t = NX.getTile(st.layout, c.x, c.y);
-      if (t) { change(function () { t.rot = (t.rot + 1) % 8; }); st.sel = {}; st.sel[key(c)] = true; renderProps(); render(); }
-      else rotateTool(1);
+      if (!t) return;
+      if (!st.sel[key(c)]) { st.sel = {}; st.sel[key(c)] = true; st.selRect = null; }
+      rotateSelection(1);                                // one part 45 degrees, a selection 90 degrees
       return;
     }
     if (ev.button !== 0) return;
@@ -323,9 +334,9 @@
     if (d.kind === 'move') {
       st.drag = null;
       if (c) {
-        var dx = c.x - d.startCell.x, dy = c.y - d.startCell.y, moved = null;
-        if (dx || dy) {
-          change(function () { moved = NX.moveTiles(st.layout, d.keys, dx, dy); return !!moved; });
+        var dx = c.x - d.startCell.x, dy = c.y - d.startCell.y, moved = null, turns = d.turns || 0;
+        if (dx || dy || turns) {
+          change(function () { moved = NX.turnTiles(st.layout, d.keys, turns, d.startCell.x, d.startCell.y, c.x, c.y); return !!moved; });
           if (moved) { st.sel = {}; moved.forEach(function (k) { st.sel[k] = true; }); st.anchor = c; }
           else status('Daar is geen plaats: een vak is bezet of valt buiten het raster', 'err');
         }
@@ -405,10 +416,22 @@
     renderProps(); render();
   }
 
+  // One part: 45 degrees. More parts: the whole group a quarter turn, the parts keep fitting together.
   function rotateSelection(step) {
-    var keys = selKeys();
+    var keys = selKeys(), d = st.drag;
     if (!keys.length) return false;
-    change(function () { keys.forEach(function (k) { var t = st.layout.tiles[k]; t.rot = (t.rot + step + 8) % 8; }); });
+    if (d && d.kind === 'move' && d.keys.length > 1) { d.turns = ((d.turns || 0) + (step > 0 ? 1 : 3)) % 4; render(); return true; }
+    if (keys.length === 1) {
+      change(function () { var t = st.layout.tiles[keys[0]]; t.rot = (t.rot + step + 8) % 8; });
+      return true;
+    }
+    var turned = null;
+    change(function () { turned = NX.rotateTiles(st.layout, keys, step > 0 ? 1 : -1); return !!turned; });
+    if (!turned) { status('Draaien kan hier niet: de gedraaide groep komt op een bezet vak of buiten het raster', 'err'); return true; }
+    st.sel = {}; turned.forEach(function (k) { st.sel[k] = true; });
+    st.selRect = null;
+    if (d && d.kind === 'press') d.keys = turned;      // pressed but not moved yet
+    renderProps(); render();
     return true;
   }
 
@@ -443,7 +466,9 @@
   }
 
   function onWheel(ev) {
-    if (st.drag && st.drag.kind === 'new') { ev.preventDefault(); rotateTool(ev.deltaY > 0 ? 1 : -1); }
+    var d = st.drag, step = ev.deltaY > 0 ? 1 : -1;
+    if (d && (d.kind === 'new' || d.kind === 'paste')) { ev.preventDefault(); rotateTool(step); }
+    else if (d && d.kind === 'move') { ev.preventDefault(); rotateSelection(step); }
   }
 
   function onKey(ev) {
@@ -466,12 +491,13 @@
     if (ctrl && (k === 'z' || k === 'Z')) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
     if (ctrl && (k === 'y' || k === 'Y')) { ev.preventDefault(); redo(); return; }
     if (st.mode !== 'edit' || st.edit || st.teach) return;
-    var carrying = st.drag && st.drag.kind === 'new';
-    if (carrying && (k === 'ArrowLeft' || k === 'ArrowRight')) { ev.preventDefault(); rotateTool(k === 'ArrowRight' ? 1 : -1); return; }
-    if (k === 'r' || k === 'R') {
+    // Turning: R / Shift+R always; ← → while something is carried or dragged (otherwise they move the selection)
+    var d = st.drag, carrying = d && (d.kind === 'new' || d.kind === 'paste'), moving = d && (d.kind === 'move' || d.kind === 'press');
+    var turn = (k === 'r' || k === 'R') ? (ev.shiftKey ? -1 : 1)
+             : (k === 'ArrowLeft' || k === 'ArrowRight') && (carrying || moving) ? (k === 'ArrowRight' ? 1 : -1) : 0;
+    if (turn) {
       ev.preventDefault();
-      var step = ev.shiftKey ? -1 : 1;
-      if (carrying || !rotateSelection(step)) rotateTool(step);
+      if (carrying) rotateTool(turn); else rotateSelection(turn);
       return;
     }
     if (ctrl && (k === 'c' || k === 'C')) { ev.preventDefault(); copySelection(false); return; }
@@ -1134,6 +1160,7 @@
     type.appendChild(new Option('Arduino Nano', 'nano')); type.appendChild(new Option('IOcore board', 'iocore'));
     type.value = st.iocore.boardType; r3.appendChild(type);
     box.appendChild(r3);
+    (st.ioMessages || []).forEach(function (m) { box.appendChild(el('div', 'warn', '⚠ ' + m)); });
     var r4 = el('div', 'row');
     r4.appendChild(button('Exporteer IOcore-bestand', exportIocore, 'primary', 'Het bestand voor de IOcore Configurator (openen of importeren daar). Plan opslaan is iets anders: dat is voor deze editor.'));
     box.appendChild(r4);
@@ -1147,19 +1174,16 @@
   }
 
   function exportIocore() {
-    var slots = ioSlots().slots, last = -1;
+    var slots = ioSlots().slots, last = -1, skipped = [];
     slots.forEach(function (r, i) { if (r) last = i; });
     NX.routeButtons(st.layout).forEach(function (t) {
-      if (!t.entries.length) log('Rijwegknop ' + teachName(t) + ' is nog leeg en is overgeslagen (klik hem om in te leren)', 'err');
+      if (!t.entries.length) skipped.push('Rijwegknop ' + teachName(t) + ' is nog leeg en is overgeslagen (klik hem om in te leren)');
     });
     var routes = slots.slice(0, last + 1);
     var res = NX.iocoreExport(routes, st.iocore);
-    res.warnings.forEach(function (w) { log(w, 'err'); });
-    if (!res.file) {
-      res.errors.forEach(function (e) { log(e, 'err'); });
-      status('Exporteren lukt niet: ' + res.errors[0], 'err');
-      return;
-    }
+    st.ioMessages = res.errors.concat(res.warnings, skipped);
+    renderIocore();
+    if (!res.file) { status('Exporteren lukt niet: ' + res.errors[0], 'err'); return; }
     download((st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '-iocore.json', res.file);
     var fname = (st.iocore.name || 'nx-routes').replace(/[^\w-]+/g, '-') + '-iocore.json';
     log(routes.filter(Boolean).length + ' routes geëxporteerd naar ' + fname + ': open of importeer dat bestand in de IOcore Configurator', 'ok');
@@ -1411,15 +1435,12 @@
     $('btnRedo').addEventListener('click', redo);
     $('btnZoomIn').addEventListener('click', function () { zoom(6); });
     $('btnZoomOut').addEventListener('click', function () { zoom(-6); });
-    $('btnRotL').addEventListener('click', function () { rotateTool(-1); });
-    $('btnRotR').addEventListener('click', function () { rotateTool(1); });
     $('btnGrid').addEventListener('click', applyGrid);
     $('btnUsb').addEventListener('click', function () { connect(false); });
     $('btnMock').addEventListener('click', function () { connect(true); });
     $('btnDisconnect').addEventListener('click', disconnect);
     $('btnWrite').addEventListener('click', upload);
     $('btnRead').addEventListener('click', downloadFromBoard);
-    $('btnClearLog').addEventListener('click', function () { $('log').innerHTML = ''; });
     $('target').addEventListener('change', function () { setTarget($('target').value); });
     $('btnExportIo').addEventListener('click', exportIocore);
 
