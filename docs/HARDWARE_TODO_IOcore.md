@@ -171,6 +171,8 @@ Aanname: op J301 komt het railsignaal (±12–22 V).
 **7a. R1001 (1k, 0603) brandt door.**
 - Er staat bijna de hele railspanning over, en elke halve periode ook via D1001.
 - Dat is ≈ (V − 1)² / 1k: **0,3 W bij 18 V, 0,44 W bij 22 V**, op een weerstand van 0,1 W.
+- Ook **1k5 in 0805** is te weinig: 0,15 W bij 16 V, 0,19 W bij 18 V en 0,29 W bij 22 V, op een
+  0805 van 0,125 W.
 - **Doe**: **2 × 750 Ω in 1206, in serie** (samen 1k5).
   - LED-stroom: 13,7 mA bij 22 V, 7 mA bij 12 V. Dat is binnen spec en boven de ~5 mA die de 6N137
     nodig heeft.
