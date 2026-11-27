@@ -1,0 +1,268 @@
+# IO-Core hardware: actielijst
+
+Datum: 2026-11-27 · Bron: `hardware/IO-Core` (schema en PCB van 27-11, ~23:25), netlist via `kicad-cli`,
+onderdelen opgezocht bij LCSC. Doel: de IO-Core ook als NX-Master kunnen gebruiken, met een passief
+connector board (64 knoppen) op de TTL-headers.
+
+Legenda: **Moet** = stuk of buiten spec, **Advies** = verstandig, **Optie** = als je zin hebt.
+
+## Overzicht
+
+| # | Wat | Gewicht |
+|---|---|---|
+| 1 | I2C-EEPROM erbij, met soldeerjumpers op SDA/SCL | Moet (voor NX) |
+| 2 | Basisweerstand van alle 16 poort-NPN's 10k → 47k | Advies |
+| 3 | Bulk-elco op VCC (terugslag van spoelen) | Moet |
+| 4 | Verkeerde 22 µF (0805 op 0603-pads, 25 V op VCC) | Moet |
+| 5 | Buck: spoel, Vin-marge, kortsluitvaste 5V-uitgangen | Moet / Advies |
+| 6 | LDO: te veel dissipatie, USB voedt terug | Moet |
+| 7 | DCC-ingang: 1k-weerstand brandt door, ontkoppeling, LED drukt het niveau omlaag | Moet |
+| 8 | Link/serieel: opto haalt RX niet laag, BT TX/RX, DFPlayer-weerstand | Moet / Check |
+| 9 | ATmega-ontkoppeling (VCC, AVCC, AREF) | Advies |
+| 10 | USB-C in plaats van Mini-B | Optie |
+| 11 | Layout | Moet / Advies |
+| 12 | Wat al goed is | — |
+
+---
+
+## 1. I2C-EEPROM voor NX (Moet)
+
+De NX-firmware slaat de routes op in een externe 24LC256 (32 KB). Die zit nu nergens.
+
+- **IC**: AT24C256C-SSHL-T, SOIC-8, LCSC **C6482**. Dat is hetzelfde als de 24LC256.
+- **Aansluiting**:
+  - VCC = **+5V**, de ATmega-rail (niet +5VA). Dan werkt hij ook met alleen USB, als je routes uploadt.
+  - GND, A0/A1/A2 = GND (adres 0x50), WP = GND (schrijven mag).
+  - **100 nF** direct tussen pin 8 en pin 4.
+- **SDA** = PC4 / A4 = net `/P15`; **SCL** = PC5 / A5 = net `/P16`.
+- **Soldeerjumpers: ja, twee stuks** (SDA en SCL), tussen het poortnet en de EEPROM. **Standaard open.**
+  - Waarom: P15/P16 zijn op een gewone IO-Core normale poorten. Als die schakelen terwijl de EEPROM eraan
+    hangt, ziet de EEPROM willekeurige "I2C"-flanken.
+  - Een NX-board krijgt twee klodders tin.
+  - Gebruik een 2-pads jumper (`Jumper:SolderJumper_2_Open`).
+- **Pull-ups: er hoeven geen weerstanden bij.** De poort-pull-ups R2101 (P15) en R2301 (P16), 4k7 naar
+  +5V, zijn al de I2C-pull-ups.
+  - Maar: door de 10k naar de NPN-basis staat de bus nu in rust op maar **~3,6 V**. De 24C256 en de
+    ATmega-TWI willen allebei ≥ 0,7 × VCC = **3,5 V**. Dat is te krap.
+  - Oplossing: punt 2 (basisweerstand 47k, rust ~4,6 V).
+  - Of, als je punt 2 niet doet: R2101 en R2301 van 4k7 naar **2k2**.
+- Op een NX-board hoort niets op de schroefklemmen van P15/P16. De MOSFETs schakelen dan mee met
+  de I2C-klok.
+
+## 2. Poorten P1–P16: basisweerstand 10k → 47k (Advies)
+
+Elke poortpin heeft 4k7 naar +5V, 220 Ω naar de TTL-header en **10k naar de basis van de NPN**
+(R2203 bij P1, R2103 bij P15, enzovoort). Die 10k plus de Vbe trekken de pin in rust naar
+0,65 + 4,35 × 10/14,7 ≈ **3,6 V**.
+
+- Met **47k**: rust ≈ 0,65 + 4,35 × 47/51,7 ≈ **4,6 V**.
+- De NPN verzadigt nog ruim: Ib ≈ 90 µA, en de collector hoeft alleen 0,5 mA (R?204 10k) te trekken.
+- Dit geeft meer marge voor:
+  - de NX-matrix: "hoog" ≥ 3,0 V, ingedrukt ≈ 1,1 V;
+  - de I2C-bus (punt 1);
+  - alles wat een TTL-header als ingang gebruikt.
+- Alle 16 tegelijk aanpassen, zelfde footprint.
+- De 47k van UNI-ROYAL (C25819) is nu uitverkocht. Kies een andere 47k 0603 die bij JLC op voorraad is.
+
+## 3. Bulk-elco op VCC (Moet)
+
+Op VCC (na de brug) zit nu alleen keramisch: C901 22 µF, C301 470 nF en C1101 100 nF.
+
+- De SM4007's per poort zetten de terugslag van een spoel **terug op VCC**. De brug laat geen stroom
+  terug naar de voeding, dus die energie gaat in de condensatoren.
+- Rekenvoorbeeld: een spoel van 10 mH die 2 A trekt, houdt 20 mJ vast.
+  - In 22 µF: VCC gaat van 17 V naar **~46 V**. Dat kost de buck (21 V) en de AO3400 (30 V).
+  - In 470 µF: naar **~19 V**.
+- **Doe**: een elco van **470 µF 35 V** (of 2 × 220 µF) op VCC, **bij de uitgangsklemmen rechtsonder**.
+  Daar komt de stroom vandaan en daar gaat hij heen.
+- **Advies**: een TVS na de brug (bijvoorbeeld SMBJ24A) als vangnet. Dat kan pas als de buck meer dan
+  21 V aankan (punt 5c); anders klemt de TVS te hoog om de buck te redden.
+- **Optie**: een PTC of zekering in de POW-ingang (bijvoorbeeld 3 A). Die beschermt tegen een
+  kortgesloten MOSFET of een kabelfout.
+
+## 4. De 22 µF-condensatoren C901, C904, C905 (Moet)
+
+- Onderdeel C45783 = **CL21A226MAQNNNE**. Dat is een **0805**, maar de footprint is `C_0603`.
+  JLC plaatst een 0805 op 0603-pads.
+- **C901 zit op VCC**: 25 V bij 17–22 V. Dat is te krap. Door de DC-bias blijft er bovendien maar een
+  paar µF van over.
+  - Vervang door **2 × 10 µF 50 V (1206)**, of 22 µF 35 V 1206.
+- **C904/C905 (+5VA)**: zet de footprint op 0805, of kies een 22 µF 0603 van 10 V.
+- **C907** (470 µF elco op +5VA) is **6,3 V**. Dat werkt, maar neem liever 10 V.
+
+## 5. Buck +5VA (MT2499A) en kortsluitvast maken
+
+Wat er al goed is:
+
+- Feedback: 0,925 V × (1 + (220k ∥ 150k)/20k) = **5,05 V**. Dat klopt.
+- Volgens LCSC heeft de MT2499A **cycle-by-cycle current limit, hiccup-mode bij overstroom** en
+  thermische beveiliging. Een dode kortsluiting op +5VA overleeft het IC dus in principe.
+  (De PDF van de datasheet was niet te downloaden. **Check de stroomgrens en de abs max van VIN en
+  EN** in de echte datasheet.)
+- Heel goed ontwerp: de ATmega, CH340 en 6N137 hangen op de **aparte LDO-rail +5V**. Een kortsluiting
+  op +5VA laat de logica dus leven.
+
+Wat beter moet:
+
+**5a. Spoel L901 (Moet).**
+- CY75-10UH (C2929438): **2,31 A**, Isat niet opgegeven, 7,8 × 7 mm.
+- De buck is 3,5 A, dus de stroomgrens ligt hoger (~4–5 A piek). Bij overbelasting of kortsluiting
+  verzadigt de spoel.
+- Neem een 10 µH met **Isat ≥ 5 A** (8 × 8 mm).
+- Controleer ook of de footprint `SRN8040` (8 × 8) past bij wat je kiest. De huidige spoel is 7,8 × 7.
+
+**5b. Bootstrap (Advies).**
+- C902 (100 nF) en C903 (22 nF) staan **allebei** tussen BS en SW. Eén van de twee is genoeg; volgens
+  de typische schakeling is dat 100 nF. Haal C903 weg.
+
+**5c. Vin-marge (Advies).**
+- De MT2499A loopt van 4,5–**21 V**. Met een 18 V-voeding plus pieken is dat weinig marge, en dan kun je
+  ook geen zinnige TVS kwijt.
+- Overweeg een buck met Vin tot 28–36 V (bijvoorbeeld TPS54202, 4,5–28 V, 2 A, hiccup). Dat is een
+  kandidaat, nog niet gecontroleerd op JLC-voorraad en pinout.
+- Als je 21 V houdt: zet in de handleiding "max. 16 V AC of 18 V DC".
+
+**5d. Kortsluitvaste 5V-uitgangen (Advies, dit is het echte "short circuit proof").**
+- De 5V-pinnen op de headers (+5VA) gaan naar de buitenwereld: servo's, sensors, dupont-kabels. Daar
+  gaat het mis.
+- Zet er een **stroombegrenzende high-side switch** tussen: **SY6280AAC**, LCSC **C55136** (SOT-23-5,
+  2,4–5,5 V, 2 A, overstroom, kortsluiting, overtemperatuur, reverse blocking, ~120k op voorraad).
+- Indeling:
+  - **SW1**: 5V van de linker headers (J2803, J2804).
+  - **SW2**: 5V van de rechter headers (J3003, J3004) en J2902 (extra 5V).
+  - **Niet geschakeld**: DFPlayer, bluetooth, link-uitgang J3007, LED D203.
+- Een kortsluiting op een header schakelt dan alleen die bank uit. De link naar de andere boards,
+  de DFPlayer en de buck blijven werken. Het board herstelt zichzelf als de kortsluiting weg is.
+- De stroomgrens stel je in met een weerstand op ISET. Zet hem op ~1,5 A per bank. **Haal de formule
+  uit de datasheet**; ik meen I ≈ 6800 / RSET, maar dat moet je controleren.
+- EN aan +5VA. 1 µF in, 10 µF uit.
+- Goedkoper alternatief: een PTC per bank (1206, ~1,1 A hold). Die is trager en herstelt pas na
+  afkoelen.
+
+**5e. Gate-pull-ups naar +5VA (Advies, zie ook punt 6).**
+- De 16 gate-pull-ups (R?204, 10k) hangen nu aan +5V (LDO).
+- Op +5VA scheelt het ~8 mA in de LDO. Valt +5VA weg, dan gaan alle MOSFETs **uit**: veilig.
+
+## 6. LDO +5V en USB (Moet)
+
+**6a. USB voedt terug.**
+- VBUS van J702 zit **direct** op +5V, en dat is ook de uitgang van de 78L05.
+  - Met alleen USB: 5 V staat op de LDO-uitgang zonder ingangsspanning, dus omgekeerde stroom
+    door de 78L05.
+  - Met beide aangesloten: de LDO duwt stroom de PC in.
+- **Doe**: een Schottky van VBUS naar +5V: B5819W (C8598, SOD-123) of SS14 (C2480, SMA).
+- Op alleen USB krijgt de ATmega dan ~4,6 V. Dat is prima voor 16 MHz.
+
+**6b. Dissipatie van de 78L05.**
+- Belasting op +5V: ATmega ~10 mA, CH340 ~12 mA, 6N137 ~10 mA, 16 gate-pull-ups ~8 mA, en per actieve
+  poort ~1 mA (4k7) → **40–55 mA**.
+- Bij VCC = 17 V is dat (17 − 5) × 0,05 ≈ **0,6 W** in een SOT-89. Dan loopt hij tegen zijn thermische
+  grens.
+- **Doe**:
+  - Gate-pull-ups naar +5VA (5e).
+  - Een flink koperveld (≥ 2 cm², met via's naar GND) aan de tab.
+  - Meet de temperatuur op het eerste board.
+- **Optie**: 100 Ω in serie voor de LDO-ingang. Dat neemt een deel van de warmte over.
+
+## 7. DCC-ingang (6N137) (Moet)
+
+Aanname: op J301 komt het railsignaal (±12–22 V).
+
+**7a. R1001 (1k, 0603) brandt door.**
+- Er staat bijna de hele railspanning over, en elke halve periode ook via D1001.
+- Dat is ≈ (V − 1)² / 1k: **0,3 W bij 18 V, 0,44 W bij 22 V**, op een weerstand van 0,1 W.
+- **Doe**: **2 × 750 Ω in 1206, in serie** (samen 1k5).
+  - LED-stroom: 13,7 mA bij 22 V, 7 mA bij 12 V. Dat is binnen spec en boven de ~5 mA die de 6N137
+    nodig heeft.
+  - Vermogen: 0,14 W per weerstand.
+  - Bijkomend voordeel: meer kruipweg.
+
+**7b. Ontkoppeling.**
+- De 6N137 heeft geen eigen condensator; de datasheet eist er een.
+- **Doe**: 100 nF direct op pin 8–5 van U1001.
+
+**7c. De DCC-LED drukt het signaal omlaag.**
+- D204 met R206 (3k3) hangt van DCC_TTL naar GND, en de pull-up is R1003 (10k).
+- "Hoog" wordt dan 1,9 + 3,3k × 0,23 mA ≈ **2,7 V**, terwijl de ATmega ≥ 3,0 V wil. D2 leest dan
+  buiten spec.
+- **Doe**: draai de LED om, **van +5V via 3k3 naar DCC_TTL**. Hij brandt dan bij laag en belast het
+  hoge niveau niet. Even veel licht, want DCC is symmetrisch.
+- Of: R1003 → 1k.
+
+## 8. Link, serieel, bluetooth, DFPlayer
+
+**8a. Link-ingang (EL814) haalt RX niet laag (Moet).**
+- RX (PD0) wordt in rust hoog gehouden door de **CH340-TXD via R705 (1k)**. De CH340 hangt op +5V,
+  dus die staat altijd aan.
+- Om RX onder 1,5 V te krijgen moet de EL814 **3,5 mA** trekken.
+- De LED-stroom van de link is (5 − 1,2) / (1k + 220) ≈ 3,1 mA. Met CTR min 20 % is dat **0,6 mA**.
+  Werkt het op de tafel, dan is dat geluk.
+- **Doe**:
+  - R705 → **4k7**: nodig is dan 0,75 mA, en programmeren via USB op 115200 werkt nog.
+  - R3101 → **470 Ω**: IF ≈ 5,5 mA, dus minimaal 1,1 mA uit de opto.
+  - Op de link (9600 baud) is de EL814 snel genoeg.
+
+**8b. Bluetooth TX/RX (Check).**
+- J2102 pin 4 = ATmega **TX**, pin 5 = ATmega **RX**.
+- De gangbare HC-05-printjes (ZS-040) hebben de volgorde EN–VCC–GND–**TXD–RXD**–STATE. Dan zit
+  module-TXD op ATmega-TX.
+- Controleer dit met jouw module; waarschijnlijk moeten pin 4 en 5 omgewisseld worden.
+
+**8c. DFPlayer RX (Advies).**
+- U1301 pin 2 (RX) zit direct op de ATmega-TX, maar de DFPlayer is 3,3 V. De makers adviseren
+  **1k in serie**.
+- Dat voorkomt ook de bekende brom in de luidspreker.
+
+**8d. Netnamen (Optie).**
+- De hoofd-UART heet `/DFPlayer/Rx` en `/DFPlayer/Tx`. Hernoem ze naar `RXD`/`TXD`; dat leest beter.
+
+## 9. ATmega-ontkoppeling (Advies)
+
+- Nu is er één 100 nF (C202) voor VCC (pin 4 en 6) en AVCC (pin 18) samen. AREF (pin 20) zit nergens
+  aan.
+- **Doe**: 100 nF per VCC-pin, 100 nF op AVCC, en **100 nF van AREF naar GND**. Die laatste maakt
+  analogRead op A6/A7 (ladder, NX-matrix) rustiger.
+
+## 10. USB-C (Optie)
+
+- Connector: **HRO TYPE-C-31-M-12**, LCSC **C165948**. De footprint zit standaard in KiCad 8:
+  `Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12`. Hij kost ~$0,17 en er zijn er ~377k op voorraad.
+- **CC1 en CC2 elk een eigen 5,1k naar GND** (C23186). Niet gedeeld, anders levert een
+  C-naar-C-lader geen 5 V.
+- A6+B6 = D+, A7+B7 = D−, naar de CH340.
+- VBUS via de Schottky uit 6a. Shield naar GND.
+
+## 11. Layout
+
+- **Moet**:
+  - Buiten het board liggen nog **J2501** (audioklem), **D202/D203** en **R203/R204** (LEDs).
+  - De **DFPlayer** overlapt met het montagegat rechtsboven en met R3001/R3101.
+  - DRC-clearance:
+    - spoor XO op 0,03 mm van pad 1 van Y701;
+    - GND-via op 0,12 mm van pad 1 van Y201.
+- **Voeding (Advies)**:
+  - De ingang zit linksboven en VCC is rechtsonder nodig. Het probleem is vooral de **GND-retour** van
+    de spoelen onder de ATmega door.
+  - Beste oplossing: het vermogensblok (POW+DCC 4-polig, brug, buck, LDO, 6N137) **rechtsboven**, en
+    VCC langs de rechterrand naar beneden. De DFPlayer en de audioklem gaan dan naar links.
+  - Alternatief: VCC ≥ 2 mm langs de rand, de MOSFET-sources met een eigen brede GND terug naar de brug,
+    en de logica-GND op één punt (sterpunt).
+  - Een VCC-spoor van 2 mm op 1 oz kan ~3 A continu aan.
+- **Klemmen (Advies)**:
+  - Allemaal op dezelfde y (nu 71,0 tegen 69,47).
+  - POW+DCC en prev+next elk als één 4-polige klem.
+  - Laat ze evenveel over de rand steken.
+- **LDO**: een koperveld aan de tab (6b).
+- **Elco VCC**: bij de klemmen rechtsonder (3).
+
+## 12. Wat al goed is
+
+- De volledige brug met SS54's: de polariteit van POW maakt niet uit.
+- Een aparte logica-rail (LDO) en randapparatuur-rail (buck).
+- Uitgangen zijn **uit bij reset**: de pin is input, de 4k7 trekt hoog, de NPN geleidt en de gate is laag.
+- Een terugslagdiode (SM4007) per uitgang.
+- Een anti-parallelle diode over de LED van de 6N137.
+- Auto-reset via DTR (CH340) en via bluetooth-STATE.
+- A6/A7 hebben nu een 10k-pull-up (R2105/R2106). Daarmee is het connector board van NX weerstandsloos.
+- NeoPixel (NX): D13 zit op ICSP pin 3 en +5V op pin 2. Voed de pixels zelf wel uit +5VA, niet uit de
+  78L05.
