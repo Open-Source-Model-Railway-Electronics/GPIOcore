@@ -97,8 +97,8 @@ Wat er al goed is:
 - Feedback: 0,925 V × (1 + (220k ∥ 150k)/20k) = **5,05 V**. Dat klopt.
 - Volgens LCSC heeft de MT2499A **cycle-by-cycle current limit, hiccup-mode bij overstroom** en
   thermische beveiliging. Een dode kortsluiting op +5VA overleeft het IC dus in principe.
-  (De PDF van de datasheet was niet te downloaden. **Check de stroomgrens en de abs max van VIN en
-  EN** in de echte datasheet.)
+  (De PDF van de datasheet was niet te downloaden.
+  **Check de stroomgrens en de abs max van VIN en EN** in de echte datasheet.)
 - Heel goed ontwerp: de ATmega, CH340 en 6N137 hangen op de **aparte LDO-rail +5V**. Een kortsluiting
   op +5VA laat de logica dus leven.
 
@@ -133,8 +133,8 @@ Wat beter moet:
   - **Niet geschakeld**: DFPlayer, bluetooth, link-uitgang J3007, LED D203.
 - Een kortsluiting op een header schakelt dan alleen die bank uit. De link naar de andere boards,
   de DFPlayer en de buck blijven werken. Het board herstelt zichzelf als de kortsluiting weg is.
-- De stroomgrens stel je in met een weerstand op ISET. Zet hem op ~1,5 A per bank. **Haal de formule
-  uit de datasheet**; ik meen I ≈ 6800 / RSET, maar dat moet je controleren.
+- De stroomgrens stel je in met een weerstand op ISET. Zet hem op ~1,5 A per bank.
+  **Haal de formule uit de datasheet**; ik meen I ≈ 6800 / RSET, maar dat moet je controleren.
 - EN aan +5VA. 1 µF in, 10 µF uit.
 - Goedkoper alternatief: een PTC per bank (1206, ~1,1 A hold). Die is trager en herstelt pas na
   afkoelen.
