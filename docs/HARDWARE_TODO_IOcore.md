@@ -102,13 +102,12 @@ Op VCC (na de brug) zit nu alleen keramisch: C901 22 µF, C301 470 nF en C1101 1
 | C907 (+5VA) | 470 µF **10 V** elco, KNSCHA RST470UF10V029 | **C4747954** | `CP_Elec_6.3x7.7` (blijft) | 166k / ~$0,03 |
 | L901 | 10 µH molded, **7,8 A / Isat 8,5 A**, 30 mΩ, APV APH1040T100M | **C5349715** | `Inductor_SMD:L_APV_APH1040` | 12k / ~$0,19 |
 | L901 (alternatief) | idem, Changjiang FXL1040-100-M | **C475915** | `Inductor_SMD:L_Changjiang_FXL1040` | 61k / ~$0,29 |
-| L901 (als 8 × 8 moet blijven) | 10 µH, 4,6 A / Isat 5 A, 33 mΩ, CHK CKNR8040Z-100MC | **C55616374** | footprint uit de datasheet controleren | 985 / ~$0,10 |
 | nieuw, VCC-bulk (punt 3) | 470 µF 35 V elco, Honor RVT1V471M1010 | **C3350** | `CP_Elec_10x10` | 92k / ~$0,11 |
 
 - Een **molded** spoel (1040) verzadigt geleidelijk. Dat is precies wat je wilt bij hiccup na een kortsluiting.
   Hij is wel ~11 × 10 mm, dus 3 mm groter dan nu.
-- Van de 8 × 8-spoelen haalt alleen de CKNR8040Z een Isat van 5 A, en daar zijn er weinig van op voorraad.
-  De gangbare 8040's (FNR8040S, NR8040, YNR8040) zitten op 3,6–4,1 A.
+- Een 8 × 8-spoel is geen optie. De stroomgrens van de MT2499A is **5,8 A** (datasheet), en geen enkele
+  8040 bij LCSC haalt dat: de beste (CKNR8040Z) haalt een Isat van 5 A, de gangbare 3,6–4,1 A.
 - De Bourns SRN8040-100M, waar de huidige footprint voor is, heeft een Isat van 3,4 A en er zijn er
   maar 3 van op voorraad.
 
@@ -117,10 +116,16 @@ Op VCC (na de brug) zit nu alleen keramisch: C901 22 µF, C301 470 nF en C1101 1
 Wat er al goed is:
 
 - Feedback: 0,925 V × (1 + (220k ∥ 150k)/20k) = **5,05 V**. Dat klopt.
-- Volgens LCSC heeft de MT2499A **cycle-by-cycle current limit, hiccup-mode bij overstroom** en
-  thermische beveiliging. Een dode kortsluiting op +5VA overleeft het IC dus in principe.
-  (De PDF van de datasheet was niet te downloaden.
-  **Check de stroomgrens en de abs max van VIN en EN** in de echte datasheet.)
+- Volgens de datasheet (Rev1.0):
+  - **cycle-by-cycle current limit** op 5,8 A (hoge schakelaar);
+  - **hiccup**: zakt FB onder 70 % van 0,925 V, dan herstart het IC periodiek. Dat is uitdrukkelijk bedoeld
+    voor een dode kortsluiting naar GND;
+  - thermische uitschakeling bij 175 °C, soft-start van 1 ms, UVLO 4,2 V.
+
+  Een kortsluiting op +5VA overleeft het IC dus.
+- De datasheet geeft als R1 88,7k (aanbevolen ~100k) met R2 20k. Jouw 220k ∥ 150k = 89,2k doet precies
+  dat.
+- EN mag aan VIN: de abs max van allebei is 23 V.
 - Heel goed ontwerp: de ATmega, CH340 en 6N137 hangen op de **aparte LDO-rail +5V**. Een kortsluiting
   op +5VA laat de logica dus leven.
 
@@ -128,18 +133,20 @@ Wat beter moet:
 
 **5a. Spoel L901 (Moet).**
 - CY75-10UH (C2929438): **2,31 A**, Isat niet opgegeven, 7,8 × 7 mm.
-- De buck is 3,5 A, dus de stroomgrens ligt hoger (~4–5 A piek). Bij overbelasting of kortsluiting
-  verzadigt de spoel.
-- Neem een 10 µH met **Isat ≥ 5 A** (8 × 8 mm).
-- Controleer ook of de footprint `SRN8040` (8 × 8) past bij wat je kiest. De huidige spoel is 7,8 × 7.
+- De stroomgrens is 5,8 A. Bij overbelasting of kortsluiting verzadigt deze spoel dus ruim voordat het
+  IC ingrijpt.
+- Neem een 10 µH met **Isat > 5,8 A**: de molded APH1040 of FXL1040 uit de tabel (Isat 8,5 A).
+  De datasheet vraagt 4,7–22 µH, met een DC-stroom van minstens 1,25 × de maximale belasting.
 
 **5b. Bootstrap (Advies).**
-- C902 (100 nF) en C903 (22 nF) staan **allebei** tussen BS en SW. Eén van de twee is genoeg; volgens
-  de typische schakeling is dat 100 nF. Haal C903 weg.
+- C902 (100 nF) en C903 (22 nF) staan **allebei** tussen BS en SW.
+- De datasheet gebruikt **22 nF** (C2 in figuur 1). Houd C903 (22 nF) en zet C902 op DNP (niet bestukken).
+  Laat de pads staan als reserve.
 
 **5c. Vin-marge (Advies).**
-- De MT2499A loopt van 4,5–**21 V**. Met een 18 V-voeding plus pieken is dat weinig marge, en dan kun je
-  ook geen zinnige TVS kwijt.
+- De MT2499A werkt van 4,5 tot **21 V**; de abs max is 23 V. De datasheet noemt ook een **OVP van 22 V**
+  (typisch): daarboven stopt hij met schakelen.
+- Met een 18 V-voeding plus pieken is dat weinig marge, en dan kun je ook geen zinnige TVS kwijt.
 - Overweeg een buck met Vin tot 28–36 V (bijvoorbeeld TPS54202, 4,5–28 V, 2 A, hiccup). Dat is een
   kandidaat, nog niet gecontroleerd op JLC-voorraad en pinout.
 - Als je 21 V houdt: zet in de handleiding "max. 16 V AC of 18 V DC".
@@ -160,6 +167,16 @@ Wat beter moet:
 - EN aan +5VA. 1 µF in, 10 µF uit.
 - Goedkoper alternatief: een PTC per bank (1206, ~1,1 A hold). Die is trager en herstelt pas na
   afkoelen.
+
+**5d2. Footprint van de PowerPAD (Advies).**
+- De datasheet adviseert een land van **3,51 × 2,62 mm** voor de exposed pad. In de KiCad-footprint
+  `TI_SO-PowerPAD-8` is hij maar 3,10 × 2,41 mm, kleiner dan de pad zelf (3,15–3,45 × 2,26–2,56).
+- Maak een eigen kopie met een pad van 3,5 × 2,6 en zet er 4–6 via's in (0,3 mm boor) naar een dicht
+  GND-vlak aan de onderkant. θJA is 50 °C/W, en dat haal je alleen met dat koper.
+- De datasheet vraagt verder:
+  - de lus Cin–VIN–GND zo klein mogelijk;
+  - FB kort, en ver weg van SW en VOUT;
+  - grote koperoppervlakken op IN, SW en vooral GND voor de koeling.
 
 **5e. Gate-pull-ups naar +5VA (Advies, zie ook punt 6).**
 - De 16 gate-pull-ups (R?204, 10k) hangen nu aan +5V (LDO).
