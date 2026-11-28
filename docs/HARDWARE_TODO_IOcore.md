@@ -40,12 +40,15 @@ De NX-firmware slaat de routes op in een externe 24LC256 (32 KB). Die zit nu ner
     hangt, ziet de EEPROM willekeurige "I2C"-flanken.
   - Een NX-board krijgt twee klodders tin.
   - Gebruik een 2-pads jumper (`Jumper:SolderJumper_2_Open`).
-- **Pull-ups: er hoeven geen weerstanden bij.** De poort-pull-ups R2101 (P15) en R2301 (P16), 4k7 naar
-  +5V, zijn al de I2C-pull-ups.
-  - Maar: door de 10k naar de NPN-basis staat de bus nu in rust op maar **~3,6 V**. De 24C256 en de
-    ATmega-TWI willen allebei ≥ 0,7 × VCC = **3,5 V**. Dat is te krap.
-  - Oplossing: punt 2 (basisweerstand 47k, rust ~4,6 V).
-  - Of, als je punt 2 niet doet: R2101 en R2301 van 4k7 naar **2k2**.
+- **Pull-ups: 2 × 4k7 naar +5V aan de EEPROM-kant van de jumpers.**
+  - De poort-pull-ups R2101 (P15) en R2301 (P16), 4k7, zitten aan de ATmega-kant. Door de 10k naar de
+    NPN-basis staat de bus daarmee in rust op maar **~3,6 V**. De 24C256 en de ATmega-TWI willen allebei
+    ≥ 0,7 × VCC = **3,5 V**.
+  - Met de jumpers dicht staan de extra 4k7 parallel: samen 2k35. Rust ≈ 0,65 + 4,35 × 10/12,35 ≈
+    **4,2 V**; met punt 2 (47k) ≈ 4,7 V. Laag trekken kost 2,1 mA, binnen de I2C-norm van 3 mA.
+  - Met de jumpers open houden ze de EEPROM-pinnen netjes hoog, en de poorten van een gewone IO-Core
+    merken er niets van.
+  - R2101/R2301 blijven 4k7. De NX-wijziging zit dan helemaal achter de jumpers.
 - Op een NX-board hoort niets op de schroefklemmen van P15/P16. De MOSFETs schakelen dan mee met
   de I2C-klok.
 
