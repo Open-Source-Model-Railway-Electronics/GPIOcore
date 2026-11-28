@@ -127,6 +127,26 @@ Vervang door <b>2 × 10 µF 50 V (1206)</b>, of 22 µF 35 V 1206.
 </li><li>
 <b>C907</b> (470 µF elco op +5VA) is <b>6,3 V</b>. Dat werkt, maar neem liever 10 V.
 </li></ul>
+<h3>Nieuwe onderdelen voor de buck (LCSC, 28-11-2026)</h3>
+<table><thead><tr><th>Ref</th><th>Wordt</th><th>LCSC</th><th>Footprint (KiCad)</th><th>Voorraad / prijs</th></tr></thead><tbody>
+<tr><td>C901 (VCC)</td><td>2 × 10 µF 50 V X5R, Samsung CL31A106KBHNNNE</td><td><b>C13585</b></td><td><code>Capacitor_SMD:C_1206_3216Metric</code></td><td>117k / ~$0,03</td></tr>
+<tr><td>C904, C905 (+5VA)</td><td>22 µF 25 V, het huidige onderdeel blijft</td><td><b>C45783</b></td><td>→ <code>C_0805_2012Metric</code> (was 0603)</td><td>346k</td></tr>
+<tr><td>C907 (+5VA)</td><td>470 µF <b>10 V</b> elco, KNSCHA RST470UF10V029</td><td><b>C4747954</b></td><td><code>CP_Elec_6.3x7.7</code> (blijft)</td><td>166k / ~$0,03</td></tr>
+<tr><td>L901</td><td>10 µH molded, <b>7,8 A / Isat 8,5 A</b>, 30 mΩ, APV APH1040T100M</td><td><b>C5349715</b></td><td><code>Inductor_SMD:L_APV_APH1040</code></td><td>12k / ~$0,19</td></tr>
+<tr><td>L901 (alternatief)</td><td>idem, Changjiang FXL1040-100-M</td><td><b>C475915</b></td><td><code>Inductor_SMD:L_Changjiang_FXL1040</code></td><td>61k / ~$0,29</td></tr>
+<tr><td>L901 (als 8 × 8 moet blijven)</td><td>10 µH, 4,6 A / Isat 5 A, 33 mΩ, CHK CKNR8040Z-100MC</td><td><b>C55616374</b></td><td>footprint uit de datasheet controleren</td><td>985 / ~$0,10</td></tr>
+<tr><td>nieuw, VCC-bulk (punt 3)</td><td>470 µF 35 V elco, Honor RVT1V471M1010</td><td><b>C3350</b></td><td><code>CP_Elec_10x10</code></td><td>92k / ~$0,11</td></tr>
+</tbody></table>
+<ul><li>
+Een <b>molded</b> spoel (1040) verzadigt geleidelijk. Dat is precies wat je wilt bij hiccup na een kortsluiting.
+ Hij is wel ~11 × 10 mm, dus 3 mm groter dan nu.
+</li><li>
+Van de 8 × 8-spoelen haalt alleen de CKNR8040Z een Isat van 5 A, en daar zijn er weinig van op voorraad.
+ De gangbare 8040's (FNR8040S, NR8040, YNR8040) zitten op 3,6–4,1 A.
+</li><li>
+De Bourns SRN8040-100M, waar de huidige footprint voor is, heeft een Isat van 3,4 A en er zijn er
+ maar 3 van op voorraad.
+</li></ul>
 <h2>5. Buck +5VA (MT2499A) en kortsluitvast maken</h2>
 <p>Wat er al goed is:</p>
 <ul><li>

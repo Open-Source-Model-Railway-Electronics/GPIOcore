@@ -90,6 +90,25 @@ Op VCC (na de brug) zit nu alleen keramisch: C901 22 µF, C301 470 nF en C1101 1
 - **C904/C905 (+5VA)**: zet de footprint op 0805, of kies een 22 µF 0603 van 10 V.
 - **C907** (470 µF elco op +5VA) is **6,3 V**. Dat werkt, maar neem liever 10 V.
 
+### Nieuwe onderdelen voor de buck (LCSC, 28-11-2026)
+
+| Ref | Wordt | LCSC | Footprint (KiCad) | Voorraad / prijs |
+|---|---|---|---|---|
+| C901 (VCC) | 2 × 10 µF 50 V X5R, Samsung CL31A106KBHNNNE | **C13585** | `Capacitor_SMD:C_1206_3216Metric` | 117k / ~$0,03 |
+| C904, C905 (+5VA) | 22 µF 25 V, het huidige onderdeel blijft | **C45783** | → `C_0805_2012Metric` (was 0603) | 346k |
+| C907 (+5VA) | 470 µF **10 V** elco, KNSCHA RST470UF10V029 | **C4747954** | `CP_Elec_6.3x7.7` (blijft) | 166k / ~$0,03 |
+| L901 | 10 µH molded, **7,8 A / Isat 8,5 A**, 30 mΩ, APV APH1040T100M | **C5349715** | `Inductor_SMD:L_APV_APH1040` | 12k / ~$0,19 |
+| L901 (alternatief) | idem, Changjiang FXL1040-100-M | **C475915** | `Inductor_SMD:L_Changjiang_FXL1040` | 61k / ~$0,29 |
+| L901 (als 8 × 8 moet blijven) | 10 µH, 4,6 A / Isat 5 A, 33 mΩ, CHK CKNR8040Z-100MC | **C55616374** | footprint uit de datasheet controleren | 985 / ~$0,10 |
+| nieuw, VCC-bulk (punt 3) | 470 µF 35 V elco, Honor RVT1V471M1010 | **C3350** | `CP_Elec_10x10` | 92k / ~$0,11 |
+
+- Een **molded** spoel (1040) verzadigt geleidelijk. Dat is precies wat je wilt bij hiccup na een kortsluiting.
+  Hij is wel ~11 × 10 mm, dus 3 mm groter dan nu.
+- Van de 8 × 8-spoelen haalt alleen de CKNR8040Z een Isat van 5 A, en daar zijn er weinig van op voorraad.
+  De gangbare 8040's (FNR8040S, NR8040, YNR8040) zitten op 3,6–4,1 A.
+- De Bourns SRN8040-100M, waar de huidige footprint voor is, heeft een Isat van 3,4 A en er zijn er
+  maar 3 van op voorraad.
+
 ## 5. Buck +5VA (MT2499A) en kortsluitvast maken
 
 Wat er al goed is:
