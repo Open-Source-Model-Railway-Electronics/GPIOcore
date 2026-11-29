@@ -22,7 +22,7 @@ hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 <tr><td>4</td><td>Verkeerde 22 µF (0805 op 0603-pads, 25 V op VCC)</td><td>Moet</td></tr>
 <tr><td>5</td><td>Buck: spoel, Vin-marge, kortsluitvaste 5V-uitgangen</td><td>Moet / Advies</td></tr>
 <tr><td>6</td><td>LDO: te veel dissipatie, USB voedt terug</td><td>Moet</td></tr>
-<tr><td>7</td><td>DCC-ingang: 1k-weerstand brandt door, ontkoppeling, LED drukt het niveau omlaag</td><td>Moet</td></tr>
+<tr><td>7</td><td>DCC-ingang: R301 te heet (0805 → 1206), ontkoppeling, LED drukt het niveau omlaag</td><td>Moet</td></tr>
 <tr><td>8</td><td>Link/serieel: opto haalt RX niet laag, BT TX/RX, DFPlayer-weerstand</td><td>Moet / Check</td></tr>
 <tr><td>9</td><td>ATmega-ontkoppeling (VCC, AVCC, AREF)</td><td>Advies</td></tr>
 <tr><td>10</td><td>USB-C in plaats van Mini-B</td><td>Optie</td></tr>
@@ -292,24 +292,31 @@ Meet de temperatuur op het eerste board.
 </li></ul>
 <h2>7. DCC-ingang (6N137) (Moet)</h2>
 <p>Aanname: op J301 komt het railsignaal (±12–22 V).</p>
-<p><b>7a. R1001 (1k, 0603) brandt door.</b></p>
+<p><b>7a. R301 (1k5, 0805) wordt te heet boven ~14 V.</b></p>
 <ul><li>
-Er staat bijna de hele railspanning over, en elke halve periode ook via D1001.
+Schakeling: J301 pin 1 → R301 → 6N137 pin 2 (LED-anode), pin 3 → J301 pin 2. D1001 (1N4148WS)
+ zit antiparallel over de LED.
 </li><li>
-Dat is ≈ (V − 1)² / 1k: <b>0,3 W bij 18 V, 0,44 W bij 22 V</b>, op een weerstand van 0,1 W.
+Door R301 loopt dus in <b>beide</b> halve perioden stroom: via de LED en via D1001. Vermogen
+ ≈ (V − 1)² / R.
 </li><li>
-Ook <b>1k5 in 0805</b> is te weinig: 0,15 W bij 16 V, 0,19 W bij 18 V en 0,29 W bij 22 V, op een
- 0805 van 0,125 W.
+De 6N137 heeft minimaal ~5 mA nodig, aanbevolen 6,3–15 mA. Bij 12 V op de rails is
+ <b>1k5 het maximum</b> (≈ 7 mA).
 </li><li>
-<b>Doe</b>: <b>2 × 750 Ω in 1206, in serie</b> (samen 1k5).
-<ul><li>
-LED-stroom: 13,7 mA bij 22 V, 7 mA bij 12 V. Dat is binnen spec en boven de ~5 mA die de 6N137
- nodig heeft.
-</li><li>
-Vermogen: 0,14 W per weerstand.
-</li><li>
-Bijkomend voordeel: meer kruipweg.
+0805 (0,125 W, ~680 K/W naar de warmste plek), bij 25 °C omgeving:
 </li></ul>
+<table><thead><tr><th>Railspanning</th><th>Vermogen</th><th>Warmste plek</th><th>Oordeel</th></tr></thead><tbody>
+<tr><td>14 V</td><td>0,11 W</td><td>≈ 100 °C</td><td>binnen spec</td></tr>
+<tr><td>16 V</td><td>0,15 W</td><td>≈ 127 °C</td><td>20 % boven spec</td></tr>
+<tr><td>18 V</td><td>0,19 W</td><td>≈ 154 °C</td><td>op het maximum</td></tr>
+<tr><td>22 V</td><td>0,29 W</td><td>&gt; 200 °C</td><td>stuk</td></tr>
+</tbody></table>
+<ul><li>
+<b>Doe</b>: R301 → <b>1k5 in 1206</b> (0,25 W). Veilig tot ~19 V railspanning, geen extra kosten.
+</li><li>
+Ook G-schaal (22 V): <b>2 × 750 Ω in 1206, in serie</b>. 0,14 W per weerstand, en meer kruipweg.
+</li><li>
+Check in het datasheet van C110020 de drempelstroom (IFT/IFH).
 </li></ul>
 <p><b>7b. Ontkoppeling.</b></p>
 <ul><li>

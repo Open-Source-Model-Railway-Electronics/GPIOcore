@@ -16,7 +16,7 @@ Legenda: **Moet** = stuk of buiten spec, **Advies** = verstandig, **Optie** = al
 | 4 | Verkeerde 22 µF (0805 op 0603-pads, 25 V op VCC) | Moet |
 | 5 | Buck: spoel, Vin-marge, kortsluitvaste 5V-uitgangen | Moet / Advies |
 | 6 | LDO: te veel dissipatie, USB voedt terug | Moet |
-| 7 | DCC-ingang: 1k-weerstand brandt door, ontkoppeling, LED drukt het niveau omlaag | Moet |
+| 7 | DCC-ingang: R301 te heet (0805 → 1206), ontkoppeling, LED drukt het niveau omlaag | Moet |
 | 8 | Link/serieel: opto haalt RX niet laag, BT TX/RX, DFPlayer-weerstand | Moet / Check |
 | 9 | ATmega-ontkoppeling (VCC, AVCC, AREF) | Advies |
 | 10 | USB-C in plaats van Mini-B | Optie |
@@ -207,16 +207,25 @@ Wat beter moet:
 
 Aanname: op J301 komt het railsignaal (±12–22 V).
 
-**7a. R1001 (1k, 0603) brandt door.**
-- Er staat bijna de hele railspanning over, en elke halve periode ook via D1001.
-- Dat is ≈ (V − 1)² / 1k: **0,3 W bij 18 V, 0,44 W bij 22 V**, op een weerstand van 0,1 W.
-- Ook **1k5 in 0805** is te weinig: 0,15 W bij 16 V, 0,19 W bij 18 V en 0,29 W bij 22 V, op een
-  0805 van 0,125 W.
-- **Doe**: **2 × 750 Ω in 1206, in serie** (samen 1k5).
-  - LED-stroom: 13,7 mA bij 22 V, 7 mA bij 12 V. Dat is binnen spec en boven de ~5 mA die de 6N137
-    nodig heeft.
-  - Vermogen: 0,14 W per weerstand.
-  - Bijkomend voordeel: meer kruipweg.
+**7a. R301 (1k5, 0805) wordt te heet boven ~14 V.**
+- Schakeling: J301 pin 1 → R301 → 6N137 pin 2 (LED-anode), pin 3 → J301 pin 2. D1001 (1N4148WS)
+  zit antiparallel over de LED.
+- Door R301 loopt dus in **beide** halve perioden stroom: via de LED en via D1001. Vermogen
+  ≈ (V − 1)² / R.
+- De 6N137 heeft minimaal ~5 mA nodig, aanbevolen 6,3–15 mA. Bij 12 V op de rails is
+  **1k5 het maximum** (≈ 7 mA).
+- 0805 (0,125 W, ~680 K/W naar de warmste plek), bij 25 °C omgeving:
+
+| Railspanning | Vermogen | Warmste plek | Oordeel |
+|---|---|---|---|
+| 14 V | 0,11 W | ≈ 100 °C | binnen spec |
+| 16 V | 0,15 W | ≈ 127 °C | 20 % boven spec |
+| 18 V | 0,19 W | ≈ 154 °C | op het maximum |
+| 22 V | 0,29 W | > 200 °C | stuk |
+
+- **Doe**: R301 → **1k5 in 1206** (0,25 W). Veilig tot ~19 V railspanning, geen extra kosten.
+- Ook G-schaal (22 V): **2 × 750 Ω in 1206, in serie**. 0,14 W per weerstand, en meer kruipweg.
+- Check in het datasheet van C110020 de drempelstroom (IFT/IFH).
 
 **7b. Ontkoppeling.**
 - De 6N137 heeft geen eigen condensator; de datasheet eist er een.
