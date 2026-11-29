@@ -100,6 +100,7 @@ long map(long x, long inMin, long inMax, long outMin, long outMax)
 // line). At 9600 baud it is the board link (and a DFPlayer): kept apart for hostLinkTake(). At any other
 // baud rate (Bluetooth set-up) the GUI gets noise: one 0xF0 per byte, never a valid frame.
 volatile uint8_t UCSR0B;
+volatile uint8_t TCCR2B;
 HardwareSerial   Serial;
 
 static const size_t RxSize = 8192;

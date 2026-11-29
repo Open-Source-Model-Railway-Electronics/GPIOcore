@@ -33,6 +33,9 @@ static const uint8_t A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19, A6 = 
 extern volatile uint8_t UCSR0B;
 #define RXEN0  4
 #define TXEN0  3
+extern volatile uint8_t TCCR2B;           // timer 2 prescaler (D3 / D11 PWM frequency), no effect here
+#define CS22   2
+#define CS21   1
 #define _BV(bit) (1 << (bit))
 #define E2END  0x3FF
 #define PROGMEM

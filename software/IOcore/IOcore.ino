@@ -91,6 +91,9 @@ uint8_t outputOnPin( const Settings &o, uint8_t a, uint8_t b )   // one of its p
 void setup()
 {
     delay(100) ;
+    // Timer 2 (D3 / D11 PWM): prescaler 256 -> 122 Hz (phase correct) instead of 490 Hz, more torque
+    // for small motors at low speed. Timer 0 (millis / micros, DCC) and timer 1 (Servo) stay as they are.
+    TCCR2B = ( TCCR2B & 0xF8 ) | _BV( CS22 ) | _BV( CS21 ) ;
     Serial.begin(115200) ;
     delay(100) ;
     // nothing is sent until the GUI asks (REQ_VERSION / HELLO): without a GUI the board stays silent
