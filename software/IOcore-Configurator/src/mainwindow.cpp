@@ -2348,9 +2348,13 @@ void MainWindow::openAnalogValue(int input)
     slider->setValue(spin->value());
     connect(slider, &QSlider::valueChanged, spin, &QSpinBox::setValue);
     connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), slider, &QSlider::setValue);
-    // the value goes to the board when the slider is released (not while dragging), or on a step / Enter
+    // the value goes to the board when the slider is released, or on a step / Enter; with a follow
+    // input on this pin also while dragging (a potentiometer / joystick moves continuously)
+    bool live = false;
+    for (int i = 0; i < NumInputs; ++i)
+        live |= m_edit.inputs[i].isFollow() && m_edit.inputs[i].analogChannel() == ch && m_edit.inputs[i].type != InputNotInUse;
     auto send = [sim, ch, slider] { if (sim) sim->setAnalogValue(ch, slider->value()); };
-    connect(slider, &QSlider::valueChanged, d, [slider, send] { if (!slider->isSliderDown()) send(); });
+    connect(slider, &QSlider::valueChanged, d, [slider, send, live] { if (live || !slider->isSliderDown()) send(); });
     connect(slider, &QSlider::sliderReleased, d, send);
     auto *row = new QHBoxLayout;
     row->addWidget(slider, 1);
@@ -2360,7 +2364,9 @@ void MainWindow::openAnalogValue(int input)
     for (int i = 0; i < NumInputs; ++i)
     {
         const InputConfig &c = m_edit.inputs[i];
-        if (c.isAnalog() && c.analogChannel() == ch && c.type != InputNotInUse)
+        if (c.isFollow() && c.analogChannel() == ch && c.type != InputNotInUse)
+            users << tr("%1: follow").arg(Ui::inputDisplayName(c, i));
+        else if (c.isAnalog() && c.analogChannel() == ch && c.type != InputNotInUse)
             users << tr("%1: %2 %3").arg(Ui::inputDisplayName(c, i),
                                          c.analog == AnalogBelow ? QStringLiteral("<") : c.analog == AnalogAbove ? QStringLiteral(">")
                                                                                                                  : QStringLiteral("≈"),
