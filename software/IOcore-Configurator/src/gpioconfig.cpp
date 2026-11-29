@@ -350,6 +350,8 @@ quint8 InputConfig::pinByte() const
 {
     if (!isAnalog() || pin < 14 || pin >= 22)
         return pin;
+    if (isFollow())
+        return quint8(0x18 | (pin - 14));
     return quint8(0x20 | (analog - 1) << 3 | (pin - 14));
 }
 
@@ -359,6 +361,11 @@ void InputConfig::setPinByte(quint8 b)
     if (b != PinNA && (b & 0x20) && mode <= 2)   // firmware isAnalogInput()
     {
         analog = quint8(AnalogBelow + mode);
+        pin    = quint8(14 + (b & 7));
+    }
+    else if ((b & 0x38) == 0x18)                 // firmware isFollowInput()
+    {
+        analog = AnalogFollow;
         pin    = quint8(14 + (b & 7));
     }
     else
@@ -425,7 +432,7 @@ InputConfig InputConfig::normalized() const
     if (c.type == ReservedFeedback)
         c.type = InputNotInUse;          // the feedback input was removed, like in the firmware
     c.outputId &= 0x0F;     //  4 bits
-    if (c.analog > AnalogAt || c.pin < 14 || c.pin >= 22)
+    if (c.analog > AnalogFollow || c.pin < 14 || c.pin >= 22)
         c.analog = AnalogNone;
     c.threshold = quint16(roundThreshold(c.threshold));   // 7 bits x 8
     if (c.route.size() > MaxRouteSteps)
@@ -454,11 +461,18 @@ QJsonObject InputConfig::toJson() const
     o["pin"]     = isAnalog() ? QJsonValue() : pinToJson(pin);
     if (isAnalog())
     {
-        static const char *const modes[3] = { "below", "above", "at" };
+        static const char *const modes[4]  = { "below", "above", "at", "follow" };
+        static const char *const curves[4] = { "full", "up", "down", "both" };
         QJsonObject a;
-        a["mode"]      = QString::fromLatin1(modes[(analog - 1) % 3]);
+        a["mode"]      = QString::fromLatin1(modes[(analog - 1) & 3]);
         a["channel"]   = analogChannel();
-        a["threshold"] = int(threshold);
+        if (isFollow())
+        {
+            a["curve"]    = QString::fromLatin1(curves[followCurve()]);
+            a["deadZone"] = followDeadZone();
+        }
+        else
+            a["threshold"] = int(threshold);
         o["analog"]    = a;
     }
     o["output"]  = int(outputId);
@@ -509,6 +523,16 @@ InputConfig InputConfig::fromJson(const QJsonObject &o)
         c.analog    = mode == QLatin1String("below") ? AnalogBelow : mode == QLatin1String("above") ? AnalogAbove : AnalogAt;
         c.pin       = quint8(14 + (a["channel"].toInt() & 7));
         c.threshold = quint16(roundThreshold(a["threshold"].toInt(512)));
+    }
+    else if (mode == QLatin1String("follow"))
+    {
+        static const char *const curves[4] = { "full", "up", "down", "both" };
+        int curve = 0;
+        for (int k = 0; k < 4; ++k)
+            if (a["curve"].toString() == QLatin1String(curves[k])) curve = k;
+        c.analog = AnalogFollow;
+        c.pin    = quint8(14 + (a["channel"].toInt() & 7));
+        c.setFollow(curve, a["deadZone"].toInt());
     }
     c.outputId = quint8(o["output"].toInt() & 0x0F);
     const QJsonArray steps = o["route"].toArray();

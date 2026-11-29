@@ -26,7 +26,18 @@ const uint8_t ANALOG_ABOVE      = 1 ;    // pressed above the threshold, release
 const uint8_t ANALOG_AT         = 2 ;    // pressed within threshold +/- 10: one button of a resistor ladder
 const uint8_t ANALOG_HYSTERESIS = 20 ;
 inline bool    isAnalogInput( uint8_t pin ) { return pin != NA && ( pin & ANALOG_INPUT ) && ( ( pin >> 3 ) & 3 ) <= ANALOG_AT ; }
-inline uint8_t inputPinNumber( uint8_t pin ) { return isAnalogInput( pin ) ? 14 + ( pin & 7 ) : pin ; }   // the real pin
+
+// Follow input: the pin field holds 0x18 | channel (A0-A7). The voltage sets the linked output in
+// proportion, every 50 ms: a PWM output 0-255, a servo servoMin-servoMax, a board link the raw value.
+// level bits 0-1: the curve, bits 2-6: a dead zone of n x 8 counts (around the middle, or at 0 for FULL).
+// A joystick axis: FOLLOW_UP on one H-bridge input, FOLLOW_DOWN on the other, middle = both off.
+const uint8_t ANALOG_FOLLOW = 0x18 ;
+const uint8_t FOLLOW_FULL   = 0 ;    // 0-1023 -> 0-255
+const uint8_t FOLLOW_UP     = 1 ;    // 512-1023 -> 0-255, below the middle 0
+const uint8_t FOLLOW_DOWN   = 2 ;    // 511-0 -> 0-255, above the middle 0
+const uint8_t FOLLOW_BOTH   = 3 ;    // distance from the middle -> 0-255 (direction: an ABOVE input on the same pin)
+inline bool    isFollowInput( uint8_t pin ) { return ( pin & 0x38 ) == ANALOG_FOLLOW ; }
+inline uint8_t inputPinNumber( uint8_t pin ) { return isAnalogInput( pin ) || isFollowInput( pin ) ? 14 + ( pin & 7 ) : pin ; }   // the real pin
 
 // A command station repeats an accessory command a few times: a toggle input or a route
 // takes the first one and ignores the same address for this long.

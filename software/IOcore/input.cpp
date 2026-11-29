@@ -55,6 +55,7 @@ InputSettings* Input::get()
 void Input::setDccAddress( uint16_t address, uint8_t direction )
 {
     if( address         != eedata.myAddress ) return ;
+    if( isFollowInput( eedata.pin )          ) return ;   // the voltage decides
     if( direction       >                 1 ) direction = 1 ;
 
     if( eedata.type == ROUTE_STRAIGHT && direction != 1 ) return ;   // this route only reacts to 'straight'
@@ -101,6 +102,7 @@ void Input::setDccAddressExt( uint16_t address, uint8_t val )
 {
     if( address != eedata.myAddress ) return ;
     if( eedata.type != MOMENTARY && eedata.type != LATCHING ) return ;   // routes have no single output
+    if( isFollowInput( eedata.pin ) ) return ;
     if( callbackInputExt ) callbackInputExt( eedata.outputID, val ) ;
     else if( callbackInput ) callbackInput( eedata.outputID, 0, val ) ;
 }
@@ -108,7 +110,8 @@ void Input::setDccAddressExt( uint16_t address, uint8_t val )
 void Input::update()
 {
     // ── Normal inputs ─────────────────────────────────────────────────────────
-    if( eedata.type != NOT_IN_USE && eedata.pin != NA )
+    if( eedata.type != NOT_IN_USE && isFollowInput( eedata.pin ) ) follow() ;
+    else if( eedata.type != NOT_IN_USE && eedata.pin != NA )
     {
         uint8_t first = !trigger.armed ;
         trigger.update( readPin() ) ;
@@ -131,7 +134,7 @@ void Input::update()
 // Nano A6/A7 (pin 20/21) are analog only, external pull-up: analogRead() < 512 = pressed (LOW)
 void Input::setPinMode()            // button / contact to GND. A6/A7 (20/21) are analog only, D0/D1 only as pins without a PC
 {
-    if( isAnalogInput( eedata.pin ) ) { if( ( eedata.pin & 7 ) < 6 ) pinMode( inputPinNumber( eedata.pin ), INPUT ) ; return ; }
+    if( isAnalogInput( eedata.pin ) || isFollowInput( eedata.pin ) ) { if( ( eedata.pin & 7 ) < 6 ) pinMode( inputPinNumber( eedata.pin ), INPUT ) ; return ; }
     if( eedata.pin < 20 && ( eedata.pin > 1 || serialPinsAsIO() ) ) pinMode( eedata.pin, INPUT_PULLUP ) ;
 }
 
@@ -151,6 +154,29 @@ uint8_t Input::readAnalog()
 
     if( hit != analogHit ) { analogHit = hit ; return trigger.state ; }   // not stable yet: keep the old level
     return !hit ;
+}
+
+// Follow input: the voltage, through the curve and dead zone of 'level', as 0-255 for the output.
+// Sent when it moved 2 or more (ADC noise), or reached 0 / 255; the first sample always.
+void Input::follow()
+{
+    int16_t v    = analogRead( inputPinNumber( eedata.pin ) ) ;
+    int16_t dead = ( eedata.level >> 2 ) << 3 ;
+    int16_t span = 511 - dead ;
+    int16_t from ;
+    switch( eedata.level & 3 )
+    {
+        case FOLLOW_FULL: from = v - dead ;         span = 1023 - dead ; break ;
+        case FOLLOW_UP:   from = v - 512 - dead ;   break ;
+        case FOLLOW_DOWN: from = 511 - dead - v ;   break ;
+        default:          from = ( v >= 512 ? v - 512 : 511 - v ) - dead ; break ;
+    }
+    uint8_t out = from <= 0 ? 0 : from >= span ? 255 : (uint32_t)from * 255 / span ;
+
+    if( dccSeen && ( out == lastFollow || ( out != 0 && out != 255 && abs( out - lastFollow ) < 2 ) ) ) return ;
+    lastFollow = out ;
+    dccSeen    = 1 ;
+    if( callbackFollow ) callbackFollow( eedata.outputID, out ) ;
 }
 
 uint8_t Input::readPin()

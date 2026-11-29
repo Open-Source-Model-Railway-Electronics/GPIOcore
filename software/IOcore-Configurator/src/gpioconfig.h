@@ -191,7 +191,12 @@ constexpr quint8 ServoAngleMin = 10, ServoAngleMax = 170;
 
 // Analog inputs (firmware config.h ANALOG_*): the pin byte holds 0x20 | mode << 3 | channel
 // instead of a pin number; the threshold is stored as value / 8 and sent as value / 4 in payload byte 6.
-enum AnalogMode : quint8 { AnalogNone, AnalogBelow, AnalogAbove, AnalogAt };
+// Follow (firmware ANALOG_FOLLOW): the pin byte holds 0x18 | channel; the voltage sets the output in
+// proportion (PWM 0-255, servo min-max, board link). 'threshold' then holds the firmware's level x 8:
+// level bits 0-1 = FollowCurve, bits 2-6 = dead zone / 8.
+enum AnalogMode : quint8 { AnalogNone, AnalogBelow, AnalogAbove, AnalogAt, AnalogFollow };
+enum FollowCurve : quint8 { FollowFull, FollowUp, FollowDown, FollowBoth };
+constexpr int FollowMaxDeadZone = 248;     // 5 bits x 8
 constexpr int AnalogMaxThreshold = 1016;   // 7 bits x 8
 constexpr int AnalogHysteresis   = 20;     // below / above: released 20 counts past the threshold
 constexpr int AnalogWindow       = 10;     // at: threshold +/- 10
@@ -210,6 +215,10 @@ struct InputConfig
 
     bool   isAnalog() const      { return analog != AnalogNone; }
     int    analogChannel() const { return pin - 14; }    // 0-7 = A0-A7
+    bool   isFollow() const      { return analog == AnalogFollow; }
+    int    followCurve() const   { return (threshold / 8) & 3; }
+    int    followDeadZone() const { return (threshold / 8) >> 2 << 3; }   // 0-248 counts
+    void   setFollow(int curve, int deadZone) { threshold = quint16(((curve & 3) | qBound(0, deadZone, FollowMaxDeadZone) / 8 << 2) * 8); }
     quint8 pinByte() const;                   // the pin field on the wire / in EEPROM
     void   setPinByte(quint8 b);
     static int roundThreshold(int t);         // to a multiple of 8, 0-1016

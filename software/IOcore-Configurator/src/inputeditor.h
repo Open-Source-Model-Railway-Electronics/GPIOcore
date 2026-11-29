@@ -107,6 +107,10 @@ private:
     QSpinBox     *m_threshold = nullptr;
     QWidget      *m_thresholdRow = nullptr;
     QLabel       *m_range   = nullptr;    // what the threshold means: pressed / released at ...
+    QComboBox    *m_curve   = nullptr;    // follow: which part of 0-1023 drives the output
+    QSpinBox     *m_dead    = nullptr;    // follow: dead zone in counts
+    QLabel       *m_followInfo = nullptr; // follow: what it does / which outputs can follow
+    QWidget      *m_followRow  = nullptr;
     QLabel       *m_now     = nullptr;    // live reading
     QPushButton  *m_useValue = nullptr;
     QWidget      *m_nowRow  = nullptr;

@@ -170,6 +170,7 @@ void InputEditor::buildUi()
     m_readAs->addItem(tr("Analog — below a value"),                      int(AnalogBelow));
     m_readAs->addItem(tr("Analog — above a value"),                      int(AnalogAbove));
     m_readAs->addItem(tr("Analog — at a value (resistor ladder)"),       int(AnalogAt));
+    m_readAs->addItem(tr("Analog — follow (potentiometer, joystick)"),   int(AnalogFollow));
     m_readAsRow = rowWidget(withInfo(m_readAs, QStringLiteral("input.analog")));
     srcForm->addRow(tr("Read as"), m_readAsRow);
     m_pin = new QComboBox;
@@ -196,6 +197,29 @@ void InputEditor::buildUi()
     thrLay->addWidget(m_range, 1);
     m_thresholdRow = rowWidget(thrLay);
     srcForm->addRow(tr("Threshold"), m_thresholdRow);
+    // follow: the voltage sets a PWM output, servo or board link in proportion
+    m_curve = new QComboBox;
+    m_curve->addItem(tr("Whole range: 0 → 1023"),             int(FollowFull));
+    m_curve->addItem(tr("Upper half: middle → 1023"),         int(FollowUp));
+    m_curve->addItem(tr("Lower half: middle → 0"),            int(FollowDown));
+    m_curve->addItem(tr("Both halves: away from the middle"), int(FollowBoth));
+    m_dead = new QSpinBox;
+    m_dead->setRange(0, FollowMaxDeadZone);
+    m_dead->setSingleStep(8);
+    m_dead->setKeyboardTracking(false);
+    m_dead->setPrefix(tr("dead zone "));
+    m_dead->setToolTip(tr("Counts around the middle (whole range: from 0) that still give 0. Steps of 8."));
+    m_followInfo = new QLabel;
+    m_followInfo->setObjectName(QStringLiteral("help"));
+    m_followInfo->setWordWrap(true);
+    auto *folLay = new QVBoxLayout;
+    auto *folTop = new QHBoxLayout;
+    folTop->addWidget(m_curve, 1);
+    folTop->addWidget(m_dead);
+    folLay->addLayout(folTop);
+    folLay->addWidget(m_followInfo);
+    m_followRow = rowWidget(folLay);
+    srcForm->addRow(tr("Follow"), m_followRow);
     m_now = new QLabel;
     m_useValue = new QPushButton(tr("Use this value"));
     m_useValue->setToolTip(tr("Take the reading as the threshold (rounded to a step of 8)"));
@@ -291,6 +315,8 @@ void InputEditor::buildUi()
     connect(m_readAs, QOverload<int>::of(&QComboBox::currentIndexChanged), this, onEdit);
     connect(m_channel, QOverload<int>::of(&QComboBox::currentIndexChanged), this, onEdit);
     connect(m_threshold, QOverload<int>::of(&QSpinBox::valueChanged),    this, onEdit);
+    connect(m_curve, QOverload<int>::of(&QComboBox::currentIndexChanged), this, onEdit);
+    connect(m_dead,  QOverload<int>::of(&QSpinBox::valueChanged),        this, onEdit);
     connect(m_useValue, &QPushButton::clicked, this, [this] {
         if (m_nowValue >= 0)
             m_threshold->setValue(InputConfig::roundThreshold(m_nowValue));
@@ -355,9 +381,11 @@ void InputEditor::setLiveReadingAvailable(bool available)
 void InputEditor::updateAnalog()
 {
     const bool analog = m_cfg.isAnalog();
-    for (QWidget *w : { m_pinRow, m_channelRow, m_thresholdRow, m_nowRow })
+    const bool follow = m_cfg.isFollow();
+    for (QWidget *w : { m_pinRow, m_channelRow, m_thresholdRow, m_nowRow, m_followRow })
     {
-        const bool show = (w == m_pinRow) ? !analog : analog;
+        const bool show = (w == m_pinRow) ? !analog : (w == m_thresholdRow) ? analog && !follow
+                        : (w == m_followRow) ? follow : analog;
         w->setVisible(show);
         if (auto *form = qobject_cast<QFormLayout *>(m_srcBox->layout()))
             if (QWidget *label = form->labelForField(w))
@@ -365,6 +393,23 @@ void InputEditor::updateAnalog()
     }
     if (!analog)
         return;
+    if (follow)
+    {
+        const int d = m_cfg.followDeadZone();
+        QString range;
+        switch (m_cfg.followCurve())
+        {
+        case FollowFull: range = tr("0 up to %1, then rising to 255 at 1023.").arg(d); break;
+        case FollowUp:   range = tr("0 up to %1, then rising to 255 at 1023 (lower half: 0).").arg(512 + d); break;
+        case FollowDown: range = tr("0 down to %1, then rising to 255 at 0 (upper half: 0).").arg(511 - d); break;
+        default:         range = tr("0 from %1 to %2, rising to 255 at 0 and at 1023.").arg(511 - d).arg(512 + d); break;
+        }
+        const quint8 type = outputCfg(m_cfg.outputId).type;
+        const bool ok = type == Pwm || type == ServoType || type == BoardLink;
+        m_followInfo->setText(range + QLatin1Char(' ')
+            + (ok ? tr("A PWM output takes 0-255, a servo moves between its two end positions, at its speed.")
+                  : tr("⚠ Only a PWM output, servo or board link can follow; this output ignores it.")));
+    }
     const int t = m_cfg.threshold;
     switch (m_cfg.analog)
     {
@@ -389,6 +434,7 @@ void InputEditor::updateAnalog()
         m_now->setToolTip(QString());
     }
     m_useValue->setEnabled(m_liveReading && m_nowValue >= 0);
+    m_useValue->setVisible(!follow);
 }
 
 void InputEditor::setOutputs(const QStringList &names, const QVector<OutputConfig> &outputs)
@@ -715,7 +761,7 @@ void InputEditor::refresh()
     Ui::selectData(m_routeTrigger, isRouteType(m_cfg.type) ? int(m_cfg.type) : int(Route));
     m_help->setText(inputTypeHelp(m_cfg.type));
 
-    m_modeBox->setVisible(fn == FnDirect);
+    m_modeBox->setVisible(fn == FnDirect && !m_cfg.isFollow());   // follow: no toggle / absolute
     if (fn == FnDirect)
     {
         m_optA->setText(tr("Toggle — every press switches the output over"));
@@ -727,20 +773,22 @@ void InputEditor::refresh()
     m_useAddr->setChecked(hasAddr);
     m_addr->setValue(hasAddr ? m_cfg.address : qMax(1, m_index + 1));
     m_addr->setEnabled(hasAddr);
-    m_useAddr->setEnabled(info.usesAddress);
+    m_useAddr->setEnabled(info.usesAddress && !m_cfg.isFollow());   // follow: the voltage decides, DCC is ignored
     Ui::selectData(m_readAs, m_cfg.analog);
     if (m_cfg.isAnalog())
         Ui::selectData(m_channel, m_cfg.pin, QStringLiteral("⚠ %1").arg(pinName(m_cfg.pin)));
     else
         Ui::selectData(m_pin, m_cfg.pin, QStringLiteral("⚠ %1").arg(pinName(m_cfg.pin)));
-    m_threshold->setValue(m_cfg.threshold);
+    m_threshold->setValue(m_cfg.isFollow() ? 512 : m_cfg.threshold);
+    Ui::selectData(m_curve, m_cfg.isFollow() ? m_cfg.followCurve() : int(FollowUp));
+    m_dead->setValue(m_cfg.isFollow() ? m_cfg.followDeadZone() : 40);
     updateAnalog();
     Ui::selectData(m_output, m_cfg.outputId);
 
     m_targetBox->setVisible(info.usesOutput);
     const bool values = m_cfg.hasCustomValues();
     const int shown = Ui::level();          // features above the level are not shown (they stay as they are)
-    m_customRow->setVisible(fn == FnDirect && shown >= Ui::Advanced);
+    m_customRow->setVisible(fn == FnDirect && shown >= Ui::Advanced && !m_cfg.isFollow());
     m_custom->setChecked(values);
     for (int k = 0; k < 2; ++k)
     {
@@ -792,6 +840,7 @@ void InputEditor::collect()
     }
     m_cfg.address  = m_useAddr->isChecked() ? quint16(m_addr->value()) : AddrNone;
     const quint8 analog = quint8(Ui::currentData(m_readAs));
+    const bool analogChanged = analog != m_cfg.analog;
     if (analog != m_cfg.analog)
     {
         // digital <-> analog: keep the pin when it can be both, otherwise start on A0
@@ -801,7 +850,20 @@ void InputEditor::collect()
     }
     else
         m_cfg.pin = quint8(Ui::currentData(analog != AnalogNone ? m_channel : m_pin));
-    m_cfg.threshold = quint16(InputConfig::roundThreshold(m_threshold->value()));
+    if (m_cfg.isFollow())
+    {
+        if (analogChanged)
+            m_cfg.setFollow(FollowUp, 40);           // new: a joystick half with a small dead zone
+        else
+            m_cfg.setFollow(Ui::currentData(m_curve), m_dead->value());
+        if (fn == FnDirect)
+        {
+            m_cfg.type = Latching;                   // the firmware only needs 'in use'
+            m_cfg.route.clear();                     // no custom values
+        }
+    }
+    else
+        m_cfg.threshold = quint16(InputConfig::roundThreshold(m_threshold->value()));
     m_cfg.outputId = quint8(Ui::currentData(m_output) & 0x0F);
 
     for (int i = 0; fn == FnRoute && i < m_rows.size() && i < m_cfg.route.size(); ++i)
@@ -820,7 +882,7 @@ void InputEditor::collect()
         readStepValue(r.mode, r.value, r.addr, outputKind(s.output), s);
         s.delay = quint16(std::lround(r.wait->value() * 10.0));
     }
-    if (fn == FnDirect)
+    if (fn == FnDirect && !m_cfg.isFollow())
     {
         const quint8 t = outputType(m_cfg.outputId);
         const bool newTarget = oldOutput != m_cfg.outputId || !isDirectType(oldType);
@@ -837,6 +899,8 @@ void InputEditor::collect()
             m_cfg.setCustomValues(true, t);                           // a sound output plays the input's tracks
     }
     m_cfg.syncCustomValues();
+    if (m_cfg.isFollow())
+        m_cfg.address = AddrNone;                                     // follow: the voltage decides, no DCC
     if (fn == FnSensor)
     {
         m_cfg.address = AddrNone;                                     // a sensor has no DCC address

@@ -510,6 +510,16 @@ void callbackRouteValue( uint8_t index, uint8_t value )
     output[index].setVal( value ) ;
 }
 
+// ── Follow input (0-255): a servo goes to the same share of servoMin-servoMax, PWM / board link take it
+// as it is. Other outputs ignore it (a raw value would be stored in EEPROM every 50 ms).
+void callbackFollow( uint8_t index, uint8_t value )
+{
+    Settings &o = output[index].eedata ;
+    if( o.type == servoType ) value = o.servo.servoMin + ( (int16_t)( o.servo.servoMax - o.servo.servoMin ) * value + ( o.servo.servoMax >= o.servo.servoMin ? 127 : -127 ) ) / 255 ;
+    else if( o.type != PWM && o.type != boardLink ) return ;
+    callbackRouteValue( index, value ) ;
+}
+
 // ── DCC extended: a servo goes to that angle (0-180, more is ignored), others take the value
 void callbackInputExt( uint8_t index, uint8_t value )
 {

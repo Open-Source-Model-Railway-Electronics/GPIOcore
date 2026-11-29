@@ -20,7 +20,7 @@ bool isValidPin( uint8_t pin, uint8_t isOutput )
 {
     pin &= 0x3F ;
     if( pin == NA ) return true ;
-    if( isAnalogInput( pin ) )                      // analog compare: inputs on A0-A7 only, the same rules as that pin
+    if( isAnalogInput( pin ) || isFollowInput( pin ) )   // analog compare / follow: inputs on A0-A7 only, the same rules as that pin
     {
         if( isOutput ) return false ;
         pin = inputPinNumber( pin ) ;
@@ -71,7 +71,7 @@ OPCODE( OPCODE_GET_INPUT_DATA )
     msg->payload[p++] = data->outputID ;
 
     for( uint8_t i = 0 ; i < 8 ; i++ ) msg->payload[p++] = 0xFF ;          // payload 6-13: unused, the route comes with GET_ROUTE
-    if( isAnalogInput( data->pin ) ) msg->payload[6] = data->level << 1 ;   // payload 6 = analog threshold / 4
+    if( isAnalogInput( data->pin ) || isFollowInput( data->pin ) ) msg->payload[6] = data->level << 1 ;   // payload 6 = threshold / 4, follow: curve | dead zone
     msg->command = OPCODE_SET_INPUT_DATA ;
     transceiver.sendMessage( msg ) ;
 }

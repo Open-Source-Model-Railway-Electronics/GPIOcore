@@ -20,6 +20,18 @@ different value.</p>
 <p><b>Read the real values:</b> resistors have tolerances and contacts have resistance, so practice differs from
 theory. Connect the board, choose the input and watch <b>Now:</b> while you hold each button; <b>Use this value</b>
 takes it as the threshold. Keep at least about 40 between two buttons.</p>
+<p><b>Follow (potentiometer, joystick):</b> no button at all; the voltage sets the output in proportion, every 50 ms.
+A <b>PWM</b> output gets 0–255, a <b>servo</b> moves between its two end positions (at its speed), a <b>board link</b>
+passes the value on. Other outputs ignore it. Choose which part of the range counts and a dead zone:</p>
+<ul>
+<li><b>Whole range</b> — 0 → 1023 gives 0 → 255 (a slide potentiometer on a servo or a dimmer).</li>
+<li><b>Upper half</b> / <b>Lower half</b> — only one side of the middle; the other side gives 0.</li>
+<li><b>Both halves</b> — the distance from the middle, whichever side.</li>
+</ul>
+<p><b>Joystick on a motor (H-bridge with two PWM inputs):</b> two follow inputs on the same pin, <i>upper half</i>
+on the output for IN1 and <i>lower half</i> on the output for IN2. In the middle both are 0, so the motor stops.
+With a direction relay instead: <i>both halves</i> on one PWM output, plus an <i>above 512</i> input on the same
+pin that switches the relay. A <b>fade time</b> on the PWM output gives a gentle start and stop.</p>
 <ul>
 <li>The threshold is stored in steps of 8. The board reads the pin every 50 ms and only reacts when two readings agree.</li>
 <li><b>A6</b> and <b>A7</b> exist on an Arduino Nano only.</li>

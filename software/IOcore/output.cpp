@@ -242,7 +242,7 @@ StateFunction( pwm )
         timer.type  = TIMER_BLEEP ;
     }
 
-    timer.PT = eedata.pwm.fadeTime ? eedata.pwm.fadeTime * 1000UL / 255 : 100 ;
+    timer.PT = eedata.pwm.fadeTime ? eedata.pwm.fadeTime * 1000UL / 255 : 20 ;   // no fade: a new value within 20 ms (follow input)
     timer.update( 1 ) ;                                // a BLEEP timer only runs with its input on
     if( timer.Q )
     {

@@ -630,7 +630,12 @@ static QString inputSubtitle(const InputConfig &c)
         parts << (c.type == RouteStraight ? QObject::tr("DCC %1 straight").arg(c.address)
                   : c.type == RouteCurved ? QObject::tr("DCC %1 curved").arg(c.address)
                                           : QStringLiteral("DCC %1").arg(c.address));
-    if (c.isAnalog() && c.pin < NumPins)       // the condition: "A0 < 512", "A0 > 300", "A0 ≈ 512"
+    if (c.isFollow() && c.pin < NumPins)       // "A6 ↗ follow" (up), "A6 ↘ follow" (down)
+        parts << QStringLiteral("%1 %2 %3").arg(pinName(c.pin))
+                     .arg(QString::fromUtf8(c.followCurve() == FollowUp ? "↗" : c.followCurve() == FollowDown ? "↘"
+                                          : c.followCurve() == FollowBoth ? "↔" : "→"))
+                     .arg(QObject::tr("follow"));
+    else if (c.isAnalog() && c.pin < NumPins)  // the condition: "A0 < 512", "A0 > 300", "A0 ≈ 512"
         parts << QStringLiteral("%1 %2 %3").arg(pinName(c.pin))
                      .arg(c.analog == AnalogBelow ? QStringLiteral("<") : c.analog == AnalogAbove ? QStringLiteral(">")
                                                                                                  : QStringLiteral("≈"))

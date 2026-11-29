@@ -1179,6 +1179,71 @@ private slots:
         QCOMPARE(r.errors, 0);
     }
 
+    // Follow inputs (joystick / potentiometer): the firmware maps the voltage onto PWM outputs and a servo
+    void simulatorFollowInput()
+    {
+        Rig r; makeRig(r);
+        OutputConfig fwd; fwd.type = Pwm; fwd.pinA = 5;      // H-bridge IN1
+        OutputConfig rev; rev.type = Pwm; rev.pinA = 6;      // H-bridge IN2
+        OutputConfig servo; servo.type = ServoType; servo.pinA = 9; servo.data = { { 30, 150, 1, 0 } };
+        r.sim->setOutput(0, fwd);
+        r.sim->setOutput(1, rev);
+        r.sim->setOutput(2, servo);
+        auto follow = [](int curve, int dead, int pin, int output) {
+            InputConfig c;
+            c.type = Latching; c.analog = AnalogFollow; c.pin = quint8(pin); c.setFollow(curve, dead);
+            c.outputId = quint8(output); c.address = AddrNone;
+            return c;
+        };
+        r.sim->setAnalogValue(6, 512);                       // joystick in the middle
+        r.sim->setAnalogValue(7, 0);
+        r.sim->setInput(0, follow(FollowUp,   40, 20, 0));   // A6 up   -> IN1
+        r.sim->setInput(1, follow(FollowDown, 40, 20, 1));   // A6 down -> IN2
+        r.sim->setInput(2, follow(FollowFull,  0, 21, 2));   // A7      -> servo 30-150
+        auto pwm = [&](int pin) { return int(r.sim->pin(pin).pwm); };
+        QTRY_COMPARE_WITH_TIMEOUT(r.sim->servoPosition(2), 30, 5000);
+        QCOMPARE(pwm(5), 0);
+        QCOMPARE(pwm(6), 0);
+
+        r.sim->setAnalogValue(6, 1023);
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(5), 255, 2000);
+        QCOMPARE(pwm(6), 0);
+        r.sim->setAnalogValue(6, 0);
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(6), 255, 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(5), 0, 2000);
+        r.sim->setAnalogValue(6, 545);                       // inside the dead zone (512 + 40): both off
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(6), 0, 2000);
+        QCOMPARE(pwm(5), 0);
+        r.sim->setAnalogValue(6, 782);                       // (782 - 552) x 255 / 471
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(5), 124, 2000);
+        r.sim->setAnalogValue(6, 783);                       // moved 1 count: ADC noise, not sent
+        QTest::qWait(200);
+        QCOMPARE(pwm(5), 124);
+
+        r.sim->setAnalogValue(7, 1023);
+        QTRY_COMPARE_WITH_TIMEOUT(r.sim->servoPosition(2), 150, 5000);
+        r.sim->setAnalogValue(7, 512);                       // 127 of 255 -> 30 + 60
+        QTRY_COMPARE_WITH_TIMEOUT(r.sim->servoPosition(2), 90, 5000);
+        r.link->triggerInput(2, 1);                          // DCC is ignored: the voltage decides
+        QTest::qWait(300);
+        QCOMPARE(r.sim->servoPosition(2), 90);
+        QCOMPARE(r.errors, 0);
+
+        // the pin byte, payload 6 (level << 1) and the board file
+        const InputConfig c = follow(FollowBoth, 64, 21, 3);
+        QCOMPARE(int(c.pinByte()), 0x18 | 7);
+        const QByteArray p = encodeInput(4, c);
+        QCOMPARE(int(quint8(p.at(6))), (FollowBoth | 64 / 8 << 2) << 1);
+        int idx = -1;
+        InputConfig d;
+        QVERIFY(decodeInput(p, idx, d));
+        QVERIFY(d.isFollow());
+        QCOMPARE(d.followCurve(), int(FollowBoth));
+        QCOMPARE(d.followDeadZone(), 64);
+        QCOMPARE(int(d.pin), 21);
+        QVERIFY(InputConfig::fromJson(c.toJson()) == c.normalized());
+    }
+
     void analogNeedsHelloFlag()
     {
         Rig r; makeRig(r, new NoAnalogDevice);   // firmware before analog inputs

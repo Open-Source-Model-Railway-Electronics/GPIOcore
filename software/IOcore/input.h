@@ -36,7 +36,7 @@ public:
     void    startRoute() ;          // interlocking, PROTOCOL.md section 10: a refused route is ignored
 
     void    syncState( uint8_t outputState ) { state = outputState ; }   // after boot: toggle from the stored output state
-    void    rearm() { trigger = Trigger() ; analogHit = 0 ; }              // the next sample is a new starting level
+    void    rearm() { trigger = Trigger() ; analogHit = 0 ; dccSeen = 0 ; }   // the next sample is a new starting level
     uint8_t occupied() { return eedata.type != NOT_IN_USE && eedata.pin != NA && trigger.armed && !trigger.state ; }   // pressed / detector active
 
 private:
@@ -45,15 +45,19 @@ private:
     uint8_t movesTurnout() ;
     uint8_t readPin() ;
     uint8_t readAnalog() ;
+    void    follow() ;                // follow input: the voltage sets the output
 
     Trigger         trigger ;
     uint16_t        eeAddress ;
     uint8_t         settingOutputs : 1 ;
     uint8_t         index          : 6 ;
     uint8_t         state          : 1 ;
-    uint8_t         dccSeen        : 1 ;   // lastDcc is valid
+    uint8_t         dccSeen        : 1 ;   // lastDcc is valid (follow input: lastFollow has been sent)
     uint8_t         analogHit      : 1 ;   // analog condition in the previous sample
-    uint16_t        lastDcc ;              // millis() of the last accepted DCC command (lockout)
+    union {
+        uint16_t    lastDcc ;              // millis() of the last accepted DCC command (lockout)
+        uint8_t     lastFollow ;           // follow input (no DCC): the value sent last
+    } ;
     Timer           outputTimer ;
 } ;
 
@@ -61,3 +65,4 @@ void callbackInput(    uint8_t outputID, uint8_t state, uint8_t value ) __attrib
 void callbackRouteValue( uint8_t outputID, uint8_t value              ) __attribute__((weak)) ;   // raw route step
 void callbackInputExt(   uint8_t outputID, uint8_t value              ) __attribute__((weak)) ;   // DCC extended
 uint8_t callbackIsTurnout( uint8_t outputID                           ) __attribute__((weak)) ;
+void callbackFollow(     uint8_t outputID, uint8_t value              ) __attribute__((weak)) ;   // follow input, 0-255
