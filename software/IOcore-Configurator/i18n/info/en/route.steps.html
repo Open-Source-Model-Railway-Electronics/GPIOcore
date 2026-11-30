@@ -34,3 +34,10 @@ step waits the board's fixed time (0.3 s by default).</li>
 <li>Use &#9650; &#9660; to change the order, and the <b>bin</b> to delete a step.</li>
 </ol>
 <p>The same output may appear more than once, for example a servo that first goes to 45&deg; and then to 135&deg;.</p>
+<h4>A route always finishes</h4>
+<p>Once started, a route runs to its last step; a trigger while it runs is ignored.</p>
+<h4>Repeat</h4>
+<p><b>Repeat: start again after the last step</b> makes the route run over and over. The wait after the last step
+is the pause between two rounds (needs <i>Own wait time per route step</i>). Trigger it again to stop: it finishes
+the round it is in, then stops, so the outputs end the way the last step leaves them. Trigger once more before
+the end and it goes on. With route interlocking <i>On</i> a running repeating route blocks the other routes.</p>

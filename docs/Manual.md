@@ -76,7 +76,7 @@ The **(i)** buttons everywhere in the program explain the thing next to them.
 - **Beginner / Advanced / Expert**: how much the program shows you. Can't find something? Choose a higher level.
   - *Beginner*: servos, lights, turnout coils, buttons, DCC addresses and simple routes.
   - *Advanced*: also light effects, signals, PWM, sound, frog relays, analog inputs and custom values.
-  - *Expert*: also automatic block signals, sensor inputs and semaphore arms.
+  - *Expert*: also automatic block signals, sensor inputs, semaphore arms and servo bounce.
 - **Show unused inputs and outputs**: also show the empty ones.
 - **Sound folder / Mute sounds**: in Simulate and Live test the PC plays the tracks of a sound effect output. Put
   them in `Documents\IOcore\sounds` with the same names as on the SD card (`0001.mp3`, `0002.mp3`, ...).
@@ -196,8 +196,12 @@ There are several light effects for your layout:
 | TL tube | a fluorescent tube that flickers a few times before it stays on | 1, PWM (~) |
 | Welder | random blue welding flashes | 1 |
 | Photographer | a camera flash now and then | 1 |
+| Rotating beacon | a beam that sweeps past, like an orange light on a truck or a crane | 1, PWM (~) |
+| Double flash | two short flashes every second, a modern beacon | 1 |
+| Police / ambulance | a double flash on lamp A, then on lamp B, in turn | 2 |
 
-The fireplace and the TL tube need PWM pins (marked with **~**).
+The fireplace, the TL tube and the rotating beacon need PWM pins (marked with **~**). The rotating beacon also
+works on another pin, but then it is a short blink instead of a beam.
 
 ## Board link
 
@@ -237,6 +241,10 @@ in a route, see *Inputs*.
 
 At the bottom you can tick **Follows a detector (semaphore arm)**. The servo then works as part of an automatic block system.
 See *Advanced features*.
+
+**Bounce** (Expert level): tick *Bounces at position 0* and / or *at position 1*. When the servo reaches that
+position it bounces back a few degrees and settles, like a real semaphore arm that drops onto its stop. Usually
+you tick it for the *stop* position only.
 
 ### Setting servos at the layout
 
@@ -300,6 +308,12 @@ chooses the track:
 - a **DCC extended** command with the track number.
 
 Track **0 = stop**. Without custom values: on = track 1, off = stop.
+
+**Free sounds:** IOcore comes with 15 sounds that you may use and share freely (CC0): level crossing bells, a
+station gong, thunder, rain, birds, crickets, church bells, a steam whistle, a diesel horn, a guard's whistle,
+welding, a crane and a dog. They are in the `sounds` folder of the program (`C:\Program Files\IOcore\sounds`);
+`sounds.txt` says which track is which. Copy the `MP3` folder to the SD card, and the files to
+`Documents\IOcore\sounds` to hear them in Simulate.
 
 **Good to know**
 
@@ -365,8 +379,14 @@ outputs makes it start and stop gently. The second axis on A7 drives a crane ser
 
 ![](./images/joystick-canvas.png)
 
+**H-bridge pair.** Set **H-bridge pair** on one of the two PWM outputs and choose the other one (it is set on
+both). An output of the pair only starts when the other one is at 0. Pull the joystick from forward straight to
+back, and the motor first slows down to a stop (at the fade time), and only then runs the other way, like a real
+train. Without it, both bridge inputs are on for a moment: the motor brakes hard against itself.
+
 With a reversing relay instead: one PWM output with *both halves*, and an **Analog — above a value** input
-(threshold 512) on the same pin that switches the relay.
+(threshold 512) on the same pin that switches the relay. Keep the fade time at *at once* then: the relay must
+not switch while the motor still runs.
 
 **Good to know**
 
@@ -423,6 +443,25 @@ you want the wait time. The default is 0.3 s.
 
 After each step there are 3 buttons: two arrows and a bin. The bin removes the step; the arrows change the order.
 For turnouts the order hardly matters, but for a level crossing the order and timing matter a lot.
+
+**A route always finishes.** Once it has started, it runs to its last step. Triggering it again while it runs
+does nothing (a repeating route: see below).
+
+## Repeating a route
+
+Tick **Repeat: start again after the last step** under the steps. After the last step and its wait time the route
+starts again from the first step, over and over: a day that runs by itself, a crane that keeps working, a
+church bell every quarter of an hour.
+
+- **The pause between two rounds** is the wait time of the last step. To set it, switch on *Own wait time per
+  route step* in **Board settings**.
+- **Stopping:** trigger the route again (the button, the DCC command). It **finishes the round it is in** and then
+  stops, so your outputs always end the way the last step leaves them. Trigger it once more before the end and
+  it goes on after all.
+- A route starts when a button is **pressed**. A switch therefore starts it when you switch it on; switching it
+  off does nothing. Switch it off and on again to stop it.
+- With **Route interlocking: On** a running route blocks all other routes, and a repeating route keeps running.
+  Use *Automatic* or *Off* when you have repeating routes.
 
 ## Custom values
 
@@ -554,6 +593,7 @@ with D0 / D1 (see *TX link*) or through an optocoupler to a free pin, as a Senso
 | Servos twitch or the Nano restarts | Give the servos their own 5 V supply and connect its GND to the GND of the board. |
 | A coil turnout doesn't throw | Make the pulse longer (start at 200 ms); check the coil supply and the driver. |
 | No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`) and the 1 kΩ resistor. |
+| A repeating route does not stop at once | That is on purpose: it finishes its round first. |
 | The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |
 | The board link does nothing | It only works without a PC connected. Check TX → RX, the common GND, and the DCC addresses on the receiving board. |

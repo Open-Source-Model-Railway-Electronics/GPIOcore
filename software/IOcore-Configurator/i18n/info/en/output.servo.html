@@ -20,6 +20,10 @@ itself, without commands. When that block is occupied the servo goes to <i>Posit
 stop; when it is free, to <i>Position 1 (straight)</i> = clear. It moves at its own speed. <b>Swap: occupied =
 straight</b> turns this round. Any input that is in use and has a pin can be the detector, best a
 <b>Sensor (occupancy)</b> input; on the canvas a dotted line links it to the servo.</p>
+<h4>Bounce (Expert)</h4>
+<p><b>Bounces at position 0 / 1</b>: when the servo reaches that position it bounces back 6&deg;, 3&deg; and
+1&deg; and settles, like a semaphore arm that drops onto its stop. Usually only at the stop position. Not after
+an exact angle from a route or DCC extended.</p>
 <h4>Good to know</h4>
 <ul>
 <li>At power-up the servos start <b>one by one</b>, half a second apart, each to its last position. That avoids a

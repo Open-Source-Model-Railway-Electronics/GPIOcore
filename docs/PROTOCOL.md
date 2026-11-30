@@ -93,12 +93,12 @@ In `SET_OUTPUT_DATA` / `GET_OUTPUT_DATA` the `state` byte carries `state` in **b
 | 3 | double steady | A, B | – |
 | 4 | double pulse | A, B | `uint32` LE pulse time × 10 ms |
 | 5 | double flashing | A, B | `uint32` LE half period × 10 ms |
-| 6 | light effect | per effect | `data[3]` = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A). Swing: on time = `data[0] \| (data[1] & 0x0F) << 8`, pause = `data[1] >> 4 \| data[2] << 4`, 12 bits each × 10 ms; other effects: `data[0..2]` unused (0) |
+| 6 | light effect | per effect | `data[3]` = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A), 5 rotating beacon (A, PWM: a beam every 0.8 s, a blink on a non-PWM pin), 6 double flash (A, once a second), 7 police / ambulance (double flash on A, then on B). Swing: on time = `data[0] \| (data[1] & 0x0F) << 8`, pause = `data[1] >> 4 \| data[2] << 4`, 12 bits each × 10 ms; other effects: `data[0..2]` unused (0) |
 | 7 | board link (TX) | A = D1 (fixed) | `data[0]` = own address (0 = none), `data[1]` bit0 = extended; see §12 |
 | 8–9 | free | – | not used (EEPROM layout 1 had fireplace, TL tube and welder here) |
 | 10 | 4-aspect signal | A–D | `data[0]` = aspect: bits 0–3 on, bits 4–7 flashing (set by DCC-ext or a route; the GUI leaves it as it is), `data[1]` = flashing frequency in 0.1 Hz, `data[2]`/`data[3]` unused (0) |
-| 11 | servo | A (+ relays) | `data[0]` angle at state 0, `data[1]` angle at state 1, `data[2]` speed in ms/° (≥ 1), `data[3]` = 0, or semaphore arm (below) |
-| 12 | PWM | A (PWM) | `data[0]` = brightness 0–255, `data[1]` = fade time in s for a full change 0→255 (0 = immediate, max. 255 s). The output takes one step towards the new brightness every `data[1] × 1000 / 255` ms (own values, route step, DCC-ext); at start-up it fades up from 0. `OUTPUT_EVENT` reports the target value immediately |
+| 11 | servo | A (+ relays) | `data[0]` angle at state 0, `data[1]` angle at state 1, `data[2]` speed in ms/° (≥ 1), `data[3]`: bits 0–3 + 6–7 semaphore arm (below), bit 4 = bounce at the `data[0]` end, bit 5 = bounce at the `data[1]` end: arriving there the servo goes back 6°, 3° and 1° (64 ms each, with pauses), towards where it came from. Not after a raw angle (route / DCC extended) |
+| 12 | PWM | A (PWM) | `data[0]` = brightness 0–255, `data[1]` = fade time in s for a full change 0→255 (0 = immediate, max. 255 s). The output takes one step towards the new brightness every `data[1] × 1000 / 255` ms (own values, route step, DCC-ext); at start-up it fades up from 0. `OUTPUT_EVENT` reports the target value immediately. `data[2]` = H-bridge pair: bit 7 on, bits 0–3 = the partner output; the output then only rises from 0 while the partner (also PWM) is at 0, so a motor never reverses while it runs. `data[3]` unused (0) |
 | 13 | not in use | – | – |
 | 14 | sound effect | A = always **1 (D1, TX)** | – (no tracks of its own). The input chooses the track: own values (§4), a route step (raw) or DCC-ext plays its value as the track number (0 = stop). Without own values: state 1 = track 1, state 0 = stop |
 | 15 | block signal | A (B–D optional) | `data[0]` = aspect when its own block is occupied, `data[1]` = aspect when the next block is occupied, `data[2]` = aspect when both are free (aspect = same format as type 10), `data[3]` = own block input (bits 0–3) + next block input (bits 4–7); next = own: no next block (below) |
@@ -314,7 +314,7 @@ configuration uses D0/D1).
 ### Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)
 
 ```text
-byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bits 6-7 reserved (0)
+byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 reserved (0)
 byte 1 : value   raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
@@ -324,6 +324,10 @@ wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before
 ```
 
 Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → `1D C8 FF 3F 2A`.
+
+**Repeating route.** `STEP_REPEAT` (0x40) on the **last** step: after that step and its wait the route starts
+again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops.
+A route never stops halfway. Without the flag a trigger while the route runs is ignored.
 
 A **board link** step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4,
 raw = 1 an extended frame with that value.

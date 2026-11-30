@@ -411,6 +411,9 @@ Every output can be a little light show, controlled like any other output (butto
 | **Light effect** → *TL tube* | a fluorescent tube that flickers a few times before it stays on | 1 (PWM) |
 | **Light effect** → *welder* | random blue welding flashes in a workshop | 1 |
 | **Light effect** → *photographer* | a camera flash now and then, sometimes with a pre-flash | 1 |
+| **Light effect** → *rotating beacon* | an orange beacon on a truck, a crane or a level crossing barrier | 1 (PWM) |
+| **Light effect** → *double flash* | a modern flashing beacon | 1 |
+| **Light effect** → *police / ambulance* | blue lights flashing in turn | 2 |
 | **PWM** | a lamp at a set brightness, which can **fade** slowly to a new brightness | 1 (PWM) |
 
 ---
@@ -485,7 +488,8 @@ it is free. A combined post with a main arm and a distant arm uses two servos.
 
 **In the program:** output type **Servo**, set the stop and clear positions as *curved* and *straight*,
 then tick **Follows a detector** and choose the Sensor input. Use **Swap** if your arm works the other way.
-The arm moves at the servo's own speed.
+The arm moves at the servo's own speed. **Bounce** (Expert level): tick *Bounces at position 0* and the arm
+bounces on its stop like a real one.
 
 ---
 
@@ -502,7 +506,8 @@ supply from your own power supply, GND to the GND of the board. Servo signal →
 
 **In the program:** open the example `joystick-motor-servo`, or:
 
-1. Two **PWM** outputs on D3 and D11, fade time 1 s; one **Servo** output on D9.
+1. Two **PWM** outputs on D3 and D11, fade time 1 s, **H-bridge pair** with each other; one **Servo** output
+   on D9.
 2. Three inputs, **Read as → Analog — follow**:
    - A6, *Upper half*, dead zone 40 → the output on D3;
    - A6, *Lower half*, dead zone 40 → the output on D11;
@@ -511,3 +516,48 @@ supply from your own power supply, GND to the GND of the board. Servo signal →
 
 **Tip:** D3 and D11 run at 122 Hz, which gives a small motor more pull at low speed. Does the motor creep with
 the joystick in the middle? Make the dead zone larger.
+
+---
+
+## 20. A day that runs by itself
+
+**What it does:** morning, day, evening and night follow each other, over and over, without a PC or a command
+station. Birds sing in the morning, crickets chirp at night.
+
+**You need:** an LED strip for daylight on a PWM pin (through a MOSFET module), a DFPlayer Mini with the free
+sounds (track 7 birds, track 8 crickets), a button.
+
+**In the program:**
+
+1. **Board settings:** switch on *Own wait time per route step*.
+2. A **PWM** output for the strip, fade time 60 s; a **Sound effect** output.
+3. An input with function **Route**, triggered by the button, with the steps:
+   - strip → 120 (dawn), sound → track 7, wait 2 min;
+   - strip → 255 (day), wait 10 min;
+   - strip → 80 (evening), wait 2 min;
+   - strip → 10 (night), sound → track 8, wait 5 min.
+4. Tick **Repeat: start again after the last step**.
+
+Press the button and the day begins. Press it again and the current day finishes; the layout stays at night.
+
+---
+
+## 21. An analog shuttle train
+
+**What it does:** a train on an analog (DC) track drives to the end, brakes, waits and drives back. No DCC needed.
+
+**You need:** a motor driver with two inputs (for example a Pololu DRV8874 carrier), two occupancy detectors or
+reed switches near the ends, a 12 V supply.
+
+**Wiring:** driver IN1 → D3, IN2 → D11, OUT1 / OUT2 → the two rails, the 12 V supply to the driver, GND of
+the driver to GND of the board. The detectors on two input pins.
+
+**In the program:**
+
+1. Two **PWM** outputs on D3 and D11, fade time 3 s (that is the braking and speeding up), **H-bridge pair**
+   with each other.
+2. Detector at end A, function **Route**: forward → 0 (the train brakes), wait 20 s, reverse → 150.
+3. Detector at end B, function **Route**: reverse → 0, wait 20 s, forward → 150.
+4. To start: a button with a route forward → 150.
+
+The H-bridge pair makes sure the train always stops before it changes direction.

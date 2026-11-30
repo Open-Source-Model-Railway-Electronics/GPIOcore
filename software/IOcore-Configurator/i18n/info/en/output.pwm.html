@@ -12,5 +12,8 @@ off = 0 and on = 255, and a fade time of 60 s. Switching to night dims the light
 switching back brings the day in just as slowly.</p>
 <p><b>Knob or joystick:</b> an input with <b>Read as → Analog — follow</b> sets the level of this output
 in proportion, every 50 ms (not stored). With a motor driver this sets the speed of a motor.</p>
+<p><b>H-bridge pair:</b> two PWM outputs on the two inputs of a motor driver. One only starts when the other
+is at 0, so the motor first stops (at the fade time) and then runs the other way. Set it on one output; the
+other one follows.</p>
 <p><b>PWM frequency:</b> D3 and D11 run at 122 Hz (more pull for small motors at low speed), D5 and D6 at
 976 Hz, D9 and D10 at 490 Hz (no PWM there once a servo is in use).</p>
