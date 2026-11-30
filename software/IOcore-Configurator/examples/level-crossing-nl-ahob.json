@@ -89,8 +89,8 @@
       "index": 3
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "singleSteady",
+      "pinA": 7,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -104,6 +104,7 @@
         0,
         0
       ],
+      "name": "Barrier lights",
       "index": 4
     },
     {
@@ -325,6 +326,12 @@
           "delay": 40
         },
         {
+          "output": 4,
+          "value": 1,
+          "raw": false,
+          "delay": 0
+        },
+        {
           "output": 2,
           "value": 0,
           "raw": false,
@@ -363,6 +370,12 @@
           "value": 1,
           "raw": false,
           "delay": 40
+        },
+        {
+          "output": 4,
+          "value": 0,
+          "raw": false,
+          "delay": 0
         },
         {
           "output": 0,

@@ -36,7 +36,7 @@ Open them with **File → Open example…**: change what you like and save under
 | `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 | [diagram](wiring/examples/signals-4x4-lamps.drawio.svg) |
 | `day-night-rgbw-sound` | RGBW strip: morning, day, evening, night with slow fades and a sound per part of the day; a 4-position switch on D4 / D7 / D8 / D10; any track 1–255 with DCC extended | 101–104, 105 ext. | [diagram](wiring/examples/day-night-rgbw-sound.drawio.svg) |
 | `joystick-motor-servo` | a joystick: A6 drives a motor through an H-bridge (forward on D3, reverse on D11), A7 a crane servo | – | [diagram](wiring/examples/joystick-motor-servo.drawio.svg) |
-| `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers; the bell stops when they are down | 50 | [diagram](wiring/examples/level-crossing-nl-ahob.drawio.svg) |
+| `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers with a steady barrier light (P5); the bell stops when they are down | 50 | [diagram](wiring/examples/level-crossing-nl-ahob.drawio.svg) |
 | `level-crossing-nl-aki` | NL AKI: red lights in turn and the bell, no barriers | 51 | [diagram](wiring/examples/level-crossing-nl-aki.drawio.svg) |
 | `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 | [diagram](wiring/examples/level-crossing-de.drawio.svg) |
 | `level-crossing-be` | Belgium: white light flashes while open; closing: red lights in turn, bell, barriers | 53 | [diagram](wiring/examples/level-crossing-be.drawio.svg) |

@@ -186,14 +186,17 @@ def crossing_board(label, address, outs, close, open_):
     return board(label, outs, ins, timing=True)
 
 
-# NL AHOB: red lights flash in turn and the bell rings; the half barriers come down; the bell stops when they are down
+# NL AHOB: red lights flash in turn and the bell rings; the half barriers come down with their lights on steady;
+# the bell stops when they are down
 save("level-crossing-nl-ahob.json", crossing_board("AHOB NL", 50,
      [out("lightEffect", 3, 4, data=SWING, effect="swing", name="Red lights"),
       out("soundEffect", D1, name="Bell (track 1)"),
       out("servo", 5, data=BARRIER, state=1, name="Barrier left"),
-      out("servo", 6, data=BARRIER, state=1, name="Barrier right")],
-     [step(0, 1, delay=0), step(1, 1, True, 40), step(2, 0, delay=5), step(3, 0, delay=40), step(1, 0, True, 0)],
-     [step(2, 1, delay=5), step(3, 1, delay=40), step(0, 0, delay=0), step(1, 0, True, 0)]))
+      out("servo", 6, data=BARRIER, state=1, name="Barrier right"),
+      out("singleSteady", 7, name="Barrier lights")],
+     [step(0, 1, delay=0), step(1, 1, True, 40), step(4, 1, delay=0), step(2, 0, delay=5), step(3, 0, delay=40),
+      step(1, 0, True, 0)],
+     [step(2, 1, delay=5), step(3, 1, delay=40), step(4, 0, delay=0), step(0, 0, delay=0), step(1, 0, True, 0)]))
 
 # NL AKI: red lights and the bell, no barriers
 save("level-crossing-nl-aki.json", crossing_board("AKI NL", 51,
