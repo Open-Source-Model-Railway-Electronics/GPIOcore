@@ -47,7 +47,10 @@ public:
     // Apply a preset (without asking) once the first read-all has finished: its name or file name.
     void applyPresetOnStart(const QString &preset);
     // Save a screenshot once reading (and the start preset) has finished, then quit.
-    void scheduleScreenshot(const QString &path, const QString &tab, int select);
+    // part: window, inputs, outputs, view, toolbar, menu:<title> or dialog (after triggering 'action',
+    // a menu action by its text); crop: x,y,w,h of that picture (empty = all of it).
+    void scheduleScreenshot(const QString &path, const QString &tab, int select, const QString &part = QString(),
+                            const QString &crop = QString(), const QString &action = QString());
 
 protected:
     void closeEvent(QCloseEvent *e) override;

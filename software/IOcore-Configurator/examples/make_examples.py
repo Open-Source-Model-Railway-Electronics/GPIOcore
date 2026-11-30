@@ -236,6 +236,22 @@ save("ladder-16-routes-a6-a7.json", board("Ladder routes",
      [out("singleSteady", None, name="Your output")],
      [ladder_input(k, route=[step(0, 1)]) for k in range(16)]))
 
+# ── Joystick: A6 drives a motor through an H-bridge (IN1 on D3, IN2 on D11), A7 a crane servo ───────────────
+# Follow inputs: the voltage sets the output in proportion, every 50 ms. Upper half of A6 -> IN1, lower half
+# -> IN2, the middle (dead zone 40) stops the motor. D3 and D11 run their PWM at 122 Hz (timer 2).
+def follow(channel, curve, output, name, dead=40):
+    return inp("latching", None, None, output=output, name=name,
+               analog={"mode": "follow", "channel": channel, "curve": curve, "deadZone": dead})
+
+
+save("joystick-motor-servo.json", board("Joystick",
+     [out("pwm", 3, data=(0, 1, 0, 0), name="Motor forward (IN1)"),
+      out("pwm", 11, data=(0, 1, 0, 0), name="Motor reverse (IN2)"),
+      out("servo", 9, data=(30, 150, 10, 0), name="Crane")],
+     [follow(6, "up", 0, "Joystick X forward"),
+      follow(6, "down", 1, "Joystick X reverse"),
+      follow(7, "full", 2, "Joystick Y crane", dead=0)]))
+
 # ── Controller: 16 routes from the ladders or DCC 201-216, sent to the other boards over the board link ───────
 save("controller-board-link.json", board("Controller",
      [out("boardLink", D1, name="Board link (TX)")],

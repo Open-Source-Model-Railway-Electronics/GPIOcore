@@ -383,7 +383,7 @@ void MainWindow::buildUi()
     split->setStretchFactor(2, 0);
     const QByteArray state = QSettings().value(QStringLiteral("ui/configSplitter")).toByteArray();
     if (state.isEmpty() || !split->restoreState(state))
-        split->setSizes({ 460, 640, 460 });
+        split->setSizes({ 500, 640, 500 });   // 460 clipped the (i) buttons
     connect(split, &QSplitter::splitterMoved, this, [split] {
         QSettings().setValue(QStringLiteral("ui/configSplitter"), split->saveState());
     });
@@ -2858,7 +2858,7 @@ void MainWindow::setupBluetooth()
 void MainWindow::applyPresetOnStart(const QString &preset)
 {
     // by its name or file name, e.g. "16 servos" or "16-servos"
-    QString path;
+    QString path = QFileInfo::exists(preset) ? preset : QString();   // or a board file of its own
     for (const PresetFile &p : presetFiles())
         if (p.name.compare(preset, Qt::CaseInsensitive) == 0
             || QFileInfo(p.path).completeBaseName().compare(preset, Qt::CaseInsensitive) == 0)
@@ -2876,19 +2876,73 @@ void MainWindow::applyPresetOnStart(const QString &preset)
     });
 }
 
-void MainWindow::scheduleScreenshot(const QString &path, const QString &tab, int select)
+void MainWindow::scheduleScreenshot(const QString &path, const QString &tab, int select, const QString &part,
+                                    const QString &crop, const QString &action)
 {
     auto *once = new QObject(this);
     auto remaining = std::make_shared<int>(m_startPreset ? 2 : 1);
-    connect(m_link, &DeviceLink::finished, once, [this, path, tab, select, once, remaining] {
+    auto go = [=] {
         if (--*remaining > 0)
             return;
         once->deleteLater();
         if (tab == QLatin1String("inputs")) selectInput(select);
         else                                selectOutput(select);
-        QTimer::singleShot(300, this, [this, path] {
-            grab().save(path);
-            qApp->exit(0);
+        auto plain = [](QString t) { return t.remove(QLatin1Char('&')).remove(QChar(0x2026)).remove(QStringLiteral("...")).trimmed(); };
+        QMenu *menu = nullptr;                          // menu:<title>: that menu of the menu bar, opened
+        if (part.startsWith(QLatin1String("menu:")))
+            for (QAction *a : menuBar()->actions())
+                if (a->menu() && plain(a->text()).compare(part.mid(5), Qt::CaseInsensitive) == 0)
+                    menu = a->menu();
+        if (menu)
+            menu->popup(mapToGlobal(menuBar()->actionGeometry(menu->menuAction()).bottomLeft() + menuBar()->pos()));
+        QTimer::singleShot(400, this, [=] {
+            QPixmap shot;
+            if (menu)                                         shot = menu->grab();
+            else if (part == QLatin1String("inputs"))         shot = m_leftPanel->grab();
+            else if (part == QLatin1String("outputs"))        shot = m_rightPanel->grab();
+            else if (part == QLatin1String("view"))           shot = m_view->grab();
+            else if (part == QLatin1String("toolbar"))
+            {
+                int bottom = 0;
+                for (QToolBar *t : findChildren<QToolBar *>())
+                    if (t->isVisible()) bottom = qMax(bottom, t->geometry().bottom() + 1);
+                shot = grab(QRect(0, 0, width(), bottom));
+            }
+            else if (part != QLatin1String("dialog"))         shot = grab();
+            const QStringList c = crop.split(QLatin1Char(','));
+            auto save = [path, c](QPixmap p) {
+                if (c.size() == 4)
+                {
+                    const qreal r = p.devicePixelRatio();
+                    p = p.copy(QRect(c[0].toInt() * r, c[1].toInt() * r, c[2].toInt() * r, c[3].toInt() * r));
+                }
+                p.save(path);
+                qApp->exit(0);
+            };
+            if (part != QLatin1String("dialog"))
+            {
+                save(shot);
+                return;
+            }
+            // a dialog: trigger the action; its dialog runs its own event loop, so grab it from a timer
+            QTimer::singleShot(600, this, [save] {
+                for (QWidget *w : QApplication::topLevelWidgets())
+                    if (qobject_cast<QDialog *>(w) && w->isVisible())
+                    {
+                        save(w->grab());
+                        return;
+                    }
+                qApp->exit(1);
+            });
+            for (QAction *a : findChildren<QAction *>())
+                if (!a->menu() && plain(a->text()).compare(plain(action), Qt::CaseInsensitive) == 0)
+                {
+                    a->trigger();
+                    break;
+                }
         });
-    });
+    };
+    connect(m_link, &DeviceLink::finished, once, go);
+    // offline (no --demo / --port): the window, maybe with an --open file, once it is shown
+    QTimer::singleShot(1500, once, [this, go] { if (!m_link->isReady() && !m_link->isWaitingForBoard()) go(); });
 }
