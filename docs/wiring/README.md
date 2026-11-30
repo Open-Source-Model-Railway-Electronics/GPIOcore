@@ -1,0 +1,84 @@
+# Wiring diagrams
+
+A draw.io (diagrams.net) shape library for IOcore wiring diagrams: the boards as pictures with a connection
+point on every wiring pad, and the parts you connect to them (servo, relay module, DFPlayer, motor driver, ...).
+
+| File | What it is |
+|---|---|
+| `iocore-library.xml` | the draw.io library (boards + components) |
+| `boards/<board>.svg` | KiCad export of the board (input) |
+| `boards/<board>-clean.svg` | board picture: green board, white silkscreen, gold pads |
+| `boards/<board>-pins.csv` | every wiring point: name, position in mm from the top-left corner, and as a 0..1 fraction |
+| `test-servo.drawio` | small test: a servo wired to P1 of the IOcore board |
+| `make_library.py` | regenerates everything above from the KiCad files |
+
+## Load the library in VS Code
+
+Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then either:
+
+- **Every diagram, automatically:** add this to your (workspace) `settings.json`. `${workspaceFolder}` is the
+  folder you opened in VS Code; adjust the path if that is not the GPIOcore folder.
+
+  ```json
+  "hediet.vscode-drawio.customLibraries": [
+    {
+      "entryId": "iocore",
+      "libName": "IOcore wiring",
+      "file": "${workspaceFolder}/docs/wiring/iocore-library.xml"
+    }
+  ]
+  ```
+
+  Reopen the diagram. If the library is not in the shape panel, click **+ More Shapes** and tick **iocore**
+  under *Custom Libraries*.
+- **Once:** in the draw.io editor, **File → Open Library** (or **Open Library from → Device...**) and choose
+  `iocore-library.xml`.
+
+## Drawing
+
+- Drop a board and the parts, then drag a wire from a connection point (the small × marks that show when you
+  hover a shape) to another one. The wire stays on the pad when you move a shape.
+- Board pads have no names in draw.io; use the silkscreen. Yellow labels on the boards are extra labels for
+  points without readable silkscreen (top terminals of the IOcore board, Nano pins on the power shield,
+  C1–C8 / R1–R8 on the NX connector board). `boards/<board>-pins.csv` lists every point by name.
+- Component pins have names (shown on the shape; draw.io also stores them as named connection points).
+- The servo wires are coloured like a standard servo cable: orange = signal, red = +5V, brown = GND.
+
+## Save as `.drawio.svg`
+
+Save diagrams as **`name.drawio.svg`**: GitHub shows it as a normal picture, and it stays editable in VS Code
+and draw.io. Turn compression off (**File → Properties → Compressed** off; on older versions
+**Extras → Compressed**), so the diagram inside the file is readable XML and diffs stay useful.
+
+## Regenerate
+
+When a board changes, export its top side again (KiCad 8; run from the GPIOcore folder):
+
+```sh
+kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
+  --theme _builtin_default -o docs/wiring/boards/IO-Core.svg hardware/IO-Core/IO-Core.kicad_pcb
+kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
+  --theme _builtin_default -o docs/wiring/boards/Nx-Controller.svg hardware/Nx-Controller/Nx-Controller.kicad_pcb
+kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
+  --theme _builtin_default -o docs/wiring/boards/IO-Core-Power-Shield.svg hardware/DCC_Power_Shield/IO-Core-Power-Shield.kicad_pcb
+```
+
+(On Windows `kicad-cli` is in `C:\Program Files\KiCad\8.0\bin\`.) Then run:
+
+```sh
+python docs/wiring/make_library.py
+```
+
+`make_library.py` (Python 3, standard library only):
+
+1. reads each `.kicad_pcb`: the board outline (Edge.Cuts) and every pad with its net and pin function;
+2. picks the wiring pads per board (`iocore_points`, `nx_points`, `shield_points`) and names them from the net
+   names (P1–P16 outputs, P1–P18 TTL with 5V/GND, DCC, POW, ...), and writes `boards/<board>-pins.csv`;
+3. recolours the KiCad SVG (it relies on the default theme colours, see `LAYER_COLOURS`), crops it to the
+   board outline, adds the drill holes and the extra yellow labels, and writes `boards/<board>-clean.svg`;
+4. writes `iocore-library.xml`: each board as an image shape (6 px per mm) with a connection point per pad,
+   and each component as a draw.io stencil with named connection points (see `components()`);
+5. writes `test-servo.drawio`.
+
+`python make_library.py --preview DIR` also writes an SVG preview of every component into `DIR`.
+Existing diagrams keep their copy of a shape; drop the new shape in again to pick up changes.

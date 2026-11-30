@@ -1,0 +1,980 @@
+#!/usr/bin/env python3
+"""Generate the IOcore draw.io wiring library.
+
+Reads the KiCad board files and the board SVGs exported with kicad-cli, and writes:
+
+  boards/<name>-clean.svg   board picture: green board, white silkscreen, gold pads, dark drill holes
+  boards/<name>-pins.csv    wiring points (pad centres) with their position on the board
+  iocore-library.xml        draw.io library: the boards (with connection points) and the components
+  test-servo.drawio         small test diagram: a servo wired to P1 of the IOcore board
+
+Usage:  python make_library.py [--preview DIR]
+        --preview DIR also writes an SVG preview of every component shape into DIR (for checking).
+
+Only the Python 3 standard library is used.
+"""
+import base64
+import csv
+import json
+import math
+import os
+import re
+import sys
+import urllib.parse
+import xml.etree.ElementTree as ET
+import zlib
+from xml.sax.saxutils import escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, '..', '..'))
+BOARD_DIR = os.path.join(HERE, 'boards')
+
+PX_PER_MM = 6            # library size of the board pictures
+BOARD_GREEN = '#1e5631'
+BOARD_EDGE = '#0f2d19'
+SILK = '#ffffff'
+GOLD = '#c9a227'
+HOLE = '#1b1b1b'
+LABEL = '#ffd43b'        # extra labels that are not on the real silkscreen
+
+# KiCad export colours (default theme) -> layer
+LAYER_COLOURS = {'#D0D2CD': 'edge', '#F2EDA1': 'silk', '#D864FF': 'mask'}
+
+
+# ---------------------------------------------------------------------------
+# KiCad S-expression reading
+# ---------------------------------------------------------------------------
+_TOK = re.compile(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()"]+')
+
+
+def sexpr(text):
+    stack = [[]]
+    for m in _TOK.finditer(text):
+        t = m.group(0)
+        if t == '(':
+            stack.append([])
+        elif t == ')':
+            node = stack.pop()
+            stack[-1].append(node)
+        else:
+            if t[0] == '"':
+                t = t[1:-1].replace('\\"', '"')
+            stack[-1].append(t)
+    return stack[0][0]
+
+
+def kids(node, key):
+    return [c for c in node if isinstance(c, list) and c and c[0] == key]
+
+
+def kid(node, key):
+    r = kids(node, key)
+    return r[0] if r else None
+
+
+def read_pcb(path):
+    """Return (board bbox (x0, y0, x1, y1) in mm, outline is a plain rectangle, list of pads)."""
+    root = sexpr(open(path, encoding='utf-8').read())
+    xs, ys, is_rect = [], [], False
+    for key in ('gr_rect', 'gr_line', 'gr_arc', 'gr_circle', 'gr_poly'):
+        for g in kids(root, key):
+            layer = kid(g, 'layer')
+            if not layer or layer[1] != 'Edge.Cuts':
+                continue
+            if key == 'gr_rect':
+                is_rect = True
+            for sub in g:
+                if isinstance(sub, list) and sub[0] in ('start', 'end', 'mid', 'center', 'xy'):
+                    xs.append(float(sub[1]))
+                    ys.append(float(sub[2]))
+                if isinstance(sub, list) and sub[0] == 'pts':
+                    for xy in kids(sub, 'xy'):
+                        xs.append(float(xy[1]))
+                        ys.append(float(xy[2]))
+    bbox = (min(xs), min(ys), max(xs), max(ys))
+    is_rect = is_rect and not any(kid(g, "layer")[1] == "Edge.Cuts" for k in ("gr_line", "gr_arc") for g in kids(root, k))
+
+    pads = []
+    for fp in kids(root, 'footprint'):
+        at = kid(fp, 'at')
+        fx, fy = float(at[1]), float(at[2])
+        rot = math.radians(float(at[3])) if len(at) > 3 else 0.0
+        props = {p[1]: p[2] for p in kids(fp, 'property')}
+        for p in kids(fp, 'pad'):
+            pa = kid(p, 'at')
+            lx, ly = float(pa[1]), float(pa[2])
+            # KiCad: positive footprint angle = counter-clockwise on screen (y points down)
+            x = fx + lx * math.cos(rot) + ly * math.sin(rot)
+            y = fy - lx * math.sin(rot) + ly * math.cos(rot)
+            drill = kid(p, 'drill')
+            dsize = [float(v) for v in drill[1:] if isinstance(v, str) and re.match(r'^[\d.]+$', v)] if drill else []
+            net = kid(p, 'net')
+            func = kid(p, 'pinfunction')
+            pads.append(dict(ref=props.get('Reference', ''), value=props.get('Value', ''),
+                             num=p[1], kind=p[2], x=x, y=y,
+                             net=net[2] if net else '', func=func[1] if func else '',
+                             drill=min(dsize) if dsize else 0.0))
+    return bbox, is_rect, pads
+
+
+# ---------------------------------------------------------------------------
+# Wiring points per board
+# ---------------------------------------------------------------------------
+def short_net(net):
+    return net.split('/')[-1]
+
+
+def peer_function(pads, net, ref):
+    """Pin function of the pad of footprint <ref> on the same net (names unnamed connector nets)."""
+    for p in pads:
+        if p['ref'] == ref and p['net'] == net:
+            return p['func'].replace('_', '')
+    return '?'
+
+
+def iocore_points(pads):
+    pts = []
+    by_ref = lambda refs: [p for p in pads if p['ref'] in refs]
+    # TTL row: P1-P8 = left bank, P9-P16 = right bank, P17 = A6, P18 = A7 (as on the silkscreen)
+    ttl_x = {}
+    for p in by_ref({'J2801', 'J2802', 'J3001', 'J3002', 'J2901'}):
+        n = short_net(p['net'])
+        m = re.fullmatch(r'P([LR])_TTL(\d)', n)
+        if m:
+            col = 'P%d' % (int(m.group(2)) + (8 if m.group(1) == 'R' else 0))
+        else:
+            col = {'A6': 'P17', 'A7': 'P18'}[n]
+        ttl_x[round(p['x'], 1)] = col
+        pts.append((col + ' TTL' + (' (%s)' % n if n in ('A6', 'A7') else ''), p))
+    for p in by_ref({'J2803', 'J2804', 'J3003', 'J3004', 'J2902'}):
+        pts.append((ttl_x[round(p['x'], 1)] + ' 5V', p))
+    for p in by_ref({'J2805', 'J2806', 'J3005', 'J3006', 'J2903'}):
+        pts.append((ttl_x[round(p['x'], 1)] + ' GND', p))
+    # amplified outputs on the two-level screw terminals
+    amp = by_ref({'J2601', 'J2602', 'J2701', 'J2702'})
+    names = {}
+    for p in amp:
+        m = re.fullmatch(r'P([LR])_A(\d)', short_net(p['net']))
+        if m:
+            names[id(p)] = 'P%d' % (int(m.group(2)) + (8 if m.group(1) == 'R' else 0))
+    for p in amp:
+        if id(p) in names:
+            pts.append((names[id(p)] + ' OUT', p))
+        else:  # VCC between two outputs: name it after its neighbours
+            row = sorted((q for q in amp if q['ref'] == p['ref'] and abs(q['y'] - p['y']) < 0.1 and id(q) in names),
+                         key=lambda q: q['x'])
+            pts.append(('VCC (+) %s/%s' % (names[id(row[0])], names[id(row[1])]), p))
+    # top screw terminals
+    fixed = {('J1101', '1'): 'POW ~1', ('J1101', '2'): 'POW ~2',
+             ('J301', '1'): 'DCC A', ('J301', '2'): 'DCC B',
+             ('J3101', '1'): 'LINK IN 1', ('J3101', '2'): 'LINK IN 2',
+             ('J3007', '1'): 'LINK OUT +5V', ('J3007', '2'): 'LINK OUT TX'}
+    for p in pads:
+        if (p['ref'], p['num']) in fixed:
+            pts.append((fixed[(p['ref'], p['num'])], p))
+        elif p['ref'] == 'J2501':
+            pts.append((short_net(p['net']), p))          # SPK1 / SPK2
+    return pts
+
+
+def nx_points(pads):
+    return [(short_net(p['net']), p) for p in pads if p['ref'] == 'J1']
+
+
+def shield_points(pads):
+    pts = []
+    for p in pads:
+        if p['ref'] == 'J401':
+            pts.append(('POW ~' + p['num'], p))
+        elif p['ref'] == 'J501':
+            pts.append(('DCC ' + p['num'], p))
+        elif p['ref'] == 'J301':
+            pts.append((peer_function(pads, p['net'], 'U301'), p))     # SPK1 / SPK2 of the DFPlayer
+        elif p['ref'] == 'A201':
+            pts.append(('Nano ' + p['func'].replace('~{RESET}', 'RESET'), p))
+    return pts
+
+
+# Extra labels (yellow, so they differ from the real silkscreen) where the board has no readable
+# silkscreen for a wiring point. Each label: (text, x_mm, y_mm, size_mm) from the board's top-left corner.
+def iocore_labels(pts):
+    pos = {n: (x, y) for n, x, y in pts}
+    groups = [('SPK', ['SPK1', 'SPK2'], ['SPK1', 'SPK2']),
+              ('LINK IN', ['LINK IN 1', 'LINK IN 2'], ['~', '~']),
+              ('LINK OUT', ['LINK OUT TX', 'LINK OUT +5V'], ['TX', '+5V']),
+              ('DCC', ['DCC A', 'DCC B'], ['A', 'B']),
+              ('POW', ['POW ~1', 'POW ~2'], ['~', '~'])]
+    out = []
+    for title, names, short in groups:
+        xs = [pos[n][0] for n in names]
+        out.append((title, sum(xs) / len(xs), 1.25, 1.2))
+        out += [(s, pos[n][0], 2.85, 0.85) for n, s in zip(names, short)]
+    return out
+
+
+def nx_labels(pts):
+    return [(n[0] + n[-1], x, y + 1.95, 0.8) for n, x, y in pts]          # C1..C8, R1..R8
+
+
+def shield_labels(pts):
+    short = {'D0/RX': 'RX0', 'D1/TX': 'TX1', 'RESET': 'RST'}
+    out = []
+    for n, x, y in pts:
+        if n.startswith('Nano '):
+            f = n[5:]
+            out.append((short.get(f, f), x, y + 1.5 if y < 11 else y - 1.5, 0.75))
+    return out
+
+
+BOARDS = [
+    dict(name='IO-Core', title='IOcore board', pcb='hardware/IO-Core/IO-Core.kicad_pcb',
+         points=iocore_points, labels=iocore_labels),
+    dict(name='Nx-Controller', title='NX connector board', pcb='hardware/Nx-Controller/Nx-Controller.kicad_pcb',
+         points=nx_points, labels=nx_labels),
+    dict(name='IO-Core-Power-Shield', title='DCC power shield (Nano)',
+         pcb='hardware/DCC_Power_Shield/IO-Core-Power-Shield.kicad_pcb', points=shield_points, labels=shield_labels),
+]
+
+
+# ---------------------------------------------------------------------------
+# Clean board SVG
+# ---------------------------------------------------------------------------
+# The clean SVG keeps the viewBox in mm but draws in integer 1/100 mm units inside a scale(.01) group,
+# with relative path data: that keeps the files small.
+_NUM = re.compile(r'-?\d+(?:\.\d+)?(?:[eE]-?\d+)?')
+
+
+def fmt(v):
+    s = '%.2f' % v
+    s = s.rstrip('0').rstrip('.')
+    return '0' if s in ('-0', '') else s
+
+
+def cmm(v):
+    """mm -> integer 1/100 mm."""
+    return int(round(v * 100))
+
+
+def parse_style(s):
+    out = {}
+    for part in (s or '').split(';'):
+        if ':' in part:
+            k, v = part.split(':', 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def simple_subpaths(d):
+    """Split a path of absolute M/L/Z commands into [(points in 1/100 mm, closed)]; None for other commands."""
+    if re.search(r'[^MLZ\d\s,.\-eE]', d):
+        return None
+    subs, cmd, nums = [], None, []
+    for t in re.findall(r'[MLZ]|' + _NUM.pattern, d):
+        if t in 'MLZ':
+            cmd = t
+            if t == 'Z' and subs:
+                subs[-1][1] = True
+            continue
+        nums.append(float(t))
+        if len(nums) == 2:
+            pt = (cmm(nums[0]), cmm(nums[1]))
+            nums = []
+            if cmd == 'M':
+                subs.append([[pt], False])
+                cmd = 'L'          # implicit lineto after the first point
+            elif subs:
+                if pt != subs[-1][0][-1]:
+                    subs[-1][0].append(pt)
+    return subs
+
+
+def simplify(pts, tol):
+    """Ramer-Douglas-Peucker on a point list."""
+    if len(pts) < 3:
+        return pts
+    (x0, y0), (x1, y1) = pts[0], pts[-1]
+    dx, dy = x1 - x0, y1 - y0
+    n = math.hypot(dx, dy)
+    best, idx = -1.0, 0
+    for i in range(1, len(pts) - 1):
+        px, py = pts[i]
+        d = abs(dy * (px - x0) - dx * (py - y0)) / n if n else math.hypot(px - x0, py - y0)
+        if d > best:
+            best, idx = d, i
+    if best <= tol:
+        return [pts[0], pts[-1]]
+    return simplify(pts[:idx + 1], tol)[:-1] + simplify(pts[idx:], tol)
+
+
+def rel_path(subs):
+    """[(points, closed)] -> compact relative path data."""
+    out = []
+    for pts, closed in subs:
+        s = 'M%d %d' % pts[0]
+        if len(pts) > 1:
+            s += 'l' + ' '.join('%d %d' % (b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+        out.append(s + ('z' if closed else ''))
+    return ''.join(out).replace(' -', '-')
+
+
+def element_points(tag, el):
+    if tag == 'circle':
+        cx, cy, r = (float(el.get(a)) for a in ('cx', 'cy', 'r'))
+        return [(cx - r, cy - r), (cx + r, cy + r)]
+    nums = [float(v) for v in _NUM.findall(el.get('d') or el.get('points') or '')]
+    return list(zip(nums[0::2], nums[1::2]))
+
+
+def clean_svg(src, dst, bbox, pads, labels=()):
+    tree = ET.parse(src)
+    ns = '{http://www.w3.org/2000/svg}'
+    leaves = []
+
+    def walk(el, style, transforms):
+        st = dict(style)
+        st.update(parse_style(el.get('style')))
+        for a in ('fill', 'stroke', 'stroke-width'):
+            if el.get(a) is not None:
+                st[a] = el.get(a)
+        tr = list(transforms)
+        t = el.get('transform')
+        if t and re.sub(r'[\s,]', '', t) not in ('translate(00)scale(11)',):
+            tr.append(t)
+        tag = el.tag.replace(ns, '')
+        if tag in ('title', 'desc', 'text', 'metadata'):   # KiCad's <text> is invisible (opacity 0)
+            return
+        if tag in ('path', 'circle', 'polyline', 'polygon'):
+            leaves.append((tag, el, st, tr))
+        for c in el:
+            walk(c, st, tr)
+
+    walk(tree.getroot(), {}, [])
+
+    def layer_of(st):
+        stroke, fill = st.get('stroke', 'none'), st.get('fill', 'none')
+        colour = stroke if stroke != 'none' else fill
+        return LAYER_COLOURS.get(colour.upper()), stroke != 'none', fill != 'none'
+
+    # board outline in SVG coordinates -> offset between SVG and PCB coordinates
+    edge_pts = []
+    for tag, el, st, tr in leaves:
+        if layer_of(st)[0] == 'edge':
+            edge_pts += element_points(tag, el)
+    ex0, ey0 = min(p[0] for p in edge_pts), min(p[1] for p in edge_pts)
+    offx, offy = bbox[0] - ex0, bbox[1] - ey0
+    w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+
+    def outside(pts):
+        return bool(pts) and (max(p[0] for p in pts) < ex0 or min(p[0] for p in pts) > ex0 + w or
+                              max(p[1] for p in pts) < ey0 or min(p[1] for p in pts) > ey0 + h)
+
+    strokes = {}                       # (layer, width) -> [(points, closed)], merged into one path
+    shapes = {'silk': [], 'mask': []}  # filled shapes and anything special
+    for tag, el, st, tr in leaves:
+        layer, stroked, filled = layer_of(st)
+        if layer not in ('silk', 'mask'):
+            continue
+        if not tr and outside(element_points(tag, el)):
+            continue
+        sw = cmm(float(st.get('stroke-width', '0.1')))
+        if tr:   # not seen in KiCad 8 exports, kept for safety: original units inside scale(100)
+            shapes[layer].append('<g transform="scale(100) %s"><%s %s/></g>' % (
+                ' '.join(tr), tag, ' '.join('%s="%s"' % (k, v) for k, v in el.attrib.items() if k != 'style')))
+            continue
+        if tag == 'circle':
+            c = '<circle cx="%d" cy="%d" r="%d"%s/>' % (
+                cmm(float(el.get('cx'))), cmm(float(el.get('cy'))), cmm(float(el.get('r'))),
+                '' if filled else ' fill="none" stroke="C" stroke-width="%d"' % sw)
+            shapes[layer].append(c)
+            continue
+        d = el.get('d') if tag == 'path' else 'M' + el.get('points') + ('Z' if tag == 'polygon' else '')
+        subs = simple_subpaths(d)
+        if subs is None:      # curves or arcs: keep as they are, only in 1/100 mm
+            val = _NUM.sub(lambda m: str(cmm(float(m.group(0)))), d)
+            shapes[layer].append('<path d="%s"%s/>' % (val, '' if filled else ' fill="none" stroke="C" stroke-width="%d"' % sw))
+            continue
+        if stroked and not filled:
+            lst = strokes.setdefault((layer, sw), [])
+            for pts, closed in subs:
+                if lst and not closed and not lst[-1][1] and lst[-1][0][-1] == pts[0]:
+                    lst[-1][0].extend(pts[1:])
+                else:
+                    lst.append((list(pts), closed))
+        else:
+            subs = [(simplify(p + [p[0]], 2)[:-1] if c else simplify(p, 2), c) for p, c in subs]
+            rule = ' fill-rule="evenodd"' if 'evenodd' in st.get('fill-rule', '') else ''
+            extra = ' stroke="C" stroke-width="%d"' % sw if stroked else ''
+            shapes[layer].append('<path d="%s"%s%s/>' % (rel_path(subs), rule, extra))
+
+    def merged(layer):
+        return ['<path d="%s" fill="none" stroke="C" stroke-width="%d"/>' % (
+            rel_path([(simplify(p, 1), c) for p, c in subs]), sw)
+            for (lay, sw), subs in strokes.items() if lay == layer]
+
+    holes = []
+    for p in pads:
+        x, y = p['x'] - offx, p['y'] - offy
+        if p['drill'] > 0 and ex0 < x < ex0 + w and ey0 < y < ey0 + h:
+            holes.append('<circle cx="%d" cy="%d" r="%d"/>' % (cmm(x), cmm(y), cmm(p['drill'] / 2)))
+
+    def layer_group(layer, colour):
+        return ['<g fill="%s">' % colour] + [s.replace('"C"', '"%s"' % colour) for s in shapes[layer] + merged(layer)] + ['</g>']
+
+    parts = (['<svg xmlns="http://www.w3.org/2000/svg" width="%smm" height="%smm" viewBox="%s %s %s %s">' % (
+                 fmt(w), fmt(h), fmt(ex0), fmt(ey0), fmt(w), fmt(h)),
+              '<rect x="%s" y="%s" width="%s" height="%s" rx="1" fill="%s" stroke="%s" stroke-width="0.3"/>' % (
+                  fmt(ex0), fmt(ey0), fmt(w), fmt(h), BOARD_GREEN, BOARD_EDGE),
+              '<g transform="scale(.01)" stroke-linecap="round" stroke-linejoin="round">']
+             + layer_group('mask', GOLD) + ['<g fill="%s">' % HOLE] + holes + ['</g>']
+             + layer_group('silk', SILK) + ['</g>'])
+    if labels:
+        parts.append('<g font-family="Arial,Helvetica,sans-serif" font-weight="bold" text-anchor="middle" fill="%s">' % LABEL)
+        for text, x, y, size in labels:
+            bw, bh = len(text) * size * 0.62 + 0.35, size * 1.2
+            parts.append('<rect x="%s" y="%s" width="%s" height="%s" rx="0.3" fill="%s" fill-opacity="0.85"/>' % (
+                fmt(ex0 + x - bw / 2), fmt(ey0 + y - bh / 2), fmt(bw), fmt(bh), BOARD_EDGE))
+            parts.append('<text x="%s" y="%s" font-size="%s">%s</text>' % (
+                fmt(ex0 + x), fmt(ey0 + y + size * 0.36), fmt(size), escape(text)))
+        parts.append('</g>')
+    parts.append('</svg>')
+    svg = '\n'.join(parts) + '\n'
+    with open(dst, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(svg)
+    return svg
+
+
+# ---------------------------------------------------------------------------
+# Component shapes: one drawing list -> draw.io stencil (+ SVG preview)
+# ---------------------------------------------------------------------------
+INK = '#343a40'
+STUB = 20         # length of a pin stub (px)
+PIN_FONT = 10
+
+
+class Shape:
+    """A component drawn with a few primitives; pins get named connection points."""
+
+    def __init__(self, title, w, h, note=None):
+        self.title, self.w, self.h, self.note = title, w, h, note
+        self.ops = []         # drawing primitives
+        self.pins = []        # (name, x, y)
+
+    # primitives -------------------------------------------------------
+    def rect(self, x, y, w, h, fill='none', stroke=INK, sw=1, r=0, dash=False):
+        self.ops.append(('rect', x, y, w, h, fill, stroke, sw, r, dash))
+
+    def line(self, pts, stroke=INK, sw=1, fill='none', close=False):
+        self.ops.append(('poly', pts, fill, stroke, sw, close))
+
+    def circle(self, cx, cy, r, fill='none', stroke=INK, sw=1):
+        self.ops.append(('ellipse', cx, cy, r, fill, stroke, sw))
+
+    def text(self, x, y, s, size=PIN_FONT, align='left', valign='middle', colour='#212529', bold=False):
+        self.ops.append(('text', x, y, s, size, align, valign, colour, bold))
+
+    # helpers ----------------------------------------------------------
+    def body(self, x0, y0, x1, y1, dash=False):
+        self.rect(x0, y0, x1 - x0, y1 - y0, fill='#f8f9fa', stroke=INK, sw=1.2, r=6, dash=dash)
+
+    def pin(self, name, side, pos, label=None, colour=INK, sw=1.5):
+        """side: L/R/T/B; pos: y (L/R) or x (T/B). The connection point is at the outer end of the stub."""
+        lab = name if label is None else label
+        if side == 'L':
+            self.line([(0, pos), (STUB, pos)], colour, sw)
+            self.circle(2.5, pos, 2.5, fill=colour, stroke=colour)
+            self.text(STUB + 4, pos, lab)
+            self.pins.append((name, 0, pos))
+        elif side == 'R':
+            self.line([(self.w - STUB, pos), (self.w, pos)], colour, sw)
+            self.circle(self.w - 2.5, pos, 2.5, fill=colour, stroke=colour)
+            self.text(self.w - STUB - 4, pos, lab, align='right')
+            self.pins.append((name, self.w, pos))
+        elif side == 'T':
+            self.line([(pos, 0), (pos, STUB)], colour, sw)
+            self.circle(pos, 2.5, 2.5, fill=colour, stroke=colour)
+            self.text(pos, STUB + 3, lab, align='center', valign='top')
+            self.pins.append((name, pos, 0))
+        else:
+            self.line([(pos, self.h - STUB), (pos, self.h)], colour, sw)
+            self.circle(pos, self.h - 2.5, 2.5, fill=colour, stroke=colour)
+            self.text(pos, self.h - STUB - 3, lab, align='center', valign='bottom')
+            self.pins.append((name, pos, self.h))
+
+    # output -------------------------------------------------------------
+    def stencil(self):
+        x = ['<shape name="%s" w="%s" h="%s" aspect="fixed" strokewidth="inherit">' % (
+            escape(self.title, {'"': '&quot;'}), self.w, self.h)]
+        x.append('<connections>')
+        for name, px, py in self.pins:
+            x.append('<constraint x="%s" y="%s" perimeter="0" name="%s"/>' % (
+                round(px / self.w, 4), round(py / self.h, 4), escape(name, {'"': '&quot;'})))
+        x.append('</connections><background></background><foreground>')
+        for op in self.ops:
+            kind = op[0]
+            if kind == 'text':
+                _, tx, ty, s, size, align, valign, colour, bold = op
+                x.append('<fontcolor color="%s"/><fontsize size="%s"/><fontstyle style="%d"/>' % (colour, size, 1 if bold else 0))
+                x.append('<text str="%s" x="%s" y="%s" align="%s" valign="%s"/>' % (
+                    escape(s, {'"': '&quot;'}), tx, ty, align, valign))
+                continue
+            fill, stroke, sw = (op[5], op[6], op[7]) if kind == 'rect' else (op[2], op[3], op[4]) if kind == 'poly' \
+                else (op[4], op[5], op[6])
+            dash = kind == 'rect' and op[9]
+            x.append('<strokecolor color="%s"/><strokewidth width="%s"/><dashed dashed="%d"/>' % (
+                stroke if stroke != 'none' else '#000000', sw, 1 if dash else 0))
+            if fill != 'none':
+                x.append('<fillcolor color="%s"/>' % fill)
+            if kind == 'rect':
+                _, rx, ry, rw, rh, *_ = op
+                r = op[8]
+                if r:
+                    x.append('<roundrect x="%s" y="%s" w="%s" h="%s" arcsize="%s"/>' % (rx, ry, rw, rh, round(100.0 * r / min(rw, rh), 2)))
+                else:
+                    x.append('<rect x="%s" y="%s" w="%s" h="%s"/>' % (rx, ry, rw, rh))
+            elif kind == 'ellipse':
+                _, cx, cy, r, *_ = op
+                x.append('<ellipse x="%s" y="%s" w="%s" h="%s"/>' % (cx - r, cy - r, 2 * r, 2 * r))
+            else:
+                pts, close = op[1], op[5]
+                x.append('<path><move x="%s" y="%s"/>' % pts[0] + ''.join('<line x="%s" y="%s"/>' % p for p in pts[1:]) +
+                         ('<close/>' if close else '') + '</path>')
+            if fill != 'none' and stroke != 'none':
+                x.append('<fillstroke/>')
+            elif fill != 'none':
+                x.append('<fill/>')
+            else:
+                x.append('<stroke/>')
+        x.append('</foreground></shape>')
+        return ''.join(x)
+
+    def preview_svg(self):
+        m = 30
+        out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d" '
+               'font-family="Helvetica,Arial,sans-serif">' % (
+                   (self.w + 2 * m) * 2, (self.h + 2 * m) * 2, -m, -m, self.w + 2 * m, self.h + 2 * m),
+               '<rect x="%d" y="%d" width="%d" height="%d" fill="white"/>' % (-m, -m, self.w + 2 * m, self.h + 2 * m),
+               '<text x="%s" y="-6" text-anchor="middle" font-size="12" font-weight="bold">%s</text>' % (
+                   self.w / 2, escape(self.title))]
+        for op in self.ops:
+            kind = op[0]
+            if kind == 'rect':
+                _, rx, ry, rw, rh, fill, stroke, sw, r, dash = op
+                out.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>' % (
+                    rx, ry, rw, rh, r, fill, stroke, sw, ' stroke-dasharray="3 3"' if dash else ''))
+            elif kind == 'ellipse':
+                _, cx, cy, r, fill, stroke, sw = op
+                out.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (cx, cy, r, fill, stroke, sw))
+            elif kind == 'poly':
+                _, pts, fill, stroke, sw, close = op
+                out.append('<%s points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
+                    'polygon' if close else 'polyline', ' '.join('%s,%s' % p for p in pts), fill, stroke, sw))
+            else:
+                _, tx, ty, s, size, align, valign, colour, bold = op
+                anchor = {'left': 'start', 'center': 'middle', 'right': 'end'}[align]
+                base = {'top': 'hanging', 'middle': 'central', 'bottom': 'auto'}[valign]
+                out.append('<text x="%s" y="%s" font-size="%s" text-anchor="%s" dominant-baseline="%s" fill="%s"%s>%s</text>' % (
+                    tx, ty, size, anchor, base, colour, ' font-weight="bold"' if bold else '', escape(s)))
+        for name, px, py in self.pins:
+            out.append('<circle cx="%s" cy="%s" r="4" fill="none" stroke="#1971c2"/>' % (px, py))
+        out.append('</svg>')
+        return '\n'.join(out)
+
+
+# icon helpers ---------------------------------------------------------------
+def motor_icon(s, cx, cy, r=14, label='M'):
+    s.circle(cx, cy, r, fill='#ffffff', stroke=INK, sw=1.5)
+    s.text(cx, cy, label, size=13, align='center', bold=True)
+
+
+def resistor_icon(s, x, y, w=24, h=9):
+    s.rect(x, y - h / 2, w, h, fill='#ffffff', stroke=INK, sw=1.3)
+
+
+def led_icon(s, x, y, colour='#e03131'):
+    """LED symbol pointing right, anode at x, cathode at x+16."""
+    s.line([(x, y - 7), (x + 12, y), (x, y + 7)], stroke=INK, sw=1.2, fill=colour, close=True)
+    s.line([(x + 12, y - 7), (x + 12, y + 7)], stroke=INK, sw=1.6)
+    for dx in (3, 8):
+        s.line([(x + dx, y - 9), (x + dx + 5, y - 15)], stroke=INK, sw=1)
+        s.line([(x + dx + 5, y - 15), (x + dx + 2, y - 14), (x + dx + 4, y - 12)], stroke=INK, sw=1, fill=INK, close=True)
+
+
+def switch_icon(s, x0, x1, y, push=False):
+    """Open contact between x0 and x1 on height y."""
+    s.circle(x0, y, 2, fill='#ffffff', stroke=INK)
+    s.circle(x1, y, 2, fill='#ffffff', stroke=INK)
+    if push:
+        s.line([(x0 - 2, y - 9), (x1 + 2, y - 9)], stroke=INK, sw=1.5)
+        s.line([((x0 + x1) / 2, y - 9), ((x0 + x1) / 2, y - 18)], stroke=INK, sw=1.5)
+        s.line([((x0 + x1) / 2 - 6, y - 18), ((x0 + x1) / 2 + 6, y - 18)], stroke=INK, sw=1.5)
+    else:
+        s.line([(x0 + 2, y), (x1 - 2, y - 10)], stroke=INK, sw=1.5)
+
+
+def wire_to_icon(s, pts, sw=1):
+    s.line(pts, stroke='#868e96', sw=sw)
+
+
+def components():
+    out = []
+
+    # Servo: cable on the right (signal / +5V / GND, standard colours)
+    s = Shape('Servo', 160, 80, 'Wire colours: orange = signal, red = +5V, brown = GND')
+    s.body(0, 0, 140, 80)
+    s.rect(14, 22, 56, 36, fill='#adb5bd', stroke=INK, sw=1.2, r=3)
+    s.circle(56, 40, 9, fill='#ffffff', stroke=INK, sw=1.2)
+    s.rect(52, 14, 8, 30, fill='#ffffff', stroke=INK, sw=1.2, r=3)
+    s.pin('SIG', 'R', 20, 'SIG (orange)', '#f08c00', 3)
+    s.pin('+5V', 'R', 40, '+5V (red)', '#e03131', 3)
+    s.pin('GND', 'R', 60, 'GND (brown)', '#8b5a2b', 3)
+    out.append(s)
+
+    # Stall motor (MTB MP1, Tortoise, Cobalt)
+    s = Shape('Stall motor (MP1)', 140, 60, 'Polarity sets the direction')
+    s.body(20, 0, 120, 60)
+    motor_icon(s, 70, 30)
+    s.text(70, 52, 'stall', size=9, align='center', colour='#495057')
+    s.pin('M1', 'L', 30, '1')
+    s.pin('M2', 'R', 30, '2')
+    out.append(s)
+
+    # Coil (solenoid) turnout motor
+    s = Shape('Coil turnout motor', 180, 80)
+    s.body(20, 0, 160, 80)
+    for y in (20, 60):
+        for i in range(4):
+            s.line([(56 + 8 * i, y), (58 + 8 * i, y - 6), (62 + 8 * i, y - 6), (64 + 8 * i, y)], sw=1.4)
+        wire_to_icon(s, [(36, y), (56, y)])
+        wire_to_icon(s, [(88, y), (100, y), (100, 40)])
+    wire_to_icon(s, [(100, 40), (126, 40)])
+    s.text(72, 30, 'coil A', size=8, align='center', colour='#495057')
+    s.text(72, 70, 'coil B', size=8, align='center', colour='#495057')
+    s.pin('A', 'L', 20)
+    s.pin('B', 'L', 60)
+    s.pin('COM', 'R', 40)
+    out.append(s)
+
+    # Relay module
+    s = Shape('Relay module', 200, 80)
+    s.body(20, 0, 180, 80)
+    s.rect(78, 28, 16, 26, fill='#ffffff', stroke=INK, sw=1.2)
+    s.line([(78, 32), (94, 50)], sw=1)
+    s.line([(100, 48), (118, 36)], sw=1.5)
+    s.circle(100, 48, 2, fill=INK)
+    s.text(100, 12, 'relay', size=9, align='center', colour='#495057')
+    s.pin('IN', 'L', 20)
+    s.pin('VCC', 'L', 40)
+    s.pin('GND', 'L', 60)
+    s.pin('COM', 'R', 20)
+    s.pin('NO', 'R', 40)
+    s.pin('NC', 'R', 60)
+    out.append(s)
+
+    # DFPlayer Mini
+    s = Shape('DFPlayer Mini', 180, 100, 'Put 1 kOhm in series with RX')
+    s.body(20, 0, 160, 100)
+    s.line([(76, 30), (98, 30), (104, 36), (104, 64), (76, 64)], stroke=INK, sw=1.2, fill='#dee2e6', close=True)
+    s.text(90, 47, 'SD', size=9, align='center', colour='#495057', bold=True)
+    s.text(90, 88, '1k in RX', size=8, align='center', colour='#868e96')
+    s.pin('VCC', 'L', 20)
+    s.pin('RX', 'L', 40)
+    s.pin('TX', 'L', 60)
+    s.pin('GND', 'L', 80)
+    s.pin('SPK1', 'R', 20)
+    s.pin('SPK2', 'R', 40)
+    out.append(s)
+
+    # Speaker
+    s = Shape('Speaker', 100, 60)
+    s.body(20, 0, 100, 60)
+    s.rect(46, 22, 10, 16, fill='#ffffff', stroke=INK, sw=1.2)
+    s.line([(56, 22), (72, 10), (72, 50), (56, 38)], stroke=INK, sw=1.2, fill='#ffffff', close=True)
+    s.pin('SPK1', 'L', 20, '1')
+    s.pin('SPK2', 'L', 40, '2')
+    out.append(s)
+
+    # Pololu DRV8874 single brushed DC motor driver carrier
+    s = Shape('H-bridge DRV8874 (Pololu)', 200, 140, 'nSLEEP high = awake (pulled low on the carrier); PMODE high = IN/IN mode')
+    s.body(20, 0, 180, 140)
+    s.text(100, 52, 'DRV8874', size=11, align='center', bold=True)
+    s.text(100, 112, 'nSLEEP high = on', size=8, align='center', colour='#868e96')
+    s.text(100, 124, 'PMODE high = IN/IN', size=8, align='center', colour='#868e96')
+    for i, n in enumerate(('IN1', 'IN2', 'nSLEEP', 'PMODE', 'GND')):
+        s.pin(n if n != 'GND' else 'GND (logic)', 'L', 20 + 20 * i, n)
+    for i, n in enumerate(('VM', 'GND', 'OUT1', 'OUT2')):
+        s.pin(n, 'R', 20 + 20 * i)
+    out.append(s)
+
+    # DC motor
+    s = Shape('DC motor', 140, 60)
+    s.body(20, 0, 120, 60)
+    motor_icon(s, 70, 30)
+    s.pin('M1', 'L', 30, '1')
+    s.pin('M2', 'R', 30, '2')
+    out.append(s)
+
+    # LED with series resistor
+    s = Shape('LED + resistor', 160, 40)
+    s.body(20, 0, 140, 40)
+    wire_to_icon(s, [(36, 20), (52, 20)])
+    resistor_icon(s, 52, 20)
+    s.text(64, 32, 'R', size=8, align='center', colour='#868e96')
+    wire_to_icon(s, [(76, 20), (88, 20)])
+    led_icon(s, 88, 22)
+    wire_to_icon(s, [(100, 22), (124, 22), (124, 20)])
+    s.pin('+', 'L', 20, '+')
+    s.pin('-', 'R', 20, '−')
+    out.append(s)
+
+    # LED strip
+    s = Shape('LED strip', 160, 60)
+    s.body(20, 0, 140, 60)
+    s.rect(52, 22, 72, 16, fill='#ffffff', stroke=INK, sw=1.2, r=2)
+    for i in range(4):
+        s.rect(56 + 17 * i, 26, 9, 8, fill='#ffd43b', stroke=INK, sw=0.8)
+    s.pin('+', 'L', 20, '+')
+    s.pin('-', 'L', 40, '−')
+    out.append(s)
+
+    # Push button
+    s = Shape('Push button', 120, 40)
+    s.body(20, 0, 100, 40)
+    wire_to_icon(s, [(24, 26), (46, 26)])
+    wire_to_icon(s, [(74, 26), (96, 26)])
+    switch_icon(s, 48, 72, 26, push=True)
+    s.pin('1', 'L', 20, '')
+    s.pin('2', 'R', 20, '')
+    out.append(s)
+
+    # Toggle switch (SPDT)
+    s = Shape('Toggle switch', 120, 60)
+    s.body(20, 0, 100, 60)
+    s.circle(46, 30, 2, fill='#ffffff')
+    s.circle(74, 20, 2, fill='#ffffff')
+    s.circle(74, 40, 2, fill='#ffffff')
+    s.line([(48, 29), (72, 21)], sw=1.5)
+    wire_to_icon(s, [(36, 30), (44, 30)])
+    wire_to_icon(s, [(76, 20), (82, 20)])
+    wire_to_icon(s, [(76, 40), (82, 40)])
+    s.pin('COM', 'L', 30, 'C')
+    s.pin('1', 'R', 20, '1')
+    s.pin('2', 'R', 40, '2')
+    out.append(s)
+
+    # Potentiometer
+    s = Shape('Potentiometer', 140, 60)
+    s.body(20, 0, 120, 60)
+    s.rect(52, 26, 36, 10, fill='#ffffff', stroke=INK, sw=1.3)
+    s.line([(70, 14), (70, 25)], sw=1.3)
+    s.line([(66, 20), (70, 26), (74, 20)], sw=1, fill=INK, close=True)
+    s.pin('VCC', 'L', 20, '+')
+    s.pin('GND', 'L', 40, '−')
+    s.pin('W', 'R', 30, 'W')
+    out.append(s)
+
+    # Joystick module
+    s = Shape('Joystick module', 160, 120)
+    s.body(20, 0, 160, 120)
+    s.circle(115, 60, 22, fill='#ffffff', stroke=INK, sw=1.2)
+    s.circle(115, 60, 8, fill='#adb5bd', stroke=INK, sw=1.2)
+    s.line([(115, 34), (115, 44)], sw=1)
+    s.line([(115, 76), (115, 86)], sw=1)
+    s.line([(89, 60), (99, 60)], sw=1)
+    s.line([(131, 60), (141, 60)], sw=1)
+    for i, n in enumerate(('GND', 'VCC', 'VRx', 'VRy', 'SW')):
+        s.pin(n, 'L', 20 + 20 * i, n if n != 'VCC' else 'VCC (+5V)')
+    out.append(s)
+
+    # Occupancy detector (generic)
+    s = Shape('Occupancy detector', 180, 80, 'Generic detector: output pulls low / goes high when occupied')
+    s.body(20, 0, 180, 80)
+    s.line([(110, 30), (160, 30)], stroke='#868e96', sw=2)
+    s.line([(110, 50), (160, 50)], stroke='#868e96', sw=2)
+    s.rect(122, 33, 26, 14, fill='#4dabf7', stroke=INK, sw=1, r=3)
+    s.pin('OUT', 'L', 20)
+    s.pin('GND', 'L', 40)
+    s.pin('V+', 'L', 60)
+    out.append(s)
+
+    # Reed switch
+    s = Shape('Reed switch', 120, 40)
+    s.body(20, 0, 100, 40)
+    s.rect(40, 12, 40, 16, fill='#e7f5ff', stroke=INK, sw=1, r=8)
+    s.line([(28, 20), (58, 20)], sw=1.3)
+    s.line([(62, 23), (92, 23)], sw=1.3)
+    s.pin('1', 'L', 20, '')
+    s.pin('2', 'R', 20, '')
+    out.append(s)
+
+    # LDR
+    s = Shape('LDR', 120, 40)
+    s.body(20, 0, 100, 40)
+    wire_to_icon(s, [(24, 22), (48, 22)])
+    wire_to_icon(s, [(72, 22), (96, 22)])
+    s.circle(60, 22, 14, fill='#ffffff', stroke=INK, sw=1)
+    resistor_icon(s, 50, 22, 20, 7)
+    for dx in (0, 7):
+        s.line([(38 + dx, 3), (46 + dx, 10)], sw=1)
+        s.line([(46 + dx, 10), (42 + dx, 9), (45 + dx, 6)], sw=1, fill=INK, close=True)
+    s.pin('1', 'L', 20, '')
+    s.pin('2', 'R', 20, '')
+    out.append(s)
+
+    # 12 V DC power supply
+    s = Shape('12 V DC power supply', 140, 60)
+    s.body(0, 0, 120, 60)
+    s.text(52, 24, '12 V', size=13, align='center', bold=True)
+    s.line([(40, 40), (64, 40)], sw=1.5)
+    for i in range(3):
+        s.line([(40 + 9 * i, 45), (46 + 9 * i, 45)], sw=1.5)
+    s.pin('+', 'R', 20, '+')
+    s.pin('-', 'R', 40, '−')
+    out.append(s)
+
+    # DCC track / command station
+    s = Shape('DCC (track / command station)', 140, 60)
+    s.body(0, 0, 120, 60)
+    s.text(48, 30, 'DCC', size=13, align='center', bold=True)
+    s.line([(70, 18), (70, 42)], stroke='#868e96', sw=2)
+    s.line([(84, 18), (84, 42)], stroke='#868e96', sw=2)
+    for y in (22, 30, 38):
+        s.line([(66, y), (88, y)], stroke='#868e96', sw=1.5)
+    s.pin('J', 'R', 20)
+    s.pin('K', 'R', 40)
+    out.append(s)
+
+    # ULN2803 coil driver
+    s = Shape('ULN2803 coil driver', 180, 200, 'COM to + of the coil supply (flyback diodes)')
+    s.body(20, 0, 160, 200)
+    s.text(90, 186, 'ULN2803', size=11, align='center', bold=True)
+    for i in range(8):
+        s.pin('IN%d' % (i + 1), 'L', 20 + 20 * i)
+        s.pin('OUT%d' % (i + 1), 'R', 20 + 20 * i)
+        s.line([(80, 20 + 20 * i), (64, 20 + 20 * i - 5), (64, 20 + 20 * i + 5)], sw=1, fill='#ffffff', close=True)
+        s.circle(82, 20 + 20 * i, 2, fill='#ffffff', sw=1)
+    s.pin('GND', 'L', 180)
+    s.pin('COM', 'R', 180)
+    out.append(s)
+
+    # Resistor-ladder button board (placeholder)
+    s = Shape('Button ladder (PCB coming)', 180, 80, 'Placeholder until the button-ladder PCB exists')
+    s.body(20, 0, 180, 80, dash=True)
+    for i in range(4):
+        s.rect(80 + 22 * i, 30, 14, 14, fill='#ffffff', stroke=INK, sw=1, r=2)
+        s.circle(87 + 22 * i, 37, 4, fill='#adb5bd', stroke=INK, sw=0.8)
+    s.text(110, 62, 'PCB coming', size=8, align='center', colour='#868e96')
+    s.pin('OUT', 'L', 20)
+    s.pin('GND', 'L', 40)
+    out.append(s)
+    return out
+
+
+def compress(xml):
+    """Same as draw.io Graph.compress: deflateRaw(encodeURIComponent(xml)) -> base64."""
+    data = urllib.parse.quote(xml, safe="-_.!~*'()").encode('ascii')
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return base64.b64encode(c.compress(data) + c.flush()).decode('ascii')
+
+
+COMPONENT_STYLE = ('shape=stencil(%s);html=1;whiteSpace=wrap;aspect=fixed;fillColor=#f8f9fa;strokeColor=#343a40;'
+                   'fontColor=#212529;fontStyle=1;fontSize=12;verticalLabelPosition=top;verticalAlign=bottom;'
+                   'labelPosition=center;align=center;')
+
+
+def cell_model(cells):
+    return '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>%s</root></mxGraphModel>' % ''.join(cells)
+
+
+def vertex(cid, value, style, x, y, w, h, tooltip=None):
+    v = escape(value, {'"': '&quot;'})
+    if tooltip:
+        return ('<UserObject label="%s" tooltip="%s" id="%s"><mxCell style="%s" vertex="1" parent="1">'
+                '<mxGeometry x="%s" y="%s" width="%s" height="%s" as="geometry"/></mxCell></UserObject>') % (
+            v, escape(tooltip, {'"': '&quot;'}), cid, style, x, y, w, h)
+    return ('<mxCell id="%s" value="%s" style="%s" vertex="1" parent="1">'
+            '<mxGeometry x="%s" y="%s" width="%s" height="%s" as="geometry"/></mxCell>') % (cid, v, style, x, y, w, h)
+
+
+# ---------------------------------------------------------------------------
+def main():
+    preview = None
+    if '--preview' in sys.argv:
+        preview = sys.argv[sys.argv.index('--preview') + 1]
+        os.makedirs(preview, exist_ok=True)
+
+    lib = []
+    board_info = {}
+    for b in BOARDS:
+        bbox, is_rect, pads = read_pcb(os.path.join(REPO, b['pcb']))
+        if not is_rect:
+            print('note: %s outline is not a single rectangle; the bounding box is drawn' % b['name'])
+        w_mm, h_mm = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        pts = []
+        for name, p in b['points'](pads):
+            x, y = p['x'] - bbox[0], p['y'] - bbox[1]
+            pts.append((name, round(x, 3), round(y, 3), round(x / w_mm, 4), round(y / h_mm, 4)))
+        pts.sort(key=lambda r: (r[2], r[1]))
+        labels = b['labels']([(r[0], r[1], r[2]) for r in pts])
+        svg = clean_svg(os.path.join(BOARD_DIR, b['name'] + '.svg'),
+                        os.path.join(BOARD_DIR, b['name'] + '-clean.svg'), bbox, pads, labels)
+        with open(os.path.join(BOARD_DIR, b['name'] + '-pins.csv'), 'w', encoding='utf-8', newline='') as f:
+            wr = csv.writer(f, lineterminator='\n')
+            wr.writerow(['name', 'x_mm', 'y_mm', 'fx', 'fy'])
+            wr.writerows(pts)
+        W, H = round(w_mm * PX_PER_MM), round(h_mm * PX_PER_MM)
+        b64 = base64.b64encode(svg.encode('utf-8')).decode('ascii')
+        points = ','.join('[%s,%s,0]' % (r[3], r[4]) for r in pts)
+        style = ('shape=image;html=1;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;'
+                 'imageAspect=0;aspect=fixed;fontStyle=1;image=data:image/svg+xml,%s;points=[%s];' % (b64, points))
+        lib.append(dict(xml=cell_model([vertex('2', b['title'], style, 0, 0, W, H)]), w=W, h=H,
+                        title=b['title'], aspect='fixed'))
+        board_info[b['name']] = dict(style=style, w=W, h=H, pts={r[0]: (r[3], r[4]) for r in pts})
+        print('%-22s %5.1f x %5.1f mm  %4d x %4d px  %3d points  svg %d kB' % (
+            b['name'], w_mm, h_mm, W, H, len(pts), len(svg) // 1024))
+
+    comps = components()
+    comp_style = {}
+    for s in comps:
+        style = COMPONENT_STYLE % compress(s.stencil())
+        comp_style[s.title] = (style, s)
+        lib.append(dict(xml=cell_model([vertex('2', s.title, style, 0, 0, s.w, s.h, tooltip=s.note)]),
+                        w=s.w, h=s.h, title=s.title, aspect='fixed'))
+        if preview:
+            fn = re.sub(r'[^A-Za-z0-9]+', '_', s.title).strip('_') + '.svg'
+            with open(os.path.join(preview, fn), 'w', encoding='utf-8') as f:
+                f.write(s.preview_svg())
+
+    with open(os.path.join(HERE, 'iocore-library.xml'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('<mxlibrary>' + escape(json.dumps(lib, indent=None, ensure_ascii=False)) + '</mxlibrary>\n')
+    print('library: %d shapes' % len(lib))
+
+    # --- test diagram: a servo on P1 -------------------------------------
+    io = board_info['IO-Core']
+    servo_style, servo = comp_style['Servo']
+    bx, by = 200, 40
+    sx, sy = 0, 460
+    pin_y = {n: py for n, px, py in servo.pins}
+    wires = [('SIG', 'P1 TTL', '#f08c00', 170), ('+5V', 'P1 5V', '#e03131', 180), ('GND', 'P1 GND', '#8b5a2b', 190)]
+    cells = [vertex('board', 'IOcore board', io['style'], bx, by, io['w'], io['h']),
+             vertex('servo', 'Servo (turnout 1)', servo_style, sx, sy, servo.w, servo.h, tooltip=servo.note)]
+    for i, (spin, bpin, colour, xv) in enumerate(wires):
+        fx, fy = io['pts'][bpin]
+        ty = by + fy * io['h']
+        sy_abs = sy + pin_y[spin]
+        style = ('endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor=%s;'
+                 'exitX=1;exitY=%s;exitDx=0;exitDy=0;exitPerimeter=0;'
+                 'entryX=%s;entryY=%s;entryDx=0;entryDy=0;entryPerimeter=0;' % (
+                     colour, round(pin_y[spin] / servo.h, 4), fx, fy))
+        cells.append(('<mxCell id="w%d" style="%s" edge="1" parent="1" source="servo" target="board">'
+                      '<mxGeometry relative="1" as="geometry"><Array as="points">'
+                      '<mxPoint x="%s" y="%s"/><mxPoint x="%s" y="%s"/></Array></mxGeometry></mxCell>') % (
+            i, style, xv, sy_abs, xv, round(ty, 2)))
+    model = cell_model(cells).replace('<mxGraphModel>', '<mxGraphModel grid="1" gridSize="10" guides="1" '
+                                      'connect="1" arrows="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100">')
+    with open(os.path.join(HERE, 'test-servo.drawio'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('<mxfile compressed="false"><diagram id="test-servo" name="Servo on P1">%s</diagram></mxfile>\n' % model)
+    print('test diagram written')
+
+
+if __name__ == '__main__':
+    main()
