@@ -22,11 +22,12 @@
       "pinB": 4,
       "pinC": null,
       "pinD": null,
-      "relayA": 5,
-      "relayB": 6,
+      "relayA": 11,
+      "relayB": 12,
       "relayC": null,
       "state": 0,
-      "type": "doublePulse"
+      "type": "doublePulse",
+      "invertFrog": true
     },
     {
       "data": [
@@ -36,15 +37,16 @@
         0
       ],
       "index": 1,
-      "pinA": 7,
-      "pinB": 8,
+      "pinA": 5,
+      "pinB": 6,
       "pinC": null,
       "pinD": null,
-      "relayA": 9,
-      "relayB": 10,
+      "relayA": 14,
+      "relayB": 15,
       "relayC": null,
       "state": 0,
-      "type": "doublePulse"
+      "type": "doublePulse",
+      "invertFrog": true
     },
     {
       "data": [
@@ -54,15 +56,16 @@
         0
       ],
       "index": 2,
-      "pinA": 11,
-      "pinB": 12,
+      "pinA": 7,
+      "pinB": 8,
       "pinC": null,
       "pinD": null,
-      "relayA": 14,
-      "relayB": 15,
+      "relayA": 16,
+      "relayB": 17,
       "relayC": null,
       "state": 0,
-      "type": "doublePulse"
+      "type": "doublePulse",
+      "invertFrog": true
     },
     {
       "data": [
@@ -72,15 +75,16 @@
         0
       ],
       "index": 3,
-      "pinA": 16,
-      "pinB": 17,
+      "pinA": 9,
+      "pinB": 10,
       "pinC": null,
       "pinD": null,
       "relayA": 18,
       "relayB": 19,
       "relayC": null,
       "state": 0,
-      "type": "doublePulse"
+      "type": "doublePulse",
+      "invertFrog": true
     },
     {
       "data": [

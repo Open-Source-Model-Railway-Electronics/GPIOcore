@@ -17,8 +17,8 @@
       "pinB": null,
       "pinC": null,
       "pinD": null,
-      "relayA": 4,
-      "relayB": 5,
+      "relayA": 8,
+      "relayB": 9,
       "relayC": null,
       "state": 0,
       "data": [
@@ -27,31 +27,13 @@
         20,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 1",
       "index": 0
     },
     {
       "type": "servo",
-      "pinA": 6,
-      "pinB": null,
-      "pinC": null,
-      "pinD": null,
-      "relayA": 7,
-      "relayB": 8,
-      "relayC": null,
-      "state": 0,
-      "data": [
-        80,
-        100,
-        20,
-        0
-      ],
-      "name": "Turnout 2",
-      "index": 1
-    },
-    {
-      "type": "servo",
-      "pinA": 9,
+      "pinA": 4,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -65,17 +47,18 @@
         20,
         0
       ],
-      "name": "Turnout 3",
-      "index": 2
+      "invertFrog": true,
+      "name": "Turnout 2",
+      "index": 1
     },
     {
       "type": "servo",
-      "pinA": 12,
+      "pinA": 5,
       "pinB": null,
       "pinC": null,
       "pinD": null,
-      "relayA": 14,
-      "relayB": 15,
+      "relayA": 12,
+      "relayB": 14,
       "relayC": null,
       "state": 0,
       "data": [
@@ -84,12 +67,33 @@
         20,
         0
       ],
+      "invertFrog": true,
+      "name": "Turnout 3",
+      "index": 2
+    },
+    {
+      "type": "servo",
+      "pinA": 6,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": 15,
+      "relayB": 16,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        80,
+        100,
+        20,
+        0
+      ],
+      "invertFrog": true,
       "name": "Turnout 4",
       "index": 3
     },
     {
       "type": "servo",
-      "pinA": 16,
+      "pinA": 7,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -103,6 +107,7 @@
         20,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 5",
       "index": 4
     },

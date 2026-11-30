@@ -25,6 +25,8 @@ def out(type_="notInUse", a=None, b=None, c=None, d=None, ra=None, rb=None, rc=N
         state=0, lamps=None, effect=None):
     o = {"type": type_, "pinA": a, "pinB": b, "pinC": c, "pinD": d,
          "relayA": ra, "relayB": rb, "relayC": rc, "state": state, "data": list(data)}
+    if ra is not None or rb is not None or rc is not None:
+        o["invertFrog"] = True      # the common blue relay modules switch on LOW
     if lamps:
         o["lampColors"] = list(lamps)
     if effect:
@@ -92,14 +94,15 @@ save("relay-decoder-16.json", board("Relays 16",
 save("servo-decoder-16.json", board("Servos 16",
      [out("servo", PINS[k], data=SERVO, name=f"Turnout {k + 1}") for k in range(16)], dcc_inputs(16)))
 
-# 8 servos, each followed by its unifrog relay: servo P1, relay P2, servo P3, relay P4, ...
+# Frog relays sit on following pins after the turnouts, so one relay module takes one row of the TTL header.
+# 8 servos on P1-P8, their unifrog relays on P9-P16 (an 8-channel relay module)
 save("servo-decoder-8-unifrog.json", board("Servos unifrog",
-     [out("servo", PINS[2 * k], rc=PINS[2 * k + 1], data=SERVO, name=f"Turnout {k + 1}") for k in range(8)],
+     [out("servo", PINS[k], rc=PINS[8 + k], data=SERVO, name=f"Turnout {k + 1}") for k in range(8)],
      dcc_inputs(8)))
 
-# 5 servos with electrofrog relays: servo, relay A, relay B on following pins; P16 not in use
+# 5 servos on P1-P5, electrofrog relays A and B on P6-P15 (an 8- and a 2-channel module); P16 not in use
 save("servo-decoder-5-electrofrog.json", board("Servos electro",
-     [out("servo", PINS[3 * k], ra=PINS[3 * k + 1], rb=PINS[3 * k + 2], data=SERVO, name=f"Turnout {k + 1}")
+     [out("servo", PINS[k], ra=PINS[5 + 2 * k], rb=PINS[6 + 2 * k], data=SERVO, name=f"Turnout {k + 1}")
       for k in range(5)], dcc_inputs(5)))
 
 # 8 coil turnouts (two coils, short pulse)
@@ -112,14 +115,14 @@ save("mp1-decoder-8.json", board("MP1 8",
      [out("doubleSteady", PINS[2 * k], PINS[2 * k + 1], name=f"Turnout {k + 1} (MP1)") for k in range(8)],
      dcc_inputs(8)))
 
-# 4 coil turnouts with electrofrog relays: coil A, coil B, relay A, relay B
+# 4 coil turnouts on P1-P8 (coil A, coil B), electrofrog relays A and B on P9-P16 (an 8-channel module)
 save("coil-decoder-4-electrofrog.json", board("Coils electro",
-     [out("doublePulse", PINS[4 * k], PINS[4 * k + 1], ra=PINS[4 * k + 2], rb=PINS[4 * k + 3], data=COIL,
+     [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], ra=PINS[8 + 2 * k], rb=PINS[9 + 2 * k], data=COIL,
           name=f"Turnout {k + 1}") for k in range(4)], dcc_inputs(4)))
 
-# 5 coil turnouts with a unifrog relay: coil A, coil B, relay; P16 not in use
+# 5 coil turnouts on P1-P10, unifrog relays on P11-P15 (an 8-channel module, 5 used); P16 not in use
 save("coil-decoder-5-unifrog.json", board("Coils unifrog",
-     [out("doublePulse", PINS[3 * k], PINS[3 * k + 1], rc=PINS[3 * k + 2], data=COIL, name=f"Turnout {k + 1}")
+     [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], rc=PINS[10 + k], data=COIL, name=f"Turnout {k + 1}")
       for k in range(5)], dcc_inputs(5)))
 
 # ── Light signals: a normal turnout command gives red (curved) or green (straight), DCC extended any aspect ──
@@ -299,8 +302,8 @@ save("block-signals-semaphore.json", board("Semaphores", outs, detectors(PINS[8:
 
 # ── A bit of everything: turnouts, a signal, a lamp and a crane, with two routes ───────────────────────────
 save("routes-demo.json", board("Routes demo",
-     [out("servo", 3, ra=4, rb=5, data=(70, 110, 20, 0), name="Turnout 1 (electrofrog)"),
-      out("servo", 6, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),
+     [out("servo", 3, ra=5, rb=6, data=(70, 110, 20, 0), name="Turnout 1 (electrofrog)"),    # relays P3-P5:
+      out("servo", 4, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),         # one 4-channel module
       out("doublePulse", 8, 9, data=COIL, name="Turnout 3 (coils)"),
       out("doublePulse", 10, 11, data=COIL, name="Turnout 4 (coils)"),
       out("fourToneSignal", 14, None, None, 15, data=(LAMP_D, 10, 0, 0), lamps=COLORS, name="Entry signal"),

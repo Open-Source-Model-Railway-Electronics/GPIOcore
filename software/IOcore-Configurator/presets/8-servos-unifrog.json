@@ -24,9 +24,10 @@
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 4,
+      "relayC": 11,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -36,15 +37,16 @@
         0
       ],
       "index": 1,
-      "pinA": 5,
+      "pinA": 4,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 6,
+      "relayC": 12,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -54,15 +56,16 @@
         0
       ],
       "index": 2,
-      "pinA": 7,
+      "pinA": 5,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 8,
+      "relayC": 14,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -72,15 +75,16 @@
         0
       ],
       "index": 3,
-      "pinA": 9,
+      "pinA": 6,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 10,
+      "relayC": 15,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -90,15 +94,16 @@
         0
       ],
       "index": 4,
-      "pinA": 11,
+      "pinA": 7,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 12,
+      "relayC": 16,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -108,15 +113,16 @@
         0
       ],
       "index": 5,
-      "pinA": 14,
+      "pinA": 8,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 15,
+      "relayC": 17,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -126,15 +132,16 @@
         0
       ],
       "index": 6,
-      "pinA": 16,
+      "pinA": 9,
       "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": 17,
+      "relayC": 18,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [
@@ -144,7 +151,7 @@
         0
       ],
       "index": 7,
-      "pinA": 18,
+      "pinA": 10,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -152,7 +159,8 @@
       "relayB": null,
       "relayC": 19,
       "state": 0,
-      "type": "servo"
+      "type": "servo",
+      "invertFrog": true
     },
     {
       "data": [

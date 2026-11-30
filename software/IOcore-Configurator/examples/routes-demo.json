@@ -17,8 +17,8 @@
       "pinB": null,
       "pinC": null,
       "pinD": null,
-      "relayA": 4,
-      "relayB": 5,
+      "relayA": 5,
+      "relayB": 6,
       "relayC": null,
       "state": 0,
       "data": [
@@ -27,12 +27,13 @@
         20,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 1 (electrofrog)",
       "index": 0
     },
     {
       "type": "servo",
-      "pinA": 6,
+      "pinA": 4,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -46,6 +47,7 @@
         15,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 2 (unifrog)",
       "index": 1
     },

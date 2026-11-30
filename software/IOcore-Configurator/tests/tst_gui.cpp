@@ -307,16 +307,17 @@ private slots:
         ConnectionView *view = startDemo(w);      // read all
         QTest::qWaitFor([link] { return !link->isBusy(); }, 8000);
         QCOMPARE(int(view->board().outputs[2].type), int(ServoType));
-        QCOMPARE(view->board().outputs[2].pinA, quint8(9));
-        // Before the preset output 6 used D9; now only output 2 does
+        QCOMPARE(view->board().outputs[2].pinA, quint8(5));
+        QCOMPARE(view->board().outputs[0].relayB, quint8(9));
+        // Before the preset output 6 used D9; now only the relay of output 0 does
         QVERIFY(!view->outputConflictShown(2));
         QVERIFY(!view->outputConflictShown(0));
 
-        // Giving D9 to output 3 takes it from output 2: no conflict, output 2 keeps its type without the pin
+        // Giving D5 to output 3 takes it from output 2: no conflict, output 2 keeps its type without the pin
         auto *ed = w.findChild<OutputEditor *>();
         OutputConfig c = ed->config();
         c.type = SingleSteady;
-        c.pinA = 9;
+        c.pinA = 5;
         emit ed->changed(3, c);
         QVERIFY(!view->outputConflictShown(3));
         QCOMPARE(int(view->board().outputs[2].type), int(ServoType));

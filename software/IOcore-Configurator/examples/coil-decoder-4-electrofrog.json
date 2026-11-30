@@ -17,8 +17,8 @@
       "pinB": 4,
       "pinC": null,
       "pinD": null,
-      "relayA": 5,
-      "relayB": 6,
+      "relayA": 11,
+      "relayB": 12,
       "relayC": null,
       "state": 0,
       "data": [
@@ -27,32 +27,14 @@
         0,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 1",
       "index": 0
     },
     {
       "type": "doublePulse",
-      "pinA": 7,
-      "pinB": 8,
-      "pinC": null,
-      "pinD": null,
-      "relayA": 9,
-      "relayB": 10,
-      "relayC": null,
-      "state": 0,
-      "data": [
-        20,
-        0,
-        0,
-        0
-      ],
-      "name": "Turnout 2",
-      "index": 1
-    },
-    {
-      "type": "doublePulse",
-      "pinA": 11,
-      "pinB": 12,
+      "pinA": 5,
+      "pinB": 6,
       "pinC": null,
       "pinD": null,
       "relayA": 14,
@@ -65,13 +47,34 @@
         0,
         0
       ],
+      "invertFrog": true,
+      "name": "Turnout 2",
+      "index": 1
+    },
+    {
+      "type": "doublePulse",
+      "pinA": 7,
+      "pinB": 8,
+      "pinC": null,
+      "pinD": null,
+      "relayA": 16,
+      "relayB": 17,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "invertFrog": true,
       "name": "Turnout 3",
       "index": 2
     },
     {
       "type": "doublePulse",
-      "pinA": 16,
-      "pinB": 17,
+      "pinA": 9,
+      "pinB": 10,
       "pinC": null,
       "pinD": null,
       "relayA": 18,
@@ -84,6 +87,7 @@
         0,
         0
       ],
+      "invertFrog": true,
       "name": "Turnout 4",
       "index": 3
     },
