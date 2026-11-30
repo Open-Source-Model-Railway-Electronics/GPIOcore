@@ -662,6 +662,92 @@ def relay_module(n):
     return s
 
 
+RAIL = '#495057'
+FROG = '#f08c00'
+GAP = '#e03131'
+
+
+def turnout(hand):
+    """Electrofrog turnout as track plan: points on the left, straight route to the right.
+
+    A = the stock rail of the straight side, B = the stock rail of the diverging side, Frog = the frog.
+    The inner rails from the points to the gaps (orange) have the frog polarity; red = insulated gaps.
+    Left-hand is the right-hand one mirrored top-bottom.
+    """
+    W, H = 270, 150
+    fy = (lambda y: y) if hand == 'right' else (lambda y: H - y)
+    P = lambda pts: [(x, fy(y)) for x, y in pts]
+    k = 55.0 / 170          # slope of the diverging route
+    div_out = lambda x: 70 + k * (x - 70)
+    div_in = lambda x: 50 + k * (x - 70)
+    note = ('Electrofrog: cut both inner rails after the frog (insulated joiners, red). Feed A and B like the plain '
+            'track. The frog must get the polarity of A or B with the turnout: a relay contact (COM = frog, '
+            'NO/NC = A/B) or the switch of a stall motor. Orange = rails with frog polarity.')
+    s = Shape('Turnout %s-hand (electrofrog)' % hand, W, H, note)
+    # sleepers: long ones under both routes
+    for x in range(26, 241, 11):
+        top, bot = 44, max(76, div_out(x) + 6)
+        s.line(P([(x, top), (x, bot)]), stroke='#dee2e6', sw=3)
+    # stock rails
+    s.line(P([(20, 50), (240, 50)]), stroke=RAIL, sw=3)
+    s.line(P([(20, 70), (70, 70), (240, div_out(240))]), stroke=RAIL, sw=3)
+    # inner rails with frog polarity (blades, closure rails, frog) up to the gaps
+    gx = 186
+    s.line(P([(78, 68), (gx - 3, 70)]), stroke=FROG, sw=3)
+    s.line(P([(72, 52), (gx - 3, div_in(gx - 3))]), stroke=FROG, sw=3)
+    # exit rails after the gaps
+    s.line(P([(gx + 3, 70), (240, 70)]), stroke=RAIL, sw=3)
+    s.line(P([(gx + 3, div_in(gx + 3)), (240, div_in(240))]), stroke=RAIL, sw=3)
+    # insulated gaps
+    for y in (70, div_in(gx)):
+        s.line(P([(gx - 1, y - 5), (gx - 1, y + 5)]), stroke=GAP, sw=2)
+        s.line(P([(gx + 1, y - 5), (gx + 1, y + 5)]), stroke=GAP, sw=2)
+    # feeders: A up from the straight stock rail, B down from the diverging stock rail, frog out to the right
+    top_side, bot_side = ('T', 'B') if hand == 'right' else ('B', 'T')
+    xf = 70 + 20 / k                       # where the inner rails cross
+    s.line(P([(30, 20), (30, 50)]), sw=1.5)
+    s.circle(30, fy(50), 3, fill=INK, stroke=INK)
+    s.pin('A', top_side, 30, '')
+    s.text(36, fy(12), 'A (straight side)', size=PIN_FONT)
+    s.line(P([(40, 70), (40, 130)]), sw=1.5)
+    s.circle(40, fy(70), 3, fill=INK, stroke=INK)
+    s.pin('B', bot_side, 40, '')
+    s.text(46, fy(138), 'B (diverging side)', size=PIN_FONT)
+    yf = 84
+    s.line(P([(xf, 70), (W - STUB, yf)]), stroke=FROG, sw=1.5)
+    s.circle(xf, fy(70), 3.5, fill=FROG, stroke=INK)
+    s.pin('Frog', 'R', fy(yf), '', colour=FROG)
+    s.text(W - 4, fy(yf) + (-9 if hand == 'right' else 9), 'frog', size=PIN_FONT, align='right', colour=FROG, bold=True)
+    return s
+
+
+LAMP = {'red': '#e03131', 'yellow': '#fab005', 'green': '#2f9e44'}
+
+
+def light_signal(title, lamps, note, head):
+    """Light signal with a common + and one wire per lamp.
+
+    lamps: (pin name, label, colour, (cx, cy)) - the lamp positions inside the head.
+    head: (x, y, w, h) of the black signal screen. The mast runs down from the head.
+    """
+    h = max(20 * (len(lamps) + 2), head[1] + head[3] + 40)
+    s = Shape(title, 200, h, note)
+    s.body(20, 0, 200, h)
+    hx, hy, hw, hh = head
+    s.line([(hx + hw / 2, hy + hh), (hx + hw / 2, h - 8)], stroke='#868e96', sw=4)
+    s.line([(hx + hw / 2 - 14, h - 8), (hx + hw / 2 + 14, h - 8)], stroke='#868e96', sw=3)
+    s.rect(hx, hy, hw, hh, fill='#212529', stroke=INK, sw=1.2, r=8)
+    s.pin('+', 'L', 20, '+ (common)', '#e03131')
+    for i, (name, label, colour, (cx, cy)) in enumerate(lamps):
+        s.circle(cx, cy, 6.5, fill=LAMP[colour], stroke='#000000', sw=1)
+        s.pin(name, 'L', 40 + 20 * i, label)
+    return s
+
+
+SIGNAL_NOTE = ('IOcore outputs switch to GND: use a signal with a common + (common anode) and one wire per lamp. '
+               'LEDs without a built-in resistor need one per lamp. ')
+
+
 def components():
     out = []
 
@@ -703,6 +789,30 @@ def components():
 
     # 5 V relay modules (blue SRD-05VDC-SL-C boards): 1, 2, 4 and 8 channels
     out += [relay_module(n) for n in (1, 2, 4, 8)]
+
+    # Turnouts (electrofrog): stock rails A and B and the frog
+    out += [turnout('right'), turnout('left')]
+
+    # Light signals: common + and one wire per lamp
+    out.append(light_signal('Signal NL (3 lamps)', [
+        ('green', 'green', 'green', (150, 28)),
+        ('yellow', 'yellow', 'yellow', (150, 48)),
+        ('red', 'red', 'red', (150, 68))],
+        SIGNAL_NOTE + 'Red is always at the bottom; on older signals yellow is at the top and green in the middle.',
+        (136, 14, 28, 68)))
+    out.append(light_signal('Main signal DE Hp0/Hp1 (red/green)', [
+        ('red', 'red', 'red', (160, 54)),
+        ('green', 'green', 'green', (146, 30))],
+        SIGNAL_NOTE + 'Hp 0 = red, Hp 1 = green. A signal with two red lamps: wire both reds to the red output.',
+        (132, 14, 42, 56)))
+    out.append(light_signal('Distant signal DE Vr (2 yellow, 2 green)', [
+        ('Y1', 'Y1 yellow, top', 'yellow', (164, 26)),
+        ('G1', 'G1 green, top', 'green', (164, 44)),
+        ('Y2', 'Y2 yellow, bottom', 'yellow', (144, 66)),
+        ('G2', 'G2 green, bottom', 'green', (144, 84))],
+        SIGNAL_NOTE + 'Two lamps rising to the right: Vr 0 = Y1 + Y2 (expect stop), Vr 1 = G1 + G2 (expect '
+        'proceed), Vr 2 = G1 + Y2 (expect slow). The lamp positions are drawn schematic.',
+        (132, 12, 46, 86)))
 
     # DFPlayer Mini
     s = Shape('DFPlayer Mini', 180, 100, 'Put 1 kOhm in series with RX')

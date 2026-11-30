@@ -1,7 +1,7 @@
 # Wiring diagrams
 
 A draw.io (diagrams.net) shape library for IOcore wiring diagrams: the boards as pictures with a connection
-point on every wiring pad, and the parts you connect to them (servo, relay modules, DFPlayer, motor driver, ...).
+point on every wiring pad, and the parts you connect to them (servo, relay modules, turnouts, signals, DFPlayer, motor driver, ...).
 
 | File | What it is |
 |---|---|
@@ -47,6 +47,12 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
   optocouplers. Left: the input header in board order (GND, IN1..INn, VCC) and, on the 4- and 8-channel boards,
   the JD-VCC / VCC / GND jumper header. Right: NO / COM / NC per channel, drawn in rest position (COM on NC).
   Most of these boards are active low (IN low = relay on); the shape tooltip has the JD-VCC jumper notes.
+- The turnouts (left- and right-hand, electrofrog) are drawn as track: **A** = stock rail on the straight side,
+  **B** = stock rail on the diverging side, **Frog** = the frog. Orange = the rails with frog polarity, red = the
+  insulated gaps after the frog. The frog gets A or B with the turnout (relay COM = frog, NO/NC = A/B).
+- The signals (Dutch 3-lamp, German main signal red/green, German distant signal with 2 yellow and 2 green lamps)
+  have a common **+** and one wire per lamp: IOcore outputs switch to GND, so use common-anode signals. The
+  distant signal shows Vr 0 = Y1 + Y2, Vr 1 = G1 + G2, Vr 2 = G1 + Y2.
 
 ## Save as `.drawio.svg`
 
