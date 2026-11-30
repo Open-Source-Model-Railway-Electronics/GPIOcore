@@ -25,7 +25,7 @@ Nagelopen op de netlist van het schema (30-11, 21:31) en de PCB (DRC met schema-
 | 7b | 6N137-ontkoppeling | **Open (Moet)**: geen 100 nF bij U1001. De dichtstbijzijnde op +5V (C302) zit 46 mm verderop. |
 | 7c | DCC-LED | LED en weerstand zijn weg van `/DCC`: **opgelost**. |
 | 8a | Link-RX | R705 4k7, R3101 470 Ω: **klaar**. |
-| 8b | Bluetooth | J2102 pin 4 = RX, pin 5 = TX (past op ZS-040): **klaar**. Een geplaatste module drijft RX direct; dan werkt de link-ingang niet. |
+| 8b | Bluetooth | J2102 pin 4 = RX, pin 5 = TX (past op ZS-040): **klaar**. Een geplaatste module drijft RX direct, en dan werkt de link-ingang niet. Dat is zo bedoeld: bluetooth is voor het configureren, en dan speel je niet. |
 | 8c | DFPlayer RX | R2501 1k in serie: **klaar**. |
 | 9 | ATmega-ontkoppeling | Open (Advies): nog één 100 nF (C202) voor VCC en AVCC, AREF los. |
 | 10 | USB-C | Niet gedaan (Optie). |
