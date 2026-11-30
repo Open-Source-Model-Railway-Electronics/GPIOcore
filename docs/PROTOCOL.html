@@ -86,7 +86,7 @@ checksum : XOR of command and all payload bytes</code></pre>
 <tr><td>3</td><td>double steady</td><td>A, B</td><td>–</td></tr>
 <tr><td>4</td><td>double pulse</td><td>A, B</td><td><code>uint32</code> LE pulse time × 10 ms</td></tr>
 <tr><td>5</td><td>double flashing</td><td>A, B</td><td><code>uint32</code> LE half period × 10 ms</td></tr>
-<tr><td>6</td><td>light effect</td><td>per effect</td><td><code>data[3]</code> = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A). Swing: on time = <code>data[0] | (data[1] &amp; 0x0F) &lt;&lt; 8</code>, pause = <code>data[1] &gt;&gt; 4 | data[2] &lt;&lt; 4</code>, 12 bits each × 10 ms; other effects: <code>data[0..2]</code> unused (0)</td></tr>
+<tr><td>6</td><td>light effect</td><td>per effect</td><td><code>data[3]</code> = effect: 0 swing light (A, B), 1 fireplace (A, B, PWM), 2 TL tube (A, PWM), 3 welder (A), 4 photographer (A). Swing: on time = `data[0] \</td><td>(data[1] &amp; 0x0F) &lt;&lt; 8<code>, pause = </code>data[1] &gt;&gt; 4 \</td><td>data[2] &lt;&lt; 4<code>, 12 bits each × 10 ms; other effects: </code>data[0..2]` unused (0)</td></tr>
 <tr><td>7</td><td>board link (TX)</td><td>A = D1 (fixed)</td><td><code>data[0]</code> = own address (0 = none), <code>data[1]</code> bit0 = extended; see §12</td></tr>
 <tr><td>8–9</td><td>free</td><td>–</td><td>not used (EEPROM layout 1 had fireplace, TL tube and welder here)</td></tr>
 <tr><td>10</td><td>4-aspect signal</td><td>A–D</td><td><code>data[0]</code> = aspect: bits 0–3 on, bits 4–7 flashing (set by DCC-ext or a route; the GUI leaves it as it is), <code>data[1]</code> = flashing frequency in 0.1 Hz, <code>data[2]</code>/<code>data[3]</code> unused (0)</td></tr>
@@ -117,7 +117,7 @@ checksum : XOR of command and all payload bytes</code></pre>
 <tr><td><code>pin</code></td><td>6</td><td>as for outputs; the firmware sets <code>INPUT_PULLUP</code> (button to GND). <b>Or an analog comparison</b>: <code>0x20 + 8 × mode + channel</code>, see below</td></tr>
 <tr><td><code>type</code></td><td>3</td><td>see below</td></tr>
 <tr><td><code>outputID</code></td><td>4</td><td>0–15: the output (direct)</td></tr>
-<tr><td><code>b6</code> (byte 6 of <code>1E</code>)</td><td>8</td><td><b>analog threshold / 4</b> for an analog <code>pin</code> code, otherwise 0xFF</td></tr>
+<tr><td><code>b6</code> (byte 6 of <code>1E</code>)</td><td>8</td><td><b>analog threshold / 4</b> for an analog <code>pin</code> code, <b>curve and dead zone × 2</b> for a follow input, otherwise 0xFF</td></tr>
 <tr><td><code>b7</code>–<code>b13</code></td><td>7 × 8</td><td>unused (0xFF)</td></tr>
 </tbody></table>
 <p>Routes are not part of <code>SET_INPUT_DATA</code>; they only travel through <code>GET_ROUTE</code> / <code>SET_ROUTE</code> (§4). <code>GET_INPUT_DATA</code> returns the same 14-byte layout.</p>
@@ -127,6 +127,8 @@ checksum : XOR of command and all payload bytes</code></pre>
 <tr><td>1 above</td><td>value &gt; threshold</td><td>value ≤ threshold − 20</td></tr>
 <tr><td>2 at</td><td>value − threshold between −10 and +10</td><td>outside that</td></tr>
 </tbody></table>
+<p><b>Follow inputs.</b> <code>pin</code> = <code>0x18 | channel</code> (A0–A7): every 50 ms the value goes, in proportion, to the output (<code>callbackFollow</code>): a PWM output takes 0–255 as its level (not stored), a servo goes to the same share between servoMin and servoMax at its speed, a board link sends the value on (<code>linkOutput</code>). Other output types ignore it. The stored 7-bit <code>level</code> (in <code>b6</code> as <code>level &lt;&lt; 1</code>) holds the curve in bits 0–1 (0 = whole range 0–1023, 1 = upper half 512–1023, 2 = lower half 511–0, 3 = distance from the middle) and a dead zone of <code>(level &gt;&gt; 2) × 8</code> counts (around the middle, or at 0 for the whole range). A value is sent when it moved 2 or more, or reached 0 or 255; the first sample after a (re)load always. DCC commands to a follow input are ignored; its <code>type</code> is LATCHING. (Mode 3 of the <code>0x20</code> code cannot be used: <code>0x3F</code> is "not used".)</p>
+<p>PWM: without a fade time a new level is written within 20 ms. Timer 2 runs at prescaler 256: D3 and D11 have PWM at 122 Hz; timer 0 (D5, D6, 976 Hz, <code>millis()</code> / <code>micros()</code> for DCC) and timer 1 (D9, D10, 490 Hz, the Servo library) are left alone.</p>
 <p>The firmware reads every 50 ms and counts a change only after two equal readings. "Pressed" works exactly like a button to GND (LOW): toggle switches when pressed, absolute follows (pressed = 0), all three route types start when pressed. The rules of the real pin apply to the channel (A7 = config button, A6 only on the Nano) and an analog code as an output gives <code>NACK 5</code>. Several analog inputs may share one channel (resistor ladder); a digital input or an output on that pin is a conflict.</p>
 <p>Input types:</p>
 <ul><li>
@@ -223,14 +225,16 @@ always: the board sends the <b>announce</b>, the <code>HELLO</code> reply (<code
 <p>The GUI then sends <code>REQ_VERSION</code> and <code>HELLO</code> as usual; with <code>HELLO</code> the session starts and the port stays open. Without <code>HELLO</code> within 5 s, D0/D1 become I/O again (when the configuration uses them), exactly as after start-up.</p>
 <p><b>The GUI.</b> When it gets no answer to <code>REQ_VERSION</code> or <code>HELLO</code> while connecting, it does not give up: it shows <i>"Waiting for the board — press its config button briefly (Nano)…"</i> and listens for up to 30 s (<code>DeviceLink::announceWaitMs</code>) for the announce. Then it continues with <code>REQ_VERSION</code> and <code>HELLO</code>. After 30 s it shows the "No IOcore board answered" message. Disconnect cancels the wait. This is what you need over Bluetooth: opening a Bluetooth COM port does not reset the board, so after 5 s its serial port is closed (when the configuration uses D0/D1).</p>
 <h2>4. Routes</h2>
-<h3>Step = 4 bytes</h3>
+<h3>Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)</h3>
 <pre><code>byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bits 6-7 reserved (0)
 byte 1 : value   raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
 byte 3 : bits 0-5 = wait time bits 8-13 | bits 6-7 reserved (0)
+byte 4 : extra   board link output: the target address 1-255 (0 = the output&#x27;s own address); otherwise 0
 wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before the next one</code></pre>
-<p>Example: output 13, aspect 200, wait time 1638.3 s → <code>1D C8 FF 3F</code>.</p>
+<p>Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → <code>1D C8 FF 3F 2A</code>.</p>
+<p>A <b>board link</b> step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4, raw = 1 an extended frame with that value.</p>
 <ul><li>
 <b>The GUI chooses the value kind per output type.</b> Turnouts, lights and relays get curved/straight.
  A 4-aspect signal gets an aspect number. A servo gets curved/straight <b>or</b> an angle, and may
@@ -238,9 +242,9 @@ wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before
 </li><li>
 <b>New steps</b> get a 0.3 s wait time.
 </li><li>
-<b>Timing off</b> (board setting, §9): on the wire a step stays 4 bytes, but the decoder stores
- only byte 0 and 1 (2 B per step) and after each step waits the fixed <code>delay</code> from the board settings.
- When read back, byte 2 and 3 are 0. The GUI hides the wait time column.
+<b>Timing off</b> (board setting, §9): on the wire a step stays 5 bytes, but the decoder stores
+ only byte 0, 1 and 4 (3 B per step) and after each step waits the fixed <code>delay</code> from the board settings.
+ When read back, byte 2 and 3 are 0. The GUI hides the wait time column. Timing on: 5 B per step.
 </li><li>
 <b>The decoder executes a step like this:</b>
 </li></ul>
@@ -260,9 +264,9 @@ Without those 2 marked steps (another number, or steps without 0x20),
 For a direct input without own values the GUI sends an <b>empty route</b>, so that the slot is empty. The 2
  steps count towards the route pool. In the board file they are stored as <code>&quot;values&quot;: [ {value, raw}, {value, raw} ]</code>.
 </li></ul>
-<h3>Transfer in pieces of at most 7 steps</h3>
+<h3>Transfer in pieces of at most 5 steps</h3>
 <pre><code>GET_ROUTE  82 &lt;route&gt; &lt;first&gt;
-SET_ROUTE  8F &lt;len = 4 + 4n&gt; &lt;route&gt; &lt;total&gt; &lt;first&gt; &lt;step ...&gt;     (also the reply to GET_ROUTE)</code></pre>
+SET_ROUTE  8F &lt;len = 4 + 5n&gt; &lt;route&gt; &lt;total&gt; &lt;first&gt; &lt;step ...&gt;     (also the reply to GET_ROUTE)</code></pre>
 <ul><li>
 A route of 16 steps goes in three messages: 7 + 7 + 2. An empty route is one message with
  <code>total = 0</code>.
@@ -331,7 +335,7 @@ delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3
 <b>Recorder.</b> Removed on 2026-11-16 (it needed an external I2C EEPROM on A4/A5, ±4.6 KB flash and ±250 B RAM).
  A4/A5 are always normal pins.
 </li><li>
-<b>Switching timing on/off.</b> The decoder converts the stored routes (2 ↔ 4 B per step). If it does not fit
+<b>Switching timing on/off.</b> The decoder converts the stored routes (3 ↔ 5 B per step). If it does not fit
  (timing on with too many steps), the answer is <code>NACK 4</code> and the old setting stays.
 </li><li>
 <b>Interlocking.</b> A route that is refused by interlocking is ignored (not put in a
@@ -358,6 +362,7 @@ delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3
  serial window.
 </li></ul>
 <h2>10. Config button (D2, before: A7), config LED (D13) and teaching servos (firmware, 2026-11-13)</h2>
+<p><b>Since 2026-11-20 the button is on D2</b>, the DCC input: a button to GND holds D2 LOW, DCC changes the level every 58-116 µs. The firmware counts a press when D2 is LOW for 1 ms without one HIGH sample (sampled every 50 ms). A7 is a normal analog input again (Nano). Where this section says A7, read D2.</p>
 <ul><li>
 <b>A7</b> = config button: push button to GND, with an <b>external</b> 10 kΩ pull-up to 5 V (A7 has no internal
  pull-up). The firmware reads it with <code>analogRead()</code> with hysteresis: pressed below 200, released above 800.
@@ -405,5 +410,6 @@ check  = start ^ address ^ value          (XOR)
 basic    : value = position, 1 = straight, 0 = curved   -&gt; runs as a DCC accessory command for &lt;address&gt;
 extended : value 0-255 (angle, aspect, PWM, track)    -&gt; runs as a DCC extended command for &lt;address&gt;</code></pre>
 <p>Address 0 is not used. A board that receives a valid frame on RX (D0) <b>first passes it on</b> on TX (D1) with <code>hops - 1</code> (not when hops is 0), then runs it like the same DCC command from the track: every input with that DCC address reacts as usual. A board in a chain therefore needs no setting; a ring of boards stops after 15 hops.</p>
-<p><b>Board link output</b> (type 7, pin A = D1): <code>data[0]</code> = its own address (0 = none), <code>data[1]</code> bit0 = extended. On / off sends its own address (if any) with 0/1. A value (route step, custom value, DCC extended): basic = bits 0-6 address (1-127), bit 7 straight; extended = that value to its own address. Each frame sent is also reported as <code>OUTPUT_EVENT</code> state 2. With the GUI connected the UART is the GUI's: nothing is sent or received on the link.</p>
+<p><b>Board link output</b> (type 7, pin A = D1): <code>data[0]</code> = its own address (0 = none). A route step or custom value has the target address in its extra byte (§4, byte 4; 0 = the own address): curved / straight sends a basic frame, a raw value an extended frame. Switched on / off directly (toggle, absolute, DCC) it sends a basic frame to its own address, if it has one. One link output can so reach every address, basic and extended.</p>
+<p>Each frame sent is also reported as <code>OUTPUT_EVENT</code> state 2 with the value. With the GUI connected the UART is the GUI's: nothing is sent or received on the link.</p>
 </body></html>

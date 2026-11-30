@@ -152,7 +152,7 @@ PWM pins are D3, D5, D6, D9, D10 and D11. D9/D10 do no PWM as long as a servo ou
 | `pin` | 6 | as for outputs; the firmware sets `INPUT_PULLUP` (button to GND). **Or an analog comparison**: `0x20 + 8 × mode + channel`, see below |
 | `type` | 3 | see below |
 | `outputID` | 4 | 0–15: the output (direct) |
-| `b6` (byte 6 of `1E`) | 8 | **analog threshold / 4** for an analog `pin` code, otherwise 0xFF |
+| `b6` (byte 6 of `1E`) | 8 | **analog threshold / 4** for an analog `pin` code, **curve and dead zone × 2** for a follow input, otherwise 0xFF |
 | `b7`–`b13` | 7 × 8 | unused (0xFF) |
 
 Routes are not part of `SET_INPUT_DATA`; they only travel through `GET_ROUTE` / `SET_ROUTE` (§4). `GET_INPUT_DATA`
@@ -169,6 +169,19 @@ it from there, `GET_INPUT_DATA` puts it back there (only for an analog input; ot
 | 0 below | value < threshold | value ≥ threshold + 20 |
 | 1 above | value > threshold | value ≤ threshold − 20 |
 | 2 at | value − threshold between −10 and +10 | outside that |
+
+**Follow inputs.** `pin` = `0x18 | channel` (A0–A7): every 50 ms the value goes, in proportion, to the output
+(`callbackFollow`): a PWM output takes 0–255 as its level (not stored), a servo goes to the same share between
+servoMin and servoMax at its speed, a board link sends the value on (`linkOutput`). Other output types ignore it.
+The stored 7-bit `level` (in `b6` as `level << 1`) holds the curve in bits 0–1 (0 = whole range 0–1023,
+1 = upper half 512–1023, 2 = lower half 511–0, 3 = distance from the middle) and a dead zone of
+`(level >> 2) × 8` counts (around the middle, or at 0 for the whole range). A value is sent when it moved
+2 or more, or reached 0 or 255; the first sample after a (re)load always. DCC commands to a follow input are
+ignored; its `type` is LATCHING. (Mode 3 of the `0x20` code cannot be used: `0x3F` is "not used".)
+
+PWM: without a fade time a new level is written within 20 ms. Timer 2 runs at prescaler 256: D3 and D11 have
+PWM at 122 Hz; timer 0 (D5, D6, 976 Hz, `millis()` / `micros()` for DCC) and timer 1 (D9, D10, 490 Hz, the
+Servo library) are left alone.
 
 The firmware reads every 50 ms and counts a change only after two equal readings. "Pressed" works exactly
 like a button to GND (LOW): toggle switches when pressed, absolute follows (pressed = 0), all three

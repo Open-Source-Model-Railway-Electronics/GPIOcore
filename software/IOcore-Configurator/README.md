@@ -107,7 +107,15 @@ IOcoreGUI --port COM5                 connect at start
 IOcoreGUI --open examples/routes-demo.json --demo
 IOcoreGUI --demo --preset 16-servos --screenshot out.png --tab outputs --select 1   (tab: outputs, inputs)
 IOcoreGUI --size 1680x900 --theme dark --lang nl     (--lang: a translation for this run, e.g. screenshots)
+IOcoreGUI --open examples/joystick-motor-servo.json --screenshot in.png --part inputs --tab inputs --crop 0,0,500,500
+IOcoreGUI --screenshot file.png --part menu:File      (--part: window, inputs, outputs, view, toolbar, menu:<title>)
+IOcoreGUI --screenshot bs.png --part dialog --action "Board settings"   (the dialog of a menu action)
 ```
+
+With `--screenshot` the program uses fresh settings of its own (`--level beginner|advanced|expert`), so your
+settings stay as they are; without `--demo` / `--port` it takes the picture offline, in Configure mode.
+`--preset` also takes a board file. `python scripts/make_screenshots.py <IOcoreGUI.exe>` remakes the pictures in
+`docs/images`.
 
 **Inputs and pins:** the pins are `INPUT_PULLUP`, a button or contact goes to GND (pressed = low).
 *Toggle* switches when pressed, *Absolute* follows the level, a *Route* starts when pressed or on a DCC

@@ -7,11 +7,18 @@ With it an Arduino Nano, a DCCnext or an IOcore board can do almost anything on 
 lamp to servos and complete routes. There are light effects, signals that need no settings, sound, and an
 automatic block system that can be functional or just for show.
 
-Everything comes down to two things: **inputs** and **outputs**.
+Everything is one chain: **trigger → input → output → actuator**.
 
-- An **input** is something that you or a train does: a DCC command, a push on a button, a train on a sensor.
-- An **output** is something that moves, lights up or makes a sound: signals, lamps, decouplers, turnout
-  motors, LED strips... you name it.
+| | What it is | Examples |
+|---|---|---|
+| **Trigger** | something that happens | a DCC command, a push on a button, a train on a sensor, a turn of a knob or a joystick |
+| **Input** | the board notices the trigger and decides what to do | toggle, follow the level, start a route, follow a knob |
+| **Output** | the board switches one or more pins in the right way | on / off, a pulse, flashing, a servo movement, a PWM level |
+| **Actuator** | the thing on your layout that does the work | turnout coils, motors, servos, lamps, relays, a loudspeaker |
+
+So: you press a button (trigger), input 1 sees it and toggles output 3 (input), output 3 moves its servo
+(output), and the turnout goes over (actuator). In the program you set up the middle two: the inputs and the
+outputs.
 
 # About this manual
 
@@ -252,16 +259,28 @@ The config button is a push button from **D2** (the DCC input) to GND.
 
 ## PWM
 
-The board has 6 PWM pins. PWM makes a lamp or LED strip dim, for example for day and night.
+The board has 6 PWM pins. PWM makes a lamp or LED strip dim, for example for day and night. Through a motor
+driver (an H-bridge) PWM also sets the speed of a motor.
 
-You set the brightness with DCC extended commands or a route. The **fade time** is the time a change from 0 to
-255 takes, so the light changes slowly.
+You set the level with DCC extended commands, a route, or a **knob or joystick** (a *follow* input, see
+*Inputs*). The **fade time** is the time a change from 0 to 255 takes, so a light changes slowly and a motor
+speeds up and slows down gently.
 
 ![](./images/PWM.png)
 
 **Note 1:** as soon as you use a servo, D9 and D10 (P7 and P8 on a DCCnext) can no longer do PWM.
 
 **Note 2:** only pins marked with **~ PWM** can be used.
+
+**Note 3:** the pins do not all switch equally fast:
+
+| Pins | PWM frequency | Good for |
+|---|---|---|
+| D3, D11 | 122 Hz | small motors: more pull at low speed |
+| D5, D6 | 976 Hz | lamps, LED strips |
+| D9, D10 | 490 Hz | lamps (not with a servo in use) |
+
+Below about 100 Hz a lamp flickers; 122 Hz is just above that, but a phone camera may show stripes.
 
 ## Sound effect
 
@@ -314,6 +333,47 @@ Calculating the right value is not always easy, so the program shows the live va
 the current value becomes the threshold.
 
 ![](./images/analogInputs.png)
+
+### Follow: a knob or a joystick
+
+The fourth way to read an analog pin is **Analog — follow (potentiometer, joystick)**. The input does not
+switch: it passes the voltage on to its output, every 50 ms and in proportion.
+
+![](./images/follow-input.png)
+
+- A **PWM** output gets 0–255: the speed of a motor, the brightness of a lamp.
+- A **servo** goes to the same part of the way between its two positions, at its own speed.
+- A **board link** sends the value on, so a joystick on one board drives a motor or servo on another one.
+- Other outputs ignore a follow input.
+
+**Follow** sets which part of the knob counts, and a **dead zone**:
+
+| Follow | 0 … middle (512) … 1023 gives |
+|---|---|
+| Whole range | 0 … 128 … 255 |
+| Upper half | 0 in the lower half, then 0 → 255 from the middle up |
+| Lower half | 255 → 0 down to the middle, 0 in the upper half |
+| Both halves | 255 … 0 … 255: the distance from the middle |
+
+The dead zone is a band around the middle (for *whole range*: at 0) where the output stays 0, so a joystick
+that springs back to the middle really stops.
+
+**A joystick drives a motor** (example *joystick-motor-servo*): a motor driver with two inputs (IN1, IN2) on
+D3 and D11. Two follow inputs on the same pin A6: *upper half* → the output on IN1, *lower half* → the output
+on IN2. Joystick forward: the motor runs one way; back: the other way; in the middle: stop. A fade time on the
+outputs makes it start and stop gently. The second axis on A7 drives a crane servo with *whole range*.
+
+![](./images/joystick-canvas.png)
+
+With a reversing relay instead: one PWM output with *both halves*, and an **Analog — above a value** input
+(threshold 512) on the same pin that switches the relay.
+
+**Good to know**
+
+- Wire a knob with **three wires**: the ends to 5 V and GND, the wiper to the pin.
+- The pull-up resistor on the pin bends the curve a little in the middle. A knob of **1–2 kΩ** stays almost
+  straight; with a 10 kΩ joystick, make the dead zone larger or use a small op-amp buffer.
+- DCC commands to a follow input are ignored: the knob decides.
 
 ## Direct control
 
@@ -455,7 +515,7 @@ connected these two pins belong to the USB connection.
 
 ## Block signals
 
-<!-- Draft from the old README: rework with your screenshots -->
+![](./images/blockSignals_explained.png)
 
 A **Block signal** output sets its own aspect from track occupancy, without DCC or a route. You choose:
 
@@ -494,6 +554,7 @@ with D0 / D1 (see *TX link*) or through an optocoupler to a free pin, as a Senso
 | Servos twitch or the Nano restarts | Give the servos their own 5 V supply and connect its GND to the GND of the board. |
 | A coil turnout doesn't throw | Make the pulse longer (start at 200 ms); check the coil supply and the driver. |
 | No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`) and the 1 kΩ resistor. |
+| The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |
 | The board link does nothing | It only works without a PC connected. Check TX → RX, the common GND, and the DCC addresses on the receiving board. |
 | After a firmware update the board is empty | A new firmware can reset the settings. Open your board file and click **Write all**. |

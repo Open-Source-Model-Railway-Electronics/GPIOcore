@@ -21,6 +21,8 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
   crossing, a crane.
 - **Sound:** plays MP3 files (bell, announcement, whistle) with a DFPlayer Mini.
 - **Sensors:** light sensors, reed switches, or many buttons on one analog pin.
+- **Knobs and joysticks:** a potentiometer drives a motor (through an H-bridge), a lamp or a servo in
+  proportion.
 - **Boards together:** one board with the buttons, more boards with the turnouts, linked with one wire.
 - **With or without DCC:** works with a DCC command station, or with only buttons and sensors.
 

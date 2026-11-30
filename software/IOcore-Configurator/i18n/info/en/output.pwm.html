@@ -10,3 +10,7 @@ route step or a DCC extended command. At power-up the output fades in from dark.
 <p><b>Example — day and night:</b> an absolute input (a switch, or a DCC address) with <b>Custom values</b>
 off = 0 and on = 255, and a fade time of 60 s. Switching to night dims the lights in one minute;
 switching back brings the day in just as slowly.</p>
+<p><b>Knob or joystick:</b> an input with <b>Read as → Analog — follow</b> sets the level of this output
+in proportion, every 50 ms (not stored). With a motor driver this sets the speed of a motor.</p>
+<p><b>PWM frequency:</b> D3 and D11 run at 122 Hz (more pull for small motors at low speed), D5 and D6 at
+976 Hz, D9 and D10 at 490 Hz (no PWM there once a servo is in use).</p>

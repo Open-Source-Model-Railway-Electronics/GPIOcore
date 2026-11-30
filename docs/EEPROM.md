@@ -32,7 +32,8 @@ Pin numbers: 0–13 = D0–D13, 14–19 = A0–A5, 20–21 = A6–A7, 63 (0x3F) 
 
 Bit stream starting at bit 0 of byte 0: `address` bits 0–11 (0xFFF = none), `pin` 12–17, `type` 18–20,
 `outputID` 21–24, `level` 25–31. `pin` is a pin number or an analog comparison
-`0x20 | mode << 3 | channel` (`PROTOCOL.md` §2.2); `level` = the analog threshold / 8 (0–127 → 0–1016), only
+`0x20 | mode << 3 | channel` or a follow input `0x18 | channel` (`PROTOCOL.md` §2.2); `level` = the analog
+threshold / 8 (0–127 → 0–1016), for a follow input the curve (bits 0–1) and the dead zone / 8 (bits 2–6); only
 used for an analog input. A `static_assert` keeps the record at 4 B.
 
 ### Route pool

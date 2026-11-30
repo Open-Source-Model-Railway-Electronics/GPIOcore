@@ -35,6 +35,7 @@ Open them with **File → Open example…**: change what you like and save under
 | `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 |
 | `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 |
 | `day-night-rgbw-sound` | RGBW strip: morning, day, evening, night with slow fades and a sound per part of the day; a 4-position switch on D4 / D7 / D8 / D10; any track 1–255 with DCC extended | 101–104, 105 ext. |
+| `joystick-motor-servo` | a joystick: A6 drives a motor through an H-bridge (forward on D3, reverse on D11), A7 a crane servo | – |
 | `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers; the bell stops when they are down | 50 |
 | `level-crossing-nl-aki` | NL AKI: red lights in turn and the bell, no barriers | 51 |
 | `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 |
@@ -485,3 +486,28 @@ it is free. A combined post with a main arm and a distant arm uses two servos.
 **In the program:** output type **Servo**, set the stop and clear positions as *curved* and *straight*,
 then tick **Follows a detector** and choose the Sensor input. Use **Swap** if your arm works the other way.
 The arm moves at the servo's own speed.
+
+---
+
+## 19. A joystick drives a motor and a crane
+
+**What it does:** a joystick moves a crane: one axis turns its motor forwards and backwards, the other axis
+lifts the arm (a servo). In the middle the motor stops.
+
+**You need:** a joystick module (two potentiometers), a small motor driver with two inputs (for example a
+DRV8871 module), a servo.
+
+**Wiring:** joystick X → A6, Y → A7, its + and − to 5 V and GND. Motor driver IN1 → D3, IN2 → D11, its motor
+supply from your own power supply, GND to the GND of the board. Servo signal → D9.
+
+**In the program:** open the example `joystick-motor-servo`, or:
+
+1. Two **PWM** outputs on D3 and D11, fade time 1 s; one **Servo** output on D9.
+2. Three inputs, **Read as → Analog — follow**:
+   - A6, *Upper half*, dead zone 40 → the output on D3;
+   - A6, *Lower half*, dead zone 40 → the output on D11;
+   - A7, *Whole range* → the servo.
+3. Try it in **Simulate**: click the input and move the slider.
+
+**Tip:** D3 and D11 run at 122 Hz, which gives a small motor more pull at low speed. Does the motor creep with
+the joystick in the middle? Make the dead zone larger.
