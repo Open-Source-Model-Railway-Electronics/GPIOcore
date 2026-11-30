@@ -500,6 +500,24 @@ class Shape:
             self.text(pos, self.h - STUB - 3, lab, align='center', valign='bottom')
             self.pins.append((name, pos, self.h))
 
+    def mirrored(self, title=None):
+        """A left-right mirrored copy (text stays readable), e.g. a turnout with the points on the right."""
+        m = Shape(title or self.title, self.w, self.h, self.note)
+        W = self.w
+        flip = {'left': 'right', 'right': 'left', 'center': 'center'}
+        for op in self.ops:
+            k = op[0]
+            if k == 'rect':
+                m.ops.append((k, W - op[1] - op[3]) + op[2:])
+            elif k == 'poly':
+                m.ops.append((k, [(W - x, y) for x, y in op[1]]) + op[2:])
+            elif k == 'ellipse':
+                m.ops.append((k, W - op[1]) + op[2:])
+            else:
+                m.ops.append((k, W - op[1], op[2], op[3], op[4], flip[op[5]]) + op[6:])
+        m.pins = [(n, W - x, y) for n, x, y in self.pins]
+        return m
+
     # output -------------------------------------------------------------
     def stencil(self):
         x = ['<shape name="%s" w="%s" h="%s" aspect="fixed" strokewidth="inherit">' % (
@@ -667,14 +685,15 @@ FROG = '#f08c00'
 GAP = '#e03131'
 
 
-def turnout(hand):
+def turnout(hand, wired_left=False):
     """Electrofrog turnout as track plan: points on the left, straight route to the right.
 
     A = the stock rail of the straight side, B = the stock rail of the diverging side, Frog = the frog.
     The inner rails from the points to the gaps (orange) have the frog polarity; red = insulated gaps.
-    Left-hand is the right-hand one mirrored top-bottom.
+    Left-hand is the right-hand one mirrored top-bottom. wired_left: all three feeders end on the left side
+    (A, B, frog from top to bottom), for wiring diagrams; the frog wire runs under the track.
     """
-    W, H = 270, 150
+    W, H = 270, (165 if wired_left else 150)
     fy = (lambda y: y) if hand == 'right' else (lambda y: H - y)
     P = lambda pts: [(x, fy(y)) for x, y in pts]
     k = 55.0 / 170          # slope of the diverging route
@@ -683,7 +702,7 @@ def turnout(hand):
     note = ('Electrofrog: cut both inner rails after the frog (insulated joiners, red). Feed A and B like the plain '
             'track. The frog must get the polarity of A or B with the turnout: a relay contact (COM = frog, '
             'NO/NC = A/B) or the switch of a stall motor. Orange = rails with frog polarity.')
-    s = Shape('Turnout %s-hand (electrofrog)' % hand, W, H, note)
+    s = Shape('Turnout %s-hand (electrofrog)%s' % (hand, ' wired left' if wired_left else ''), W, H, note)
     # sleepers: long ones under both routes
     for x in range(26, 241, 11):
         top, bot = 44, max(76, div_out(x) + 6)
@@ -705,6 +724,18 @@ def turnout(hand):
     # feeders: A up from the straight stock rail, B down from the diverging stock rail, frog out to the right
     top_side, bot_side = ('T', 'B') if hand == 'right' else ('B', 'T')
     xf = 70 + 20 / k                       # where the inner rails cross
+    if wired_left:
+        s.line([(STUB, 20), (30, 20), (30, 50)], sw=1.5)
+        s.circle(30, 50, 3, fill=INK, stroke=INK)
+        s.pin('A', 'L', 20, 'A')
+        s.line([(STUB, 135), (40, 135), (40, 70)], sw=1.5)
+        s.circle(40, 70, 3, fill=INK, stroke=INK)
+        s.pin('B', 'L', 135, 'B')
+        s.line([(STUB, 150), (xf, 150), (xf, 70)], stroke=FROG, sw=1.5)
+        s.circle(xf, 70, 3.5, fill=FROG, stroke=INK)
+        s.pin('Frog', 'L', 150, '', colour=FROG)
+        s.text(STUB + 26, 158, 'frog', size=PIN_FONT, colour=FROG, bold=True)
+        return s
     s.line(P([(30, 20), (30, 50)]), sw=1.5)
     s.circle(30, fy(50), 3, fill=INK, stroke=INK)
     s.pin('A', top_side, 30, '')
@@ -721,7 +752,7 @@ def turnout(hand):
     return s
 
 
-LAMP = {'red': '#e03131', 'yellow': '#fab005', 'green': '#2f9e44'}
+LAMP = {'red': '#e03131', 'yellow': '#fab005', 'green': '#2f9e44', 'white': '#f8f9fa'}
 
 
 def light_signal(title, lamps, note, head):
@@ -813,6 +844,43 @@ def components():
         SIGNAL_NOTE + 'Two lamps rising to the right: Vr 0 = Y1 + Y2 (expect stop), Vr 1 = G1 + G2 (expect '
         'proceed), Vr 2 = G1 + Y2 (expect slow). The lamp positions are drawn schematic.',
         (132, 12, 46, 86)))
+    out.append(light_signal('Signal 2 lamps (green, yellow)', [
+        ('green', 'green', 'green', (150, 30)),
+        ('yellow', 'yellow', 'yellow', (150, 52))],
+        SIGNAL_NOTE + 'For example a distant signal: yellow = expect stop, green = expect proceed.',
+        (136, 14, 28, 52)))
+    out.append(light_signal('Signal 4 lamps (green, yellow, white, red)', [
+        ('green', 'green', 'green', (150, 28)),
+        ('yellow', 'yellow', 'yellow', (150, 48)),
+        ('white', 'white', 'white', (150, 68)),
+        ('red', 'red', 'red', (150, 88))],
+        SIGNAL_NOTE + 'The IOcore lamp order: A green, B yellow, C white, D red.',
+        (136, 14, 28, 88)))
+
+    # RGBW LED strip (12 V, common +)
+    s = Shape('RGBW LED strip (12 V)', 200, 120, 'Common + (12 V strips): + to VCC (+), R/G/B/W to four PWM outputs')
+    s.body(20, 0, 200, 120)
+    s.rect(110, 44, 76, 22, fill='#ffffff', stroke=INK, sw=1.2, r=2)
+    for i, c in enumerate(('#e03131', '#2f9e44', '#1971c2', '#f8f9fa')):
+        s.rect(115 + 18 * i, 49, 12, 12, fill=c, stroke=INK, sw=0.8)
+    for i, (n, lab) in enumerate((('+', '+ (12 V)'), ('R', 'R'), ('G', 'G'), ('B', 'B'), ('W', 'W'))):
+        s.pin(n, 'L', 20 + 20 * i, lab)
+    out.append(s)
+
+    # Rotary switch with 4 positions
+    s = Shape('Rotary switch (4 positions)', 140, 120, 'C = common (to GND); 1-4 = the positions')
+    s.body(0, 0, 120, 120)
+    s.circle(50, 60, 3, fill=INK)
+    for i in range(4):
+        y = 20 + 20 * i
+        s.circle(80, y + 20, 2, fill='#ffffff')
+        wire_to_icon(s, [(82, y + 20), (100, y + 20)])
+    s.line([(50, 60), (78, 41)], sw=1.5)
+    wire_to_icon(s, [(20, 60), (47, 60)])
+    s.pin('C', 'L', 60, 'C')
+    for i in range(4):
+        s.pin(str(i + 1), 'R', 40 + 20 * i, str(i + 1))
+    out.append(s)
 
     # DFPlayer Mini
     s = Shape('DFPlayer Mini', 180, 100, 'Put 1 kOhm in series with RX')
