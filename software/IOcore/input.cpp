@@ -202,12 +202,12 @@ uint8_t Input::movesTurnout()
 
 void Input::startRoute()
 {
-    if( settingOutputs )                    // already running: a repeating route stops, another one goes on
-    {
+    if( settingOutputs )                    // already running: it always finishes; a repeating route stops
+    {                                       // after this round (triggered once more: it goes on after all)
         uint8_t route = this - input, step[STEP_BYTES] ;
         if( !routeCount[ route ] ) return ;
         readStep( route, routeCount[ route ] - 1, step ) ;
-        if( step[0] & STEP_REPEAT ) settingOutputs = 0 ;
+        if( step[0] & STEP_REPEAT ) lastRound ^= 1 ;
         return ;
     }
 
@@ -222,6 +222,7 @@ void Input::startRoute()
     }
 
     settingOutputs = 1 ;
+    lastRound      = 0 ;
     index          = 0 ;
     outputTimer.PT = 1 ;                    // first step right away
 }
@@ -248,7 +249,7 @@ void Input::triggerOutputs()
             if( board.flags & BOARD_TIMING ) outputTimer.PT = ( ( (uint16_t)( step[3] & 0x3F ) << 8 ) | step[2] ) * 100UL ;
             else                             outputTimer.PT = board.delay * 100UL ;   // wait after this step, x 0.1 s
             index ++ ;
-            if( step[0] & STEP_REPEAT ) index = 0 ;   // a repeating route starts again
+            if( ( step[0] & STEP_REPEAT ) && !lastRound ) index = 0 ;   // a repeating route starts again
         }
         else
         {

@@ -54,6 +54,7 @@ private:
     uint8_t         state          : 1 ;
     uint8_t         dccSeen        : 1 ;   // lastDcc is valid (follow input: lastFollow has been sent)
     uint8_t         analogHit      : 1 ;   // analog condition in the previous sample
+    uint8_t         lastRound      : 1 ;   // repeating route: triggered again, stop after this round
     union {
         uint16_t    lastDcc ;              // millis() of the last accepted DCC command (lockout)
         uint8_t     lastFollow ;           // follow input (no DCC): the value sent last

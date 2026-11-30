@@ -1314,9 +1314,10 @@ private slots:
         };
         r.link->triggerInput(0, 1);
         QVERIFY(rises(4000) >= 3);                           // on, off, on, off, ... over and over
-        r.link->triggerInput(0, 1);                          // stop
-        QTest::qWait(300);
-        QCOMPARE(rises(2000), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(level(), 1, 2000);         // in the middle of a round (after 'on')
+        r.link->triggerInput(0, 1);                          // stop: this round is finished first
+        QTRY_COMPARE_WITH_TIMEOUT(level(), 0, 2000);         // its last step ran
+        QCOMPARE(rises(2000), 0);                            // and no new round
         QCOMPARE(r.errors, 0);
     }
 

@@ -302,9 +302,10 @@ void InputEditor::buildUi()
     addRow->addStretch();
     routeLay->addLayout(addRow);
     m_repeat = new QCheckBox(tr("Repeat: start again after the last step"));
-    m_repeat->setToolTip(tr("After the last step and its wait time the route starts again, until it is "
-                            "triggered again (button, DCC command). Set the wait after the last step for the "
-                            "pause between two rounds; that needs 'Own wait time per route step' in Board settings."));
+    m_repeat->setToolTip(tr("After the last step and its wait time the route starts again. Triggered again "
+                            "(button, DCC command), it finishes the round it is in and stops. Set the wait after "
+                            "the last step for the pause between two rounds; that needs 'Own wait time per route "
+                            "step' in Board settings."));
     routeLay->addWidget(m_repeat);
     connect(m_repeat, &QCheckBox::toggled, this, [this](bool on) {
         if (m_loading) return;
