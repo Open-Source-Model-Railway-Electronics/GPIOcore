@@ -933,6 +933,14 @@ private slots:
         QCOMPARE(view->board().outputs[1].pwmPartner(), -1);
     }
 
+    void servoBounceIsExpert()
+    {
+        OutputConfig arm; arm.type = ServoType; arm.pinA = 9; arm.data = { { 30, 120, 10, 0 } };
+        QCOMPARE(Ui::outputLevel(arm), int(Ui::Beginner));
+        arm.data[3] = 0x20;                                  // bounce at position 1
+        QCOMPARE(Ui::outputLevel(arm), int(Ui::Expert));
+    }
+
     void qrStructure()
     {
         const auto m = Qr::encode("http://192.168.178.23:8080/?t=ab12cd");

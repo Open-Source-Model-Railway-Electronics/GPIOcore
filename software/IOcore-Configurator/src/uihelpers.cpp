@@ -140,8 +140,8 @@ int outputLevel(const OutputConfig &c)
     int l = outputTypeLevel(c.type);
     if (info.relays && (c.relayA != PinNA || c.relayB != PinNA || c.relayC != PinNA))
         l = qMax(l, int(Advanced));                       // frog relays
-    if (c.type == ServoType && c.servoFollows() >= 0)
-        l = Expert;                                       // semaphore arm
+    if (c.type == ServoType && (c.servoFollows() >= 0 || c.servoBounce(0) || c.servoBounce(1)))
+        l = Expert;                                       // semaphore arm, bounce
     return l;
 }
 
@@ -182,6 +182,8 @@ QStringList levelFeatures(const BoardConfig &b, int above)
         }
         if (o.servoFollows() >= 0)
             add(Expert, QObject::tr("semaphore arms"));
+        if (o.servoBounce(0) || o.servoBounce(1))
+            add(Expert, QObject::tr("servo bounce"));
         if (outputTypeInfo(o).relays && (o.relayA != PinNA || o.relayB != PinNA || o.relayC != PinNA))
             add(Advanced, QObject::tr("frog relays"));
     }

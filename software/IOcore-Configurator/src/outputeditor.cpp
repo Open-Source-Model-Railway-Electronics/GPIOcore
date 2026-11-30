@@ -238,11 +238,14 @@ void OutputEditor::buildUi()
                              "semaphore arm that drops onto its stop."));
             connect(b, &QCheckBox::toggled, this, [this] { if (!m_loading) collect(); });
         }
-        auto *bounceRow = new QHBoxLayout;
+        m_bounceBox = new QWidget;
+        auto *bounceRow = new QHBoxLayout(m_bounceBox);
+        bounceRow->setContentsMargins(0, 0, 0, 0);
+        bounceRow->addWidget(new QLabel(tr("Bounce")));
         bounceRow->addWidget(m_bounce[0]);
         bounceRow->addWidget(m_bounce[1]);
         bounceRow->addStretch();
-        f->addRow(tr("Bounce"), bounceRow);
+        f->addRow(m_bounceBox);
         // semaphore arm: the board moves the servo itself when a detector reports its block occupied / free
         m_follow = new QCheckBox(tr("Follows a detector (semaphore arm)"));
         f->addRow(m_follow);
@@ -685,6 +688,7 @@ void OutputEditor::updateVisibility()
     m_params->setCurrentIndex(page);
     m_paramBox->setVisible(page != PageNone);
     m_follow->setVisible(shown >= Ui::Expert);
+    m_bounceBox->setVisible(shown >= Ui::Expert);
     m_followBox->setVisible(m_cfg.servoFollows() >= 0 && shown >= Ui::Expert);
     for (int k = 0; k < 3; ++k)
         m_blockText[k]->setText(Ui::aspectText(m_cfg.data[k]));
