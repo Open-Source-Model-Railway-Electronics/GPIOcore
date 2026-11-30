@@ -8,11 +8,11 @@ Legenda: **Moet** = stuk of buiten spec, **Advies** = verstandig, **Optie** = al
 
 ## Stand 2026-11-30 (gerouteerd board)
 
-Nagelopen op de netlist van het schema (30-11, 21:31) en de PCB (DRC met schema-pariteit via `kicad-cli`).
+Nagelopen op de netlist van het schema (30-11, 21:31; punt 1, 7b en 11 opnieuw om 21:52) en de PCB (DRC met schema-pariteit via `kicad-cli`).
 
 | # | Wat | Stand |
 |---|---|---|
-| 1 | EEPROM | U801 24LC256 op +5V, A0–A2/WP aan GND, C801 100 nF, JP201/JP202 standaard open: **klaar**. **Open: de 2 × 4k7 pull-up aan de EEPROM-kant ontbreekt** (net `/atmega/SDA` en `/atmega/SCL` hebben alleen de jumper en U801). Met de jumpers dicht staat de bus in rust op ~3,6 V, terwijl ≥ 3,5 V nodig is. |
+| 1 | EEPROM | U801 24LC256 op +5V, A0–A2/WP aan GND, C801 100 nF, JP201/JP202 standaard open, R205/R206 4k7 pull-up naar +5V aan de EEPROM-kant: **klaar**. |
 | 2 | Basisweerstand 47k | Open: alle 17 nog 10k (Advies). |
 | 3 | Bulk-elco VCC | C1102 470 µF 35 V (C3350): **klaar**. Hij zit bij de POW-ingang (189, 85), niet bij de uitgangsklemmen onderaan. Dat werkt; korter is beter (Advies). TVS/PTC: niet (Advies/Optie). |
 | 4 | 22 µF | C901 + C908 2 × 10 µF 50 V 1206, C904/C905 op 0805, C907 470 µF 10 V: **klaar**. |
@@ -22,14 +22,14 @@ Nagelopen op de netlist van het schema (30-11, 21:31) en de PCB (DRC met schema-
 | 6a | USB terugvoeding | D1201 (SS54) van VBUS naar +5V: **klaar**. |
 | 6b | LDO-dissipatie | Open: nog 78L05, en de gate-pull-ups hangen nog op +5V (zie 5e). Meet de temperatuur op het eerste board. |
 | 7a | DCC-weerstand | R302 + R303, 2 × 680 Ω 0805 in serie: **klaar**. ~0,1 W per weerstand bij 18 V railspanning; tot ~19 V veilig. |
-| 7b | 6N137-ontkoppeling | **Open (Moet)**: geen 100 nF bij U1001. De dichtstbijzijnde op +5V (C302) zit 46 mm verderop. |
+| 7b | 6N137-ontkoppeling | 100 nF 0402 op pin 8–5 van U1001 staat in het schema (blad DCC). **Nog doen**: annoteren (heet nog `C?`), dan Update PCB en plaatsen bij U1001. |
 | 7c | DCC-LED | LED en weerstand zijn weg van `/DCC`: **opgelost**. |
 | 8a | Link-RX | R705 4k7, R3101 470 Ω: **klaar**. |
 | 8b | Bluetooth | J2102 pin 4 = RX, pin 5 = TX (past op ZS-040): **klaar**. Een geplaatste module drijft RX direct, en dan werkt de link-ingang niet. Dat is zo bedoeld: bluetooth is voor het configureren, en dan speel je niet. |
 | 8c | DFPlayer RX | R2501 1k in serie: **klaar**. |
 | 9 | ATmega-ontkoppeling | Open (Advies): nog één 100 nF (C202) voor VCC en AVCC, AREF los. |
 | 10 | USB-C | Niet gedaan (Optie). |
-| 11 | Layout | Alle footprints binnen de rand, DRC **0 overtredingen**, schema-pariteit 0. Nog **17 onverbonden**: de GND-emitterpads van Q601…Q2301 (y = 96,5) en losse GND-eilanden. Dat zijn de GND-via's die nog moeten. Vul de zones opnieuw en draai de DRC nog eens. |
+| 11 | Layout | (30-11, 21:52) DRC **0 overtredingen**, **0 onverbonden**; de GND-via's zitten erin. Schema-pariteit: alleen de footprint van de nieuwe `C?` (7b) ontbreekt nog. |
 
 ## Overzicht
 
@@ -45,7 +45,7 @@ Nagelopen op de netlist van het schema (30-11, 21:31) en de PCB (DRC met schema-
 | 8 | Link/serieel: opto haalt RX niet laag, BT TX/RX, DFPlayer-weerstand | Moet / Check |
 | 9 | ATmega-ontkoppeling (VCC, AVCC, AREF) | Advies |
 | 10 | USB-C in plaats van Mini-B | Optie |
-| 11 | Layout | Moet / Advies |
+| 11 | Layout | (30-11, 21:52) DRC **0 overtredingen**, **0 onverbonden**; de GND-via's zitten erin. Schema-pariteit: alleen de footprint van de nieuwe `C?` (7b) ontbreekt nog. |
 | 12 | Wat al goed is | — |
 
 ---
