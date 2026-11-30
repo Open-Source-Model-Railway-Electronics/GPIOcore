@@ -131,6 +131,7 @@ private:
     QWidget      *m_routeTriggerRow = nullptr;
     QLabel       *m_routeTriggerLabel = nullptr;
     QLabel       *m_routeCount = nullptr;
+    QCheckBox    *m_repeat = nullptr;     // the route starts again after its last step
     QGridLayout  *m_stepGrid = nullptr;
     QPushButton  *m_addStep = nullptr;
     QVector<StepRow> m_rows;

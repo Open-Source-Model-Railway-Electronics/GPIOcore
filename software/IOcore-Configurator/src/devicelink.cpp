@@ -184,7 +184,7 @@ void DeviceLink::writeRoute(int route, const QVector<Gpio::RouteStep> &steps)
         p.append(char(total));
         p.append(char(first));
         for (int i = 0; i < n; ++i)
-            p += Gpio::encodeStep(steps[first + i]);
+            p += Gpio::encodeStep(steps[first + i], first + i == total - 1 && Gpio::routeRepeats(steps));
         // a route that changes length shifts the routes behind it in EEPROM (~3.4 ms per byte, up to ~2.6 s)
         enqueue(Kind::SetRoute, SET_ROUTE, p, route, qMax(timeoutMs, eepromShiftMs));
         first += n;

@@ -1,4 +1,5 @@
 #include "inputeditor.h"
+#include <QSignalBlocker>
 #include "infotexts.h"
 #include "uihelpers.h"
 
@@ -300,6 +301,16 @@ void InputEditor::buildUi()
     addRow->addWidget(m_addStep);
     addRow->addStretch();
     routeLay->addLayout(addRow);
+    m_repeat = new QCheckBox(tr("Repeat: start again after the last step"));
+    m_repeat->setToolTip(tr("After the last step and its wait time the route starts again, until it is "
+                            "triggered again (button, DCC command). Set the wait after the last step for the "
+                            "pause between two rounds; that needs 'Own wait time per route step' in Board settings."));
+    routeLay->addWidget(m_repeat);
+    connect(m_repeat, &QCheckBox::toggled, this, [this](bool on) {
+        if (m_loading) return;
+        m_cfg.setRouteRepeat(on);
+        emit changed(m_index, m_cfg);
+    });
     root->addWidget(m_routeBox);
     root->addStretch();
 
@@ -642,6 +653,9 @@ void InputEditor::updateSteps()
     m_routeCount->setText(tr("%1 / %2 steps  ·  board total %3 / %4")
                               .arg(n).arg(maxSteps).arg(total).arg(m_limits.pool));
     m_addStep->setEnabled(n < maxSteps && total < m_limits.pool);
+    const QSignalBlocker block(m_repeat);
+    m_repeat->setChecked(m_cfg.routeRepeats());
+    m_repeat->setEnabled(n > 0);
 }
 
 void InputEditor::showStepValue(QComboBox *mode, QSpinBox *value, QToolButton *pick, QSpinBox *addr,

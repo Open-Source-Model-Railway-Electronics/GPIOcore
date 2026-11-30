@@ -33,7 +33,8 @@ enum OutputType : quint8
 };
 
 // Light effect output: the effect in data[3] (firmware output.h, lightEffects)
-enum LightKind : quint8 { LightSwing, LightFire, LightTube, LightWelder, LightPhoto, LightKindCount };
+enum LightKind : quint8 { LightSwing, LightFire, LightTube, LightWelder, LightPhoto, LightBeacon, LightStrobe,
+                          LightPolice, LightKindCount };
 constexpr int MaxSwingTime = 4095;   // swing on time and pause: 12 bits each, x 10 ms
 
 enum class ParamKind { None, SwitchTime, Swing, Servo, PwmValue, FourTone, Block, Link };
@@ -102,6 +103,8 @@ struct OutputConfig
     // bit6 swaps them (occupied = straight)
     int     servoFollows() const { return type == ServoType && (data[3] & 0x80) ? data[3] & 0x0F : -1; }   // -1 = no
     bool    servoFollowSwap() const { return data[3] & 0x40; }
+    // Servo bounce (data[3] bit4 at position 0, bit5 at position 1): it bounces back at that end, like a semaphore arm
+    bool    servoBounce(int end) const { return type == ServoType && (data[3] & (0x10 << (end & 1))); }
     // The detector inputs this output reads by itself (block signal, semaphore arm): dotted links, warnings
     QVector<int> watchedInputs() const;
 
@@ -172,16 +175,18 @@ struct RouteStep
     bool    raw    = false;                   // false: curved/straight, true: aspect / angle / PWM
     quint16 delay  = DefaultStepDelay;        // wait after this step, 0.1 s units
     bool    values = false;                   // STEP_VALUES (0x20): a custom value of a toggle / absolute input
+    bool    repeat = false;                   // STEP_REPEAT (0x40), read from the board: the route repeats (see InputConfig)
     quint8  extra  = 0;                       // board link: the target address (1-255); otherwise 0
 
     bool operator==(const RouteStep &o) const
     { return output == o.output && value == o.value && raw == o.raw && delay == o.delay && values == o.values
-          && extra == o.extra; }
+          && extra == o.extra; }   // 'repeat' belongs to the route: InputConfig compares routeRepeats()
     bool operator!=(const RouteStep &o) const { return !(*this == o); }
 };
 
 constexpr int StepBytes = 5;                            // <id|flags> <value> <wait lo> <wait hi> <extra>
-QByteArray encodeStep(const RouteStep &s);              // StepBytes
+QByteArray encodeStep(const RouteStep &s, bool repeat = false);   // StepBytes; repeat: STEP_REPEAT (last step only)
+bool routeRepeats(const QVector<RouteStep> &route);     // a step carries the repeat flag
 RouteStep  decodeStep(const char *bytes);
 
 // What a route step can set on an output of this type
@@ -215,6 +220,10 @@ struct InputConfig
     quint8  analog   = AnalogNone;            // AnalogMode: compare the voltage instead of reading a button
     quint16 threshold = 512;                  // analog: 0-1016 in steps of 8
     QVector<RouteStep> route;                 // source of truth for routes
+    // Repeat (route types): after the last step and its wait the route starts again; a second trigger stops it.
+    // Sent as STEP_REPEAT on the last step, whatever step carries it here.
+    bool    routeRepeats() const { return Gpio::routeRepeats(route); }
+    void    setRouteRepeat(bool on);
     QString name;                             // GUI only (board file), not stored on the board
 
     bool   isAnalog() const      { return analog != AnalogNone; }

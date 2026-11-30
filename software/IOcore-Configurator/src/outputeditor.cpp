@@ -229,6 +229,20 @@ void OutputEditor::buildUi()
         m_servoTime->setObjectName(QStringLiteral("help"));
         f->addRow(tr("Speed"), m_servoSpeed);
         f->addRow(QString(), m_servoTime);
+        // a semaphore arm bounces back when it reaches its end (data[3] bit4 / bit5)
+        m_bounce[0] = new QCheckBox(tr("Bounces at position 0"));
+        m_bounce[1] = new QCheckBox(tr("Bounces at position 1"));
+        for (QCheckBox *b : m_bounce)
+        {
+            b->setToolTip(tr("At the end of its move the servo bounces back a few degrees and settles, like a "
+                             "semaphore arm that drops onto its stop."));
+            connect(b, &QCheckBox::toggled, this, [this] { if (!m_loading) collect(); });
+        }
+        auto *bounceRow = new QHBoxLayout;
+        bounceRow->addWidget(m_bounce[0]);
+        bounceRow->addWidget(m_bounce[1]);
+        bounceRow->addStretch();
+        f->addRow(tr("Bounce"), bounceRow);
         // semaphore arm: the board moves the servo itself when a detector reports its block occupied / free
         m_follow = new QCheckBox(tr("Follows a detector (semaphore arm)"));
         f->addRow(m_follow);
@@ -627,6 +641,8 @@ void OutputEditor::refresh()
     if (m_cfg.servoFollows() >= 0)
         Ui::selectData(m_followInput, m_cfg.servoFollows());
     m_followSwap->setChecked(m_cfg.servoFollowSwap());
+    m_bounce[0]->setChecked(m_cfg.servoBounce(0));
+    m_bounce[1]->setChecked(m_cfg.servoBounce(1));
 
     const bool liveOk = m_connected && m_liveAvailable;
     m_live->setEnabled(liveOk);
@@ -750,6 +766,7 @@ void OutputEditor::collect()
             }
             m_cfg.data[3] = quint8(0x80 | (m_followSwap->isChecked() ? 0x40 : 0) | (in & 0x0F));
         }
+        m_cfg.data[3] |= quint8((m_bounce[0]->isChecked() ? 0x10 : 0) | (m_bounce[1]->isChecked() ? 0x20 : 0));
         break;
     case ParamKind::PwmValue:
         m_cfg.data[0] = quint8(m_pwm->value());

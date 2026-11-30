@@ -98,6 +98,7 @@ private:
     QWidget        *m_followBox = nullptr;
     QComboBox      *m_followInput = nullptr; // data[3] & 0x0F
     QCheckBox      *m_followSwap = nullptr;  // data[3] bit6: occupied = straight
+    QCheckBox      *m_bounce[2] {};          // data[3] bit4 / bit5: bounces back at position 0 / 1
     QCheckBox      *m_live = nullptr;
     QTimer         *m_liveTimer = nullptr;   // live servo: at most 4 updates per second
     int             m_livePending = -1;      // newest angle not sent yet

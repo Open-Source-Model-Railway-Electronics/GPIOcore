@@ -22,6 +22,7 @@ const uint8_t  STEP_BYTES   = 5 ;
 const uint8_t  STEP_ID      = 0x0F ;
 const uint8_t  STEP_RAW     = 0x10 ;
 const uint8_t  STEP_VALUES  = 0x20 ;   // custom values of a toggle / absolute input: 2 steps (off / curved, on / straight)
+const uint8_t  STEP_REPEAT  = 0x40 ;   // on the last step: after its wait the route starts again (trigger again = stop)
 
 extern uint8_t routeCount[16] ;
 

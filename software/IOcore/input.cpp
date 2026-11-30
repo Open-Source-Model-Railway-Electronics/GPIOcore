@@ -202,7 +202,14 @@ uint8_t Input::movesTurnout()
 
 void Input::startRoute()
 {
-    if( settingOutputs ) return ;           // already running
+    if( settingOutputs )                    // already running: a repeating route stops, another one goes on
+    {
+        uint8_t route = this - input, step[STEP_BYTES] ;
+        if( !routeCount[ route ] ) return ;
+        readStep( route, routeCount[ route ] - 1, step ) ;
+        if( step[0] & STEP_REPEAT ) settingOutputs = 0 ;
+        return ;
+    }
 
     uint8_t mode = ( board.flags & BOARD_INTERLOCK ) >> 2 ;
     uint8_t mine = mode == INTERLOCK_AUTO && movesTurnout() ;
@@ -241,6 +248,7 @@ void Input::triggerOutputs()
             if( board.flags & BOARD_TIMING ) outputTimer.PT = ( ( (uint16_t)( step[3] & 0x3F ) << 8 ) | step[2] ) * 100UL ;
             else                             outputTimer.PT = board.delay * 100UL ;   // wait after this step, x 0.1 s
             index ++ ;
+            if( step[0] & STEP_REPEAT ) index = 0 ;   // a repeating route starts again
         }
         else
         {

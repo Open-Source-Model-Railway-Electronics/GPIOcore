@@ -211,7 +211,16 @@ uint8_t Output::sweep()
             return 1 ;
         }
 
-        callbackSetServo( eedata.pinA, pos ) ;
+        uint8_t angle = pos ;
+        if( !custom && pos == setPoint && ( eedata.state ? eedata.servo.bounceMax : eedata.servo.bounceMin ) )
+        {
+            // semaphore arm: it bounces back at the end, 6, 3 and 1 degrees, 64 ms each with a pause between
+            uint8_t k = (uint16_t)counter * eedata.servo.servoSpeed >> 6 ;    // 64 ms periods since it arrived
+            uint8_t b = k == 0 ? 6 : k == 2 ? 3 : k == 4 ? 1 : 0 ;
+            if( ( eedata.state ? eedata.servo.servoMin : eedata.servo.servoMax ) > pos ) angle += b ;   // back where it came from
+            else angle -= b < angle ? b : angle ;
+        }
+        callbackSetServo( eedata.pinA, angle ) ;
 
         uint8_t middlePos = ( eedata.servo.servoMin + eedata.servo.servoMax ) / 2 ;
         uint8_t straightSide = eedata.servo.servoMin <= eedata.servo.servoMax ? pos >= middlePos : pos <= middlePos ;   // min > max is allowed
@@ -594,6 +603,58 @@ StateFunction( photoLightState )
 }
 
 
+// Beacons, in 20 ms ticks (counter = phase):
+// LIGHT_BEACON  a beam sweeps past once per 0.8 s, a faint glow in between (on/off on a non-PWM pin)
+// LIGHT_STROBE  double flash on A once per second: 40 ms on, 60 ms off, 40 ms on
+// LIGHT_POLICE  the same double flash on A, half a second later on B
+static void __attribute__((noinline)) lamp( uint8_t pin, uint8_t level )
+{
+    if( pin == NA ) return ;
+    if( isPwmPin( pin ) ) analogWrite( pin, level ) ;
+    else                  digitalWrite( pin, level >= 128 ) ;
+}
+
+StateFunction( beaconLightState )
+{
+    if( sm.entryState() )
+    {
+        counter    = 0 ;
+        timer.type = TIMER_BLEEP ;
+        timer.PT   = 20 ;
+    }
+
+    if( eedata.state && timer.update(1) )
+    {
+        uint8_t a = 0, b = 0, e = eedata.light.effect ;
+        if( e == LIGHT_BEACON )
+        {
+            uint8_t d = counter < 20 ? 20 - counter : counter - 20 ;    // ticks from the beam
+            a = d < 8 ? 255 - d * 30 : 10 ;
+            if( ++ counter >= 40 ) counter = 0 ;
+        }
+        else
+        {
+            uint8_t t  = counter < 25 ? counter : counter - 25 ;
+            uint8_t on = t < 2 || ( t >= 5 && t < 7 ) ? 255 : 0 ;
+            if( counter < 25 )           a = on ;
+            else if( e == LIGHT_POLICE ) b = on ;
+            if( ++ counter >= 50 ) counter = 0 ;
+        }
+        lamp( eedata.pinA, a ) ;
+        lamp( eedata.pinB, b ) ;
+    }
+
+    if( !eedata.state )
+    {
+        lamp( eedata.pinA, 0 ) ;
+        lamp( eedata.pinB, 0 ) ;
+    }
+
+    if( eedata.type != lightEffect || eedata.light.effect < LIGHT_BEACON ) return 1 ;
+    return 0 ;
+}
+
+
 StateFunction( fourToneSignalState )
 {
     // val byte layout:
@@ -655,6 +716,8 @@ uint8_t Output::update()
             else if( isEffect( LIGHT_TUBE   ) )     { sm.nextState( tubeLightState     ) ; }
             else if( isEffect( LIGHT_WELDER ) )     { sm.nextState( welderLightState   ) ; }
             else if( isEffect( LIGHT_PHOTO  ) )     { sm.nextState( photoLightState    ) ; }
+            else if( eedata.type == lightEffect
+                 &&  eedata.light.effect <= LIGHT_POLICE ) { sm.nextState( beaconLightState ) ; }   // beacon, strobe, police
             else if( eedata.type == lightEffect  )  { }               // unknown effect: nothing
             else if( eedata.type == fourToneSignal
                  ||  eedata.type == blockSignal  )  { sm.nextState( fourToneSignalState    ) ; }
@@ -692,6 +755,9 @@ uint8_t Output::update()
             sm.nextState( idle ) ; }
 
         State( photoLightState ) {
+            sm.nextState( idle ) ; }
+
+        State( beaconLightState ) {
             sm.nextState( idle ) ; }
 
         State( fourToneSignalState ) {

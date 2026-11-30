@@ -209,7 +209,7 @@ void SimulatedDevice::sendInput(int i, const InputConfig &c)
         p.append(char(total));
         p.append(char(first));
         for (int k = 0; k < n; ++k)
-            p += encodeStep(c.route[first + k]);
+            p += encodeStep(c.route[first + k], first + k == total - 1 && c.routeRepeats());
         sendSetup(Proto::SET_ROUTE, p);
         first += n;
     } while (first < total);

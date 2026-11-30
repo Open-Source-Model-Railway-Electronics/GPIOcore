@@ -28,7 +28,8 @@ typedef struct eeOutputSettings
             uint8_t servoMax ;
             uint8_t servoSpeed ;
             uint8_t followInput : 4 ;   // semaphore arm: the input (block detector) it follows
-            uint8_t             : 2 ;
+            uint8_t bounceMin   : 1 ;   // bounces back at servoMin (position 0), like a semaphore arm
+            uint8_t bounceMax   : 1 ;   // bounces back at servoMax (position 1)
             uint8_t followSwap  : 1 ;   // occupied = straight instead of curved
             uint8_t follows     : 1 ;   // follows followInput instead of DCC
         } servo ;
@@ -95,6 +96,9 @@ enum lightEffects     // Settings.light.effect
     LIGHT_TUBE,         // fluorescent tube start-up flicker on PWM pin A
     LIGHT_WELDER,       // random welding flashes on pin A
     LIGHT_PHOTO,        // photographer: a flash now and then, sometimes with a pre-flash
+    LIGHT_BEACON,       // rotating beacon: a beam sweeps past, on PWM pin A
+    LIGHT_STROBE,       // double flash on pin A (ECE beacon)
+    LIGHT_POLICE,       // double flash on A, then on B (police, ambulance)
 } ;
 
 const Settings defaultSettings = {
@@ -122,6 +126,7 @@ enum state
     tubeLightState,
     welderLightState,
     photoLightState,
+    beaconLightState,
     fourToneSignalState,
     pwm,
     turnOnRelays,
@@ -170,6 +175,7 @@ private:
     uint8_t     tubeLightStateF() ;
     uint8_t     welderLightStateF() ;
     uint8_t     photoLightStateF() ;
+    uint8_t     beaconLightStateF() ;
     uint8_t     fourToneSignalStateF() ;
     uint8_t     isEffect( uint8_t e ) { return eedata.type == lightEffect && eedata.light.effect == e ; }
     uint16_t    swingOnTime() { return eedata.light.time[0] | ( eedata.light.time[1] & 0x0F ) << 8 ; }   // x 10 ms

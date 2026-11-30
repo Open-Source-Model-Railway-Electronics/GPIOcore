@@ -10,6 +10,7 @@
 
 #include <QDir>
 #include <QElapsedTimer>
+#include <QSet>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -1285,6 +1286,92 @@ private slots:
         QCOMPARE(pwm(5), 0);
         QTRY_VERIFY_WITH_TIMEOUT(pwm(6) > 0, 8000);          // then it runs the other way
         QCOMPARE(pwm(5), 0);
+        QCOMPARE(r.errors, 0);
+    }
+
+    void simulatorRouteRepeat()
+    {
+        // a repeating route starts again after its last step; a second trigger stops it
+        Rig r; makeRig(r);
+        OutputConfig lamp; lamp.type = SingleSteady; lamp.pinA = 4;
+        r.sim->setOutput(0, lamp);
+        InputConfig in; in.type = Route; in.address = 10; in.outputId = 0;
+        RouteStep on;  on.output = 0;  on.value = 1;  on.delay = 2;
+        RouteStep off; off.output = 0; off.value = 0; off.delay = 2;
+        in.route = { on, off };
+        in.setRouteRepeat(true);
+        QVERIFY(in.routeRepeats());
+        QVERIFY(in.route.last().repeat && !in.route.first().repeat);
+        QCOMPARE(int(quint8(encodeStep(in.route.last(), true).at(0))) & 0x40, 0x40);
+        QVERIFY(InputConfig::fromJson(in.toJson()).routeRepeats());
+        r.sim->setInput(0, in);
+        auto level = [&] { return int(r.sim->pin(4).level); };
+        auto rises = [&](int ms) {
+            int n = 0, last = level();
+            QElapsedTimer t; t.start();
+            while (t.elapsed() < ms) { const int now = level(); n += now && !last; last = now; QTest::qWait(5); }
+            return n;
+        };
+        r.link->triggerInput(0, 1);
+        QVERIFY(rises(4000) >= 3);                           // on, off, on, off, ... over and over
+        r.link->triggerInput(0, 1);                          // stop
+        QTest::qWait(300);
+        QCOMPARE(rises(2000), 0);
+        QCOMPARE(r.errors, 0);
+    }
+
+    void simulatorServoBounce()
+    {
+        // bounce at position 1: arriving at 120 (from 30) it goes back 6 degrees, then settles; none at 30
+        Rig r; makeRig(r);
+        OutputConfig arm; arm.type = ServoType; arm.pinA = 9; arm.data = { { 30, 120, 3, 0x20 } };
+        QVERIFY(arm.servoBounce(1) && !arm.servoBounce(0));
+        r.sim->setOutput(0, arm);
+        InputConfig in; in.type = Latching; in.address = 20; in.outputId = 0;
+        r.sim->setInput(0, in);
+        QTRY_COMPARE_WITH_TIMEOUT(r.sim->servoPosition(0), 30, 5000);
+        auto watch = [&](int ms) {                           // the angles written to the servo
+            QSet<int> seen;
+            QElapsedTimer t; t.start();
+            while (t.elapsed() < ms) { if (r.sim->pin(9).servo != 0xFF) seen << r.sim->pin(9).servo; QTest::qWait(2); }
+            return seen;
+        };
+        r.link->triggerInput(0, 1);                          // to position 1 (120)
+        QSet<int> seen = watch(2500);
+        QVERIFY(seen.contains(120));
+        QVERIFY2(seen.contains(114) || seen.contains(117), "no bounce at position 1");
+        QVERIFY(!seen.contains(121));
+        QCOMPARE(r.sim->servoPosition(0), 120);
+        QTest::qWait(1200);
+        r.link->triggerInput(0, 0);                          // back to 30: no bounce there
+        seen = watch(2500);
+        QVERIFY(seen.contains(30));
+        QVERIFY(!seen.contains(29) && !seen.contains(24));
+        QCOMPARE(r.errors, 0);
+    }
+
+    void simulatorBeacons()
+    {
+        // double flash on A; police: A, then B, never both
+        Rig r; makeRig(r);
+        OutputConfig strobe; strobe.type = LightEffect; strobe.pinA = 4; strobe.data = { { 0, 0, 0, LightStrobe } };
+        strobe.state = 1;
+        OutputConfig police; police.type = LightEffect; police.pinA = 7; police.pinB = 8; police.data = { { 0, 0, 0, LightPolice } };
+        police.state = 1;
+        r.sim->setOutput(0, strobe);
+        r.sim->setOutput(1, police);
+        int flashes = 0, a = 0, b = 0, both = 0, last = 0;
+        QElapsedTimer t; t.start();
+        while (t.elapsed() < 2500)
+        {
+            const int s = r.sim->pin(4).level, pa = r.sim->pin(7).level, pb = r.sim->pin(8).level;
+            flashes += s && !last; last = s;
+            a += pa; b += pb; both += pa && pb;
+            QTest::qWait(3);
+        }
+        QVERIFY2(flashes >= 3, qPrintable(QString::number(flashes)));   // 2 per second
+        QVERIFY(a > 0 && b > 0);
+        QCOMPARE(both, 0);
         QCOMPARE(r.errors, 0);
     }
 

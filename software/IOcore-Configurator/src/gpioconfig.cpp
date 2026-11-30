@@ -71,6 +71,12 @@ static const OutputTypeInfo kLightEffects[LightKindCount + 1] =
       QT_TRANSLATE_NOOP("Gpio", "Random welding flashes on pin A.") },
     { "photo",      QT_TRANSLATE_NOOP("Gpio", "Photographer"),  1, false, false, ParamKind::None,  0,
       QT_TRANSLATE_NOOP("Gpio", "A camera flash on pin A now and then, sometimes with a pre-flash.") },
+    { "beacon",     QT_TRANSLATE_NOOP("Gpio", "Rotating beacon"), 1, false, true, ParamKind::None,  0,
+      QT_TRANSLATE_NOOP("Gpio", "A beam sweeps past on PWM pin A, once per 0.8 s (a short blink on a pin without PWM).") },
+    { "strobe",     QT_TRANSLATE_NOOP("Gpio", "Double flash"),  1, false, false, ParamKind::None,  0,
+      QT_TRANSLATE_NOOP("Gpio", "Two short flashes on pin A, once per second (a modern beacon).") },
+    { "police",     QT_TRANSLATE_NOOP("Gpio", "Police / ambulance"), 2, false, false, ParamKind::None, 0,
+      QT_TRANSLATE_NOOP("Gpio", "Double flash on pin A, then on pin B, in turn.") },
     { "unknown",    QT_TRANSLATE_NOOP("Gpio", "Unknown effect"), 2, false, false, ParamKind::None, 0,
       QT_TRANSLATE_NOOP("Gpio", "Effect value not known by this GUI.") },
 };
@@ -284,11 +290,11 @@ bool decodeOutput(const QByteArray &p, int &index, OutputConfig &c)
 // byte 0: bits 0-3 output id, bit 4 raw value, bit 5 custom value (STEP_VALUES), bits 6-7 reserved (0)
 // byte 1: value
 // byte 2: delay bits 0-7    byte 3: bits 0-5 = delay bits 8-13, bits 6-7 reserved (0)
-QByteArray encodeStep(const RouteStep &s)
+QByteArray encodeStep(const RouteStep &s, bool repeat)
 {
     const quint16 d = qMin<quint16>(s.delay, MaxStepDelay);
     QByteArray b(StepBytes, '\0');
-    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0));
+    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0) | (repeat ? 0x40 : 0));
     b[1] = char(s.value);
     b[2] = char(d & 0xFF);
     b[3] = char((d >> 8) & 0x3F);
@@ -303,6 +309,7 @@ RouteStep decodeStep(const char *bytes)
     s.output = b[0] & 0x0F;
     s.raw    = (b[0] & 0x10) != 0;
     s.values = (b[0] & 0x20) != 0;
+    s.repeat = (b[0] & 0x40) != 0;
     s.value  = b[1];
     s.delay  = quint16(b[2] | (b[3] & 0x3F) << 8);
     s.extra  = b[4];
@@ -423,6 +430,21 @@ void InputConfig::syncCustomValues()
     }
 }
 
+bool routeRepeats(const QVector<RouteStep> &route)
+{
+    for (const RouteStep &s : route)
+        if (s.repeat) return true;
+    return false;
+}
+
+void InputConfig::setRouteRepeat(bool on)
+{
+    for (RouteStep &s : route)
+        s.repeat = false;
+    if (on && isRouteType(type) && !route.isEmpty())
+        route.last().repeat = true;
+}
+
 InputConfig InputConfig::normalized() const
 {
     InputConfig c = *this;
@@ -448,7 +470,7 @@ InputConfig InputConfig::normalized() const
 bool InputConfig::operator==(const InputConfig &o) const
 {
     return address == o.address && pin == o.pin && type == o.type
-        && outputId == o.outputId && route == o.route && analog == o.analog
+        && outputId == o.outputId && route == o.route && routeRepeats() == o.routeRepeats() && analog == o.analog
         && (!isAnalog() || threshold == o.threshold);
 }
 
@@ -502,6 +524,8 @@ QJsonObject InputConfig::toJson() const
         steps.append(step);
     }
     o["route"] = steps;
+    if (routeRepeats())
+        o["repeat"] = true;
     return o;
 }
 
@@ -563,6 +587,7 @@ InputConfig InputConfig::fromJson(const QJsonObject &o)
             c.route.append(s);
         }
     }
+    c.setRouteRepeat(o["repeat"].toBool(false));
     return c.normalized();
 }
 
