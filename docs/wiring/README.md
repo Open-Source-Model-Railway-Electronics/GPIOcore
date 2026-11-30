@@ -1,7 +1,7 @@
 # Wiring diagrams
 
 A draw.io (diagrams.net) shape library for IOcore wiring diagrams: the boards as pictures with a connection
-point on every wiring pad, and the parts you connect to them (servo, relay module, DFPlayer, motor driver, ...).
+point on every wiring pad, and the parts you connect to them (servo, relay modules, DFPlayer, motor driver, ...).
 
 | File | What it is |
 |---|---|
@@ -43,6 +43,10 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
   C1–C8 / R1–R8 on the NX connector board). `boards/<board>-pins.csv` lists every point by name.
 - Component pins have names (shown on the shape; draw.io also stores them as named connection points).
 - The servo wires are coloured like a standard servo cable: orange = signal, red = +5V, brown = GND.
+- The relay modules (1-, 2-, 4- and 8-channel) are the common blue 5 V boards with SRD-05VDC-SL-C relays and
+  optocouplers. Left: the input header in board order (GND, IN1..INn, VCC) and, on the 4- and 8-channel boards,
+  the JD-VCC / VCC / GND jumper header. Right: NO / COM / NC per channel, drawn in rest position (COM on NC).
+  Most of these boards are active low (IN low = relay on); the shape tooltip has the JD-VCC jumper notes.
 
 ## Save as `.drawio.svg`
 

@@ -615,6 +615,53 @@ def wire_to_icon(s, pts, sw=1):
     s.line(pts, stroke='#868e96', sw=sw)
 
 
+def relay_module(n):
+    """5 V relay module (blue SRD-05VDC-SL-C boards with optocouplers), n = 1, 2, 4 or 8 channels.
+
+    Left: the input header in board order (GND, IN1..INn, VCC) and, on the 4- and 8-channel boards, the
+    JD-VCC / VCC / GND jumper header. Right: one NO / COM / NC screw terminal per channel (COM in the middle,
+    as on the board). The 1-channel board is labelled IN / NO / COM / NC without numbers, like its silkscreen.
+    """
+    jd = n >= 4
+    num = lambda i: '' if n == 1 else str(i)
+    h = 80 * n
+    note = ('Most boards are active low: IN low = relay on. Relay coils take about 70 mA each from VCC.'
+            + (' Jumper on JD-VCC-VCC: the coils run from VCC. Remove it and feed the coils on JD-VCC/GND'
+               ' for full optocoupler isolation; VCC then only feeds the optocoupler inputs.' if jd else ''))
+    s = Shape('Relay module %d-channel (5 V)' % n, 240, h, note)
+    s.body(20, 0, 220, h)
+    # input header
+    s.pin('GND', 'L', 20)
+    for i in range(1, n + 1):
+        s.pin('IN' + num(i), 'L', 20 + 20 * i)
+    vcc = 20 * (n + 2)
+    s.pin('VCC', 'L', vcc)
+    if jd:
+        y = vcc + 40
+        s.pin('JD-VCC', 'L', y)
+        s.pin('VCC (JD header)', 'L', y + 20, 'VCC')
+        s.pin('GND (JD header)', 'L', y + 40, 'GND')
+        s.rect(68, y - 6, 9, 32, fill=INK, stroke=INK, sw=1, r=3)      # jumper on JD-VCC - VCC
+        s.text(80, y + 10, 'jumper', size=8, colour='#868e96')
+    # one relay per channel: coil and change-over contact, drawn in rest position (COM on NC)
+    for i in range(1, n + 1):
+        y0 = 80 * (i - 1) + 20
+        s.rect(96, y0 + 6, 16, 28, fill='#ffffff', stroke=INK, sw=1.2)
+        s.line([(96, y0 + 10), (112, y0 + 30)], sw=1)
+        s.text(104, y0 + 46, 'K%d' % i, size=8, align='center', colour='#868e96')
+        wire_to_icon(s, [(184, y0), (146, y0), (146, y0 + 10)])
+        wire_to_icon(s, [(184, y0 + 40), (146, y0 + 40), (146, y0 + 30)])
+        wire_to_icon(s, [(184, y0 + 20), (172, y0 + 20)])
+        s.circle(146, y0 + 12, 2, fill='#ffffff')
+        s.circle(146, y0 + 28, 2, fill='#ffffff')
+        s.line([(172, y0 + 20), (148, y0 + 29)], sw=1.5)
+        s.circle(172, y0 + 20, 2, fill=INK)
+        s.pin('NO' + num(i), 'R', y0)
+        s.pin('COM' + num(i), 'R', y0 + 20)
+        s.pin('NC' + num(i), 'R', y0 + 40)
+    return s
+
+
 def components():
     out = []
 
@@ -654,21 +701,8 @@ def components():
     s.pin('COM', 'R', 40)
     out.append(s)
 
-    # Relay module
-    s = Shape('Relay module', 200, 80)
-    s.body(20, 0, 180, 80)
-    s.rect(78, 28, 16, 26, fill='#ffffff', stroke=INK, sw=1.2)
-    s.line([(78, 32), (94, 50)], sw=1)
-    s.line([(100, 48), (118, 36)], sw=1.5)
-    s.circle(100, 48, 2, fill=INK)
-    s.text(100, 12, 'relay', size=9, align='center', colour='#495057')
-    s.pin('IN', 'L', 20)
-    s.pin('VCC', 'L', 40)
-    s.pin('GND', 'L', 60)
-    s.pin('COM', 'R', 20)
-    s.pin('NO', 'R', 40)
-    s.pin('NC', 'R', 60)
-    out.append(s)
+    # 5 V relay modules (blue SRD-05VDC-SL-C boards): 1, 2, 4 and 8 channels
+    out += [relay_module(n) for n in (1, 2, 4, 8)]
 
     # DFPlayer Mini
     s = Shape('DFPlayer Mini', 180, 100, 'Put 1 kOhm in series with RX')
