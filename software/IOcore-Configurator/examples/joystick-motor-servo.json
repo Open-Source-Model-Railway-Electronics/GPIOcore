@@ -24,7 +24,7 @@
       "data": [
         0,
         1,
-        0,
+        129,
         0
       ],
       "name": "Motor forward (IN1)",
@@ -43,7 +43,7 @@
       "data": [
         0,
         1,
-        0,
+        128,
         0
       ],
       "name": "Motor reverse (IN2)",

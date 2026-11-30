@@ -133,6 +133,7 @@ private:
     QVector<Gpio::OutputConfig> outputConfigs() const;
     QStringList inputNames() const;
     QVector<quint8> inputTypes() const;
+    QVector<quint8> outputTypes() const;
     QStringList outputWarnings(int index) const;
     QStringList inputWarnings(int index) const;
     QString     outputNote(int index) const;   // information, not an error (D0/D1)

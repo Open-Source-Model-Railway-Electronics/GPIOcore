@@ -35,6 +35,8 @@ public:
     void refreshPinMarks();                   // pins used elsewhere in red
     // Input names (the user's name or "In 3") and types, for the detectors of a block signal / semaphore arm
     void setInputs(const QStringList &names, const QVector<quint8> &types);
+    // Output names and types, for the H-bridge partner of a PWM output
+    void setOutputs(const QStringList &names, const QVector<quint8> &types);
 
     enum Frog { FrogNone, FrogElectro, FrogUni };
 
@@ -49,6 +51,7 @@ private:
     void updateVisibility();
     void updateTimeLabels();
     void fillBlockCombos();
+    void fillPairCombo();
     void applyLevel();         // user level: the types offered
     static Frog frogOf(const Gpio::OutputConfig &c);
 
@@ -102,6 +105,9 @@ private:
     QSlider        *m_pwmSlider = nullptr;
     QSpinBox       *m_fade = nullptr;        // PWM: data[1] = fade time in s for a full 0-255 change
     QLabel         *m_fadeNote = nullptr;
+    QComboBox      *m_pair = nullptr;        // PWM: H-bridge partner output (data[2]), -1 = none
+    QStringList     m_outputNames;
+    QVector<quint8> m_outputTypes;
     QDoubleSpinBox *m_blinkHz = nullptr;     // signal: blink frequency (data[1] = Hz x 10)
     QComboBox      *m_blockOwn = nullptr;    // block signal: input of its own block detector
     QComboBox      *m_blockNext = nullptr;   // input of the next block detector, or none

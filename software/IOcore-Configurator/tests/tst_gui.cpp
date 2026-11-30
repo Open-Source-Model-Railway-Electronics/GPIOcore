@@ -908,6 +908,31 @@ private slots:
         QVERIFY(note);
     }
 
+    void hBridgePairBothSides()
+    {
+        // pairing one PWM output pairs its partner too; a new pair undoes the old one on both sides
+        MainWindow w;
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        auto *oed = w.findChild<OutputEditor *>();
+        OutputConfig a; a.type = Pwm; a.pinA = 3;
+        OutputConfig b = a; b.pinA = 11;
+        OutputConfig c = a; c.pinA = 5;
+        emit oed->changed(0, a);
+        emit oed->changed(1, b);
+        emit oed->changed(2, c);
+        a.setPwmPartner(1);
+        emit oed->changed(0, a);
+        QCOMPARE(view->board().outputs[0].pwmPartner(), 1);
+        QCOMPARE(view->board().outputs[1].pwmPartner(), 0);
+        c.setPwmPartner(1);                                  // output 2 takes output 1: output 0 loses its pair
+        emit oed->changed(2, c);
+        QCOMPARE(view->board().outputs[1].pwmPartner(), 2);
+        QCOMPARE(view->board().outputs[0].pwmPartner(), -1);
+        c.setPwmPartner(-1);
+        emit oed->changed(2, c);
+        QCOMPARE(view->board().outputs[1].pwmPartner(), -1);
+    }
+
     void qrStructure()
     {
         const auto m = Qr::encode("http://192.168.178.23:8080/?t=ab12cd");

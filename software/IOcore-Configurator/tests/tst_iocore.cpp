@@ -1244,6 +1244,50 @@ private slots:
         QVERIFY(InputConfig::fromJson(c.toJson()) == c.normalized());
     }
 
+    void simulatorHBridgePair()
+    {
+        // two PWM outputs on the inputs of one H-bridge, paired: one side only starts once the other is at 0
+        Rig r; makeRig(r);
+        OutputConfig fwd; fwd.type = Pwm; fwd.pinA = 5; fwd.data = { { 0, 1, 0, 0 } };   // fade 1 s
+        OutputConfig rev = fwd; rev.pinA = 6;
+        fwd.setPwmPartner(1);
+        rev.setPwmPartner(0);
+        QCOMPARE(fwd.pwmPartner(), 1);
+        QCOMPARE(int(fwd.data[2]), 0x81);
+        QVERIFY(OutputConfig::fromJson(fwd.toJson()).pwmPartner() == 1);
+        r.sim->setOutput(0, fwd);
+        r.sim->setOutput(1, rev);
+        auto follow = [](int curve, int output) {
+            InputConfig c;
+            c.type = Latching; c.analog = AnalogFollow; c.pin = 20; c.setFollow(curve, 40);
+            c.outputId = quint8(output); c.address = AddrNone;
+            return c;
+        };
+        r.sim->setAnalogValue(6, 512);
+        r.sim->setInput(0, follow(FollowUp, 0));
+        r.sim->setInput(1, follow(FollowDown, 1));
+        auto pwm = [&](int pin) { return int(r.sim->pin(pin).pwm); };
+        // one fade step per visit of the output: slower in the simulator than on the board, so a small swing
+        r.sim->setAnalogValue(6, 700);                       // forward: (700 - 552) x 255 / 471 = 80
+        QTRY_COMPARE_WITH_TIMEOUT(pwm(5), 80, 8000);
+        QCOMPARE(pwm(6), 0);
+
+        r.sim->setAnalogValue(6, 0);                         // straight to full reverse
+        QElapsedTimer t; t.start();
+        bool sawFade = false;
+        while (pwm(5) > 0 && t.elapsed() < 8000)
+        {
+            sawFade |= pwm(5) < 75;
+            QCOMPARE(pwm(6), 0);                             // no reversing while forward still runs
+            QTest::qWait(5);
+        }
+        QVERIFY(sawFade);
+        QCOMPARE(pwm(5), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(pwm(6) > 0, 8000);          // then it runs the other way
+        QCOMPARE(pwm(5), 0);
+        QCOMPARE(r.errors, 0);
+    }
+
     void analogNeedsHelloFlag()
     {
         Rig r; makeRig(r, new NoAnalogDevice);   // firmware before analog inputs

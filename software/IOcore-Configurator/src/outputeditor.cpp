@@ -276,6 +276,12 @@ void OutputEditor::buildUi()
         fadeRow->addWidget(m_fadeNote, 1);
         fadeRow->addWidget(Info::button(QStringLiteral("output.pwm")));
         f->addRow(tr("Fade time"), fadeRow);
+        // data[2]: H-bridge pair, the PWM output on the other bridge input
+        m_pair = new QComboBox;
+        m_pair->setToolTip(tr("This output only starts when the other one is at 0: the motor first stops, then "
+                              "runs the other way. Set on one output, it applies to both."));
+        connect(m_pair, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] { if (!m_loading) collect(); });
+        f->addRow(tr("H-bridge pair"), m_pair);
         m_params->addWidget(w);
     }
     { // signal: blink frequency; the aspect itself comes from DCC extended or a route
@@ -517,6 +523,27 @@ void OutputEditor::setInputs(const QStringList &names, const QVector<quint8> &ty
     m_loading = false;
 }
 
+void OutputEditor::setOutputs(const QStringList &names, const QVector<quint8> &types)
+{
+    if (names == m_outputNames && types == m_outputTypes)
+        return;
+    m_outputNames = names;
+    m_outputTypes = types;
+    m_loading = true;
+    fillPairCombo();
+    m_loading = false;
+}
+
+void OutputEditor::fillPairCombo()
+{
+    m_pair->clear();
+    m_pair->addItem(tr("— none"), -1);
+    for (int i = 0; i < NumOutputs; ++i)
+        if (i != m_index && (m_outputTypes.value(i, OutputNotInUse) == Pwm || i == m_cfg.pwmPartner()))
+            m_pair->addItem(Ui::swatchIcon(Ui::outputTypeColor(Pwm)), m_outputNames.value(i), i);
+    Ui::selectData(m_pair, m_cfg.pwmPartner());
+}
+
 void OutputEditor::fillBlockCombos()
 {
     const bool block = m_cfg.type == BlockSignal;
@@ -587,6 +614,7 @@ void OutputEditor::refresh()
     m_servoSpeed->setValue(qMax<int>(1, m_cfg.servoSpeed()));
     m_pwm->setValue(m_cfg.pwmValue());
     m_fade->setValue(m_cfg.data[1]);
+    fillPairCombo();
     m_blinkHz->setValue(m_cfg.data[1] ? m_cfg.data[1] / 10.0 : 1.0);
     if (m_cfg.type == BlockSignal)
     {
@@ -726,6 +754,7 @@ void OutputEditor::collect()
     case ParamKind::PwmValue:
         m_cfg.data[0] = quint8(m_pwm->value());
         m_cfg.data[1] = quint8(m_fade->value());
+        m_cfg.setPwmPartner(m_pair->currentData().toInt());
         break;
     case ParamKind::FourTone:
         m_cfg.data[1] = quint8(qRound(m_blinkHz->value() * 10));   // data[0] (aspect) stays as it is

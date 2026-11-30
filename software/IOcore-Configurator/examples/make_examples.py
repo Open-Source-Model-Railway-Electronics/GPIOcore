@@ -238,15 +238,17 @@ save("ladder-16-routes-a6-a7.json", board("Ladder routes",
 
 # ── Joystick: A6 drives a motor through an H-bridge (IN1 on D3, IN2 on D11), A7 a crane servo ───────────────
 # Follow inputs: the voltage sets the output in proportion, every 50 ms. Upper half of A6 -> IN1, lower half
-# -> IN2, the middle (dead zone 40) stops the motor. D3 and D11 run their PWM at 122 Hz (timer 2).
+# -> IN2, the middle (dead zone 40) stops the motor. D3 and D11 run their PWM at 122 Hz (timer 2). The two
+# outputs are an H-bridge pair: one side only starts once the other is at 0, so the motor never reverses
+# while it still runs (with the 1 s fade it slows down first).
 def follow(channel, curve, output, name, dead=40):
     return inp("latching", None, None, output=output, name=name,
                analog={"mode": "follow", "channel": channel, "curve": curve, "deadZone": dead})
 
 
 save("joystick-motor-servo.json", board("Joystick",
-     [out("pwm", 3, data=(0, 1, 0, 0), name="Motor forward (IN1)"),
-      out("pwm", 11, data=(0, 1, 0, 0), name="Motor reverse (IN2)"),
+     [out("pwm", 3, data=(0, 1, 0x80 | 1, 0), name="Motor forward (IN1)"),     # H-bridge pair with output 1
+      out("pwm", 11, data=(0, 1, 0x80 | 0, 0), name="Motor reverse (IN2)"),    # and with output 0
       out("servo", 9, data=(30, 150, 10, 0), name="Crane")],
      [follow(6, "up", 0, "Joystick X forward"),
       follow(6, "down", 1, "Joystick X reverse"),

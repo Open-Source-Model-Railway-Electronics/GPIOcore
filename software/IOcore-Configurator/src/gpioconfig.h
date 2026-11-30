@@ -89,6 +89,10 @@ struct OutputConfig
     quint8  servoSpeed()   const { return data[2]; }
     quint8  pwmValue()     const { return data[0]; }
     quint8  pwmFade()      const { return data[1]; }   // s for a full 0-255 change, 0 = at once
+    // H-bridge pair (data[2] bit7, partner in bits 0-3): this PWM output only rises from 0 once the partner
+    // output is at 0, so a motor never reverses while it still runs
+    int     pwmPartner()   const { return type == Pwm && (data[2] & 0x80) ? data[2] & 0x0F : -1; }   // -1 = none
+    void    setPwmPartner(int p) { data[2] = p < 0 ? 0 : quint8(0x80 | (p & 0x0F)); }
     // Block signal (type 15): data[0] aspect when its own block is occupied, data[1] when the next block
     // is, data[2] when both are free; data[3] = own block input | next block input << 4 (equal = no next)
     int     blockOwn()     const { return data[3] & 0x0F; }

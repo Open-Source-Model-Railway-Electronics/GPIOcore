@@ -482,6 +482,7 @@ void MainWindow::buildUi()
         const QString name = m_edit.outputs[i].name;
         const QStringList lamps = m_edit.outputs[i].lampColors;
         const quint8 oldType = m_edit.outputs[i].type;
+        const int oldPartner = m_edit.outputs[i].pwmPartner();
         for (InputConfig &in : m_edit.inputs)           // toggle / absolute inputs on this output
         {
             if (!isDirectType(in.type) || in.outputId != i || oldType == c.type) continue;
@@ -493,8 +494,23 @@ void MainWindow::buildUi()
         m_edit.outputs[i] = c;
         m_edit.outputs[i].name = name;
         m_edit.outputs[i].lampColors = lamps;
+        // H-bridge pair: both outputs point at each other; a pair it replaces is undone on both sides
+        const int partner = c.pwmPartner();
+        auto unpair = [this](int k, int from) {
+            if (k >= 0 && m_edit.outputs[k].pwmPartner() == from) m_edit.outputs[k].setPwmPartner(-1);
+        };
+        if (partner != oldPartner)
+        {
+            unpair(oldPartner, i);
+            if (partner >= 0 && m_edit.outputs[partner].type == Pwm)
+            {
+                unpair(m_edit.outputs[partner].pwmPartner(), partner);
+                m_edit.outputs[partner].setPwmPartner(i);
+            }
+        }
         refreshLampRow();
         m_inEd->setOutputs(outputNames(), outputConfigs());
+        m_outEd->setOutputs(outputNames(), outputTypes());
         userEdited();
     });
     connect(m_outEd, &OutputEditor::liveServo, this, [this](int i, int angle) {
@@ -1835,6 +1851,7 @@ void MainWindow::refreshRows()
     m_outEd->refreshPinMarks();
     m_inEd->refreshPinMarks();
     m_outEd->setInputs(inputNames(), inputTypes());   // block detectors of a signal
+    m_outEd->setOutputs(outputNames(), outputTypes()); // H-bridge partner of a PWM output
     // all nodes: pin conflicts and colours depend on the other inputs and outputs
     QVector<bool> inDirty(NumInputs), outDirty(NumOutputs), inConflict(NumInputs), outConflict(NumOutputs);
     for (int i = 0; i < NumInputs; ++i)  { inDirty[i]  = inputDirty(i);  inConflict[i]  = inputHasConflict(i);  }
@@ -1898,6 +1915,14 @@ QStringList MainWindow::inputNames() const
     for (int i = 0; i < NumInputs; ++i)
         names << Ui::inputDisplayName(m_edit.inputs[i], i);
     return names;
+}
+
+QVector<quint8> MainWindow::outputTypes() const
+{
+    QVector<quint8> types;
+    for (int i = 0; i < NumOutputs; ++i)
+        types << m_edit.outputs[i].type;
+    return types;
 }
 
 QVector<quint8> MainWindow::inputTypes() const

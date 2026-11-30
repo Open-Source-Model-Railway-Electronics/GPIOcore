@@ -41,6 +41,9 @@ typedef struct eeOutputSettings
         struct {               // PWM
             uint8_t value ;        // brightness 0-255
             uint8_t fadeTime ;     // s for a full 0-255 change, 0 = at once
+            uint8_t partner : 4 ;  // H-bridge pair: the PWM output on the other bridge input
+            uint8_t         : 3 ;
+            uint8_t paired  : 1 ;  // only rises from 0 once the partner is at 0: no reversing while moving
         } pwm ;
 
         struct {               // fourToneSignal

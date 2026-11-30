@@ -3,6 +3,7 @@
 
 
 extern uint16_t nextEEAddress ;
+extern Output   output[16] ;
 
 bool inline isPwmPin( uint8_t pin )
 {
@@ -247,9 +248,12 @@ StateFunction( pwm )
     if( timer.Q )
     {
         uint8_t before = pos ;
-        if(      !eedata.pwm.fadeTime        ) pos = eedata.pwm.value ;
-        else if( pos < eedata.pwm.value      ) pos ++ ;
-        else if( pos > eedata.pwm.value      ) pos -- ;
+        uint8_t goal   = eedata.pwm.value ;
+        const Output &partner = output[ eedata.pwm.partner ] ;   // H-bridge pair: start only when the other side is at 0
+        if( eedata.pwm.paired && pos == 0 && partner.eedata.type == PWM && partner.pos ) goal = 0 ;
+        if(      !eedata.pwm.fadeTime        ) pos = goal ;
+        else if( pos < goal                  ) pos ++ ;
+        else if( pos > goal                  ) pos -- ;
         if( pos != before && callbackServoPos ) callbackServoPos( this, pos, pos == eedata.pwm.value ) ;   // every fade step
         if( isPwmPin( eedata.pinA ) ) { analogWrite( eedata.pinA, pos ) ; }
     }
