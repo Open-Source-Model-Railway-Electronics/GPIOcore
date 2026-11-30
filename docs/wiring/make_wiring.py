@@ -71,6 +71,38 @@ def net_label(text, colour):
     return s
 
 
+def top_parts():
+    """Speaker, DCC and power for above the board: pins at the bottom, one pad pitch (3.5 mm) apart, in the
+    order of the terminals on the board, so the wires drop straight down without crossing."""
+    pitch = 3.5 * SCALE
+    sp = L.Shape('Speaker (top)', 100, 80)
+    sp.body(0, 0, 100, 60)
+    sp.rect(36, 14, 10, 16, fill='#ffffff', stroke=L.INK, sw=1.2)
+    sp.line([(46, 14), (62, 4), (62, 40), (46, 30)], stroke=L.INK, sw=1.2, fill='#ffffff', close=True)
+    sp.pin('SPK2', 'B', 50 - pitch / 2, '2')
+    sp.pin('SPK1', 'B', 50 + pitch / 2, '1')
+    dc = L.Shape('DCC (top)', 140, 80)
+    dc.body(0, 0, 140, 60)
+    dc.text(40, 24, 'DCC', size=13, align='center', bold=True)
+    for x in (88, 102):
+        dc.line([(x, 10), (x, 34)], stroke='#868e96', sw=2)
+    for y in (14, 22, 30):
+        dc.line([(84, y), (106, y)], stroke='#868e96', sw=1.5)
+    dc.pin('K', 'B', 70 - pitch / 2)
+    dc.pin('J', 'B', 70 + pitch / 2)
+    ps = L.Shape('Power (top)', 140, 80)
+    ps.body(0, 0, 140, 60)
+    ps.text(44, 24, '12 V', size=13, align='center', bold=True)
+    ps.line([(84, 18), (108, 18)], sw=1.5)
+    for i in range(3):
+        ps.line([(84 + 9 * i, 23), (90 + 9 * i, 23)], sw=1.5)
+    ps.pin('-', 'B', 70 - pitch / 2, '−')
+    ps.pin('+', 'B', 70 + pitch / 2, '+')
+    return sp, dc, ps
+
+
+for _s in top_parts():
+    SHAPES[_s.title] = _s
 SHAPES['Net +V'] = net_label('+V', VP)
 SHAPES['Net GND'] = net_label('GND', GND)
 STYLE_CACHE = {}
@@ -335,7 +367,9 @@ def route(d, parts, wires, bx, by, below):
     total = sum(w for w, _, _ in widths)
     for i in range(1, len(parts)):
         total += GAP + 9 * (widths[i - 1][2] + widths[i][1])
-    x = bx + BW / 2 - total / 2
+    # below: centred on the board; above: centred over the pads (power, DCC, speaker sit at one end)
+    pads = [pad_xy(w.pad, bx, by)[0] for w in wires]
+    x = (bx + BW / 2 if below else sum(pads) / len(pads)) - total / 2
     for i, p in enumerate(parts):
         if i:
             x += GAP + 9 * (widths[i - 1][2] + widths[i][1])
@@ -560,8 +594,8 @@ def build(name, cfg):
             else:
                 lamp(d, o['pinA'], label(o, o['pinA']))
         elif t == 'soundEffect':
-            if not any(p.shape.title == 'Speaker' for p in d.top):
-                s = d.part('Speaker', 'Speaker (on-board DFPlayer)', 'top')
+            if not any(p.shape.title == 'Speaker (top)' for p in d.top):
+                s = d.part('Speaker (top)', 'Speaker (on-board DFPlayer)', 'top')
                 d.wire(s, 'SPK1', 'SPK1', '#495057')
                 d.wire(s, 'SPK2', 'SPK2', '#868e96')
                 d.notes.append('Sound: put the MP3 files on the micro SD card of the DFPlayer on the board.')
@@ -651,11 +685,11 @@ def build(name, cfg):
         d.wire(s, 'C', gnd(switch_pins[0][0]), GND)
 
     # power, DCC
-    ps = d.part('12 V DC power supply', 'Power 12-18 V DC', 'top')
+    ps = d.part('Power (top)', 'Power 12-18 V DC', 'top')
     d.wire(ps, '+', 'POW ~1', VP)
     d.wire(ps, '-', 'POW ~2', GND)
     if any(i.get('address') for i in ins):
-        dc = d.part('DCC (track / command station)', 'DCC', 'top')
+        dc = d.part('DCC (top)', 'DCC', 'top')
         d.wire(dc, 'J', 'DCC A', DCC_C)
         d.wire(dc, 'K', 'DCC B', DCC_C)
     return d
@@ -676,12 +710,11 @@ def render(name, d):
         for k, (a, b, col) in enumerate((('LINK OUT TX', 'LINK IN 1', SIG), ('LINK OUT +5V', 'LINK IN 2', V5))):
             x0, y0 = pad_xy(a, bx, by)
             x1, y1 = pad_xy(b, nx, by)
-            ly = by - 20 - 10 * k
+            # up, straight across under the wires of the parts above the board, down: TX starts left of +5V and
+            # ends right of it, so TX takes the higher level and the two do not cross
+            ly = by - 22 + 8 * k
             fa, fb = PADS[a], PADS[b]
-            # under the parts above the board: go right first, then up
-            d.edge('board', fa[2], fa[3], 'board2', fb[2], fb[3], col,
-                   [(x0, by - 4 - 6 * k), (bx + BW + 40 + 12 * k, by - 4 - 6 * k), (bx + BW + 40 + 12 * k, ly),
-                    (x1, ly)], width=2)
+            d.edge('board', fa[2], fa[3], 'board2', fb[2], fb[3], col, [(x0, ly), (x1, ly)], width=2)
         d.notes.append('Board link: LINK OUT (TX, +5V) of this board to LINK IN of the next board, two wires. '
                        'Either way round (AC optocoupler); the boards need no common GND.')
     # title and notes, left of the board
