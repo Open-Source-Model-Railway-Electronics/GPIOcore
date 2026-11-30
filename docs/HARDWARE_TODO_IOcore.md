@@ -6,6 +6,31 @@ connector board (64 knoppen) op de TTL-headers.
 
 Legenda: **Moet** = stuk of buiten spec, **Advies** = verstandig, **Optie** = als je zin hebt.
 
+## Stand 2026-11-30 (gerouteerd board)
+
+Nagelopen op de netlist van het schema (30-11, 21:31) en de PCB (DRC met schema-pariteit via `kicad-cli`).
+
+| # | Wat | Stand |
+|---|---|---|
+| 1 | EEPROM | U801 24LC256 op +5V, A0–A2/WP aan GND, C801 100 nF, JP201/JP202 standaard open: **klaar**. **Open: de 2 × 4k7 pull-up aan de EEPROM-kant ontbreekt** (net `/atmega/SDA` en `/atmega/SCL` hebben alleen de jumper en U801). Met de jumpers dicht staat de bus in rust op ~3,6 V, terwijl ≥ 3,5 V nodig is. |
+| 2 | Basisweerstand 47k | Open: alle 17 nog 10k (Advies). |
+| 3 | Bulk-elco VCC | C1102 470 µF 35 V (C3350): **klaar**. Hij zit bij de POW-ingang (189, 85), niet bij de uitgangsklemmen onderaan. Dat werkt; korter is beter (Advies). TVS/PTC: niet (Advies/Optie). |
+| 4 | 22 µF | C901 + C908 2 × 10 µF 50 V 1206, C904/C905 op 0805, C907 470 µF 10 V: **klaar**. |
+| 5a | Spoel | L901 APH1040 (C5349715): **klaar**. |
+| 5b | Bootstrap | Open: C902 (100 nF) staat nog naast C903 (22 nF) en wordt bestukt (Advies: DNP). |
+| 5c–5e | Vin-marge, kortsluitvaste 5V, gate-pull-ups | Open (Advies): nog MT2499A, geen SY6280, gate-pull-ups op +5V. |
+| 6a | USB terugvoeding | D1201 (SS54) van VBUS naar +5V: **klaar**. |
+| 6b | LDO-dissipatie | Open: nog 78L05, en de gate-pull-ups hangen nog op +5V (zie 5e). Meet de temperatuur op het eerste board. |
+| 7a | DCC-weerstand | R302 + R303, 2 × 680 Ω 0805 in serie: **klaar**. ~0,1 W per weerstand bij 18 V railspanning; tot ~19 V veilig. |
+| 7b | 6N137-ontkoppeling | **Open (Moet)**: geen 100 nF bij U1001. De dichtstbijzijnde op +5V (C302) zit 46 mm verderop. |
+| 7c | DCC-LED | LED en weerstand zijn weg van `/DCC`: **opgelost**. |
+| 8a | Link-RX | R705 4k7, R3101 470 Ω: **klaar**. |
+| 8b | Bluetooth | J2102 pin 4 = RX, pin 5 = TX (past op ZS-040): **klaar**. Een geplaatste module drijft RX direct; dan werkt de link-ingang niet. |
+| 8c | DFPlayer RX | R2501 1k in serie: **klaar**. |
+| 9 | ATmega-ontkoppeling | Open (Advies): nog één 100 nF (C202) voor VCC en AVCC, AREF los. |
+| 10 | USB-C | Niet gedaan (Optie). |
+| 11 | Layout | Alle footprints binnen de rand, DRC **0 overtredingen**, schema-pariteit 0. Nog **17 onverbonden**: de GND-emitterpads van Q601…Q2301 (y = 96,5) en losse GND-eilanden. Dat zijn de GND-via's die nog moeten. Vul de zones opnieuw en draai de DRC nog eens. |
+
 ## Overzicht
 
 | # | Wat | Gewicht |
