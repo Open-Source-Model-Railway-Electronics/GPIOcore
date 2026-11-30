@@ -90,7 +90,8 @@ Elke poortpin heeft 4k7 naar +5V, 220 Ω naar de TTL-header en **10k naar de bas
   - de I2C-bus (punt 1);
   - alles wat een TTL-header als ingang gebruikt.
 - Alle 16 tegelijk aanpassen, zelfde footprint.
-- De 47k van UNI-ROYAL (C25819) is nu uitverkocht. Kies een andere 47k 0603 die bij JLC op voorraad is.
+- Onderdeel: **C25819**, UNI-ROYAL 0603WAF4702T5E, 47k 1 % 0603. Bij JLCPCB een **Basic** part, met
+  ~4,46 miljoen op voorraad (30-11-2026).
 
 ## 3. Bulk-elco op VCC (Moet)
 
