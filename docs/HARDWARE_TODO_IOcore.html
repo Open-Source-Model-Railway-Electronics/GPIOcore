@@ -15,10 +15,10 @@ hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 <p>Datum: 2026-11-27 · Bron: <code>hardware/IO-Core</code> (schema en PCB van 27-11, ~23:25), netlist via <code>kicad-cli</code>, onderdelen opgezocht bij LCSC. Doel: de IO-Core ook als NX-Master kunnen gebruiken, met een passief connector board (64 knoppen) op de TTL-headers.</p>
 <p>Legenda: <b>Moet</b> = stuk of buiten spec, <b>Advies</b> = verstandig, <b>Optie</b> = als je zin hebt.</p>
 <h2>Stand 2026-11-30 (gerouteerd board)</h2>
-<p>Nagelopen op de netlist van het schema (30-11, 21:31; punt 1, 7b en 11 opnieuw om 21:52) en de PCB (DRC met schema-pariteit via <code>kicad-cli</code>).</p>
+<p>Nagelopen op de netlist van het schema (30-11, 21:31; punt 1, 2, 7b en 11 opnieuw om 22:02) en de PCB (DRC met schema-pariteit via <code>kicad-cli</code>).</p>
 <table><thead><tr><th>#</th><th>Wat</th><th>Stand</th></tr></thead><tbody>
 <tr><td>1</td><td>EEPROM</td><td>U801 24LC256 op +5V, A0–A2/WP aan GND, C801 100 nF, JP201/JP202 standaard open, R205/R206 4k7 pull-up naar +5V aan de EEPROM-kant: <b>klaar</b>.</td></tr>
-<tr><td>2</td><td>Basisweerstand 47k</td><td>Open: alle 17 nog 10k (Advies).</td></tr>
+<tr><td>2</td><td>Basisweerstand 47k</td><td>Alle 16 poorten (R2203, R603 … R2303) 47k, C25819: <b>klaar</b> (22:02). R2401 (BT-STATE) blijft 10k.</td></tr>
 <tr><td>3</td><td>Bulk-elco VCC</td><td>C1102 470 µF 35 V (C3350): <b>klaar</b>. Hij zit bij de POW-ingang (189, 85), niet bij de uitgangsklemmen onderaan. Dat werkt; korter is beter (Advies). TVS/PTC: niet (Advies/Optie).</td></tr>
 <tr><td>4</td><td>22 µF</td><td>C901 + C908 2 × 10 µF 50 V 1206, C904/C905 op 0805, C907 470 µF 10 V: <b>klaar</b>.</td></tr>
 <tr><td>5a</td><td>Spoel</td><td>L901 APH1040 (C5349715): <b>klaar</b>.</td></tr>
@@ -27,14 +27,14 @@ hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 <tr><td>6a</td><td>USB terugvoeding</td><td>D1201 (SS54) van VBUS naar +5V: <b>klaar</b>.</td></tr>
 <tr><td>6b</td><td>LDO-dissipatie</td><td>Open: nog 78L05, en de gate-pull-ups hangen nog op +5V (zie 5e). Meet de temperatuur op het eerste board.</td></tr>
 <tr><td>7a</td><td>DCC-weerstand</td><td>R302 + R303, 2 × 680 Ω 0805 in serie: <b>klaar</b>. ~0,1 W per weerstand bij 18 V railspanning; tot ~19 V veilig.</td></tr>
-<tr><td>7b</td><td>6N137-ontkoppeling</td><td>100 nF 0402 op pin 8–5 van U1001 staat in het schema (blad DCC). <b>Nog doen</b>: annoteren (heet nog <code>C?</code>), dan Update PCB en plaatsen bij U1001.</td></tr>
+<tr><td>7b</td><td>6N137-ontkoppeling</td><td>C304 100 nF 0402 van +5V naar GND, 7 mm van het midden van U1001: <b>klaar</b>.</td></tr>
 <tr><td>7c</td><td>DCC-LED</td><td>LED en weerstand zijn weg van <code>/DCC</code>: <b>opgelost</b>.</td></tr>
 <tr><td>8a</td><td>Link-RX</td><td>R705 4k7, R3101 470 Ω: <b>klaar</b>.</td></tr>
 <tr><td>8b</td><td>Bluetooth</td><td>J2102 pin 4 = RX, pin 5 = TX (past op ZS-040): <b>klaar</b>. Een geplaatste module drijft RX direct, en dan werkt de link-ingang niet. Dat is zo bedoeld: bluetooth is voor het configureren, en dan speel je niet.</td></tr>
 <tr><td>8c</td><td>DFPlayer RX</td><td>R2501 1k in serie: <b>klaar</b>.</td></tr>
 <tr><td>9</td><td>ATmega-ontkoppeling</td><td>Open (Advies): nog één 100 nF (C202) voor VCC en AVCC, AREF los.</td></tr>
 <tr><td>10</td><td>USB-C</td><td>Niet gedaan (Optie).</td></tr>
-<tr><td>11</td><td>Layout</td><td>(30-11, 21:52) DRC <b>0 overtredingen</b>, <b>0 onverbonden</b>; de GND-via's zitten erin. Schema-pariteit: alleen de footprint van de nieuwe <code>C?</code> (7b) ontbreekt nog.</td></tr>
+<tr><td>11</td><td>Layout</td><td>(30-11, 22:02) DRC <b>0 overtredingen</b>, <b>0 onverbonden</b>, schema-pariteit <b>0</b>.</td></tr>
 </tbody></table>
 <h2>Overzicht</h2>
 <table><thead><tr><th>#</th><th>Wat</th><th>Gewicht</th></tr></thead><tbody>
@@ -48,7 +48,7 @@ hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 <tr><td>8</td><td>Link/serieel: opto haalt RX niet laag, BT TX/RX, DFPlayer-weerstand</td><td>Moet / Check</td></tr>
 <tr><td>9</td><td>ATmega-ontkoppeling (VCC, AVCC, AREF)</td><td>Advies</td></tr>
 <tr><td>10</td><td>USB-C in plaats van Mini-B</td><td>Optie</td></tr>
-<tr><td>11</td><td>Layout</td><td>(30-11, 21:52) DRC <b>0 overtredingen</b>, <b>0 onverbonden</b>; de GND-via's zitten erin. Schema-pariteit: alleen de footprint van de nieuwe <code>C?</code> (7b) ontbreekt nog.</td></tr>
+<tr><td>11</td><td>Layout</td><td>(30-11, 22:02) DRC <b>0 overtredingen</b>, <b>0 onverbonden</b>, schema-pariteit <b>0</b>.</td></tr>
 <tr><td>12</td><td>Wat al goed is</td><td>—</td></tr>
 </tbody></table>
 <p>---</p>
