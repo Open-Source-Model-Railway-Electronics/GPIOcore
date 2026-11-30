@@ -54,6 +54,27 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
   have a common **+** and one wire per lamp: IOcore outputs switch to GND, so use common-anode signals. The
   distant signal shows Vr 0 = Y1 + Y2, Vr 1 = G1 + G2, Vr 2 = G1 + Y2.
 
+## Example wiring diagrams
+
+`examples/<example>.drawio.svg` is the complete wiring diagram of every example board file in
+`software/IOcore-Configurator/examples`, generated from the file itself:
+
+```sh
+python docs/wiring/make_wiring.py            # all examples
+python docs/wiring/make_wiring.py routes-demo  # one
+```
+
+`make_wiring.py` reads the outputs and inputs of the example, picks a part per output / input, places the
+parts in a row below the board (power, DCC and the speaker above it) and routes every wire on its own lane and
+level, with jumps where two wires cross. Parts wired to other parts (turnouts on relay contacts, motors) stand
+in a column next to their relay module or driver. `export_svg.py` then turns each diagram into a `.drawio.svg`
+with draw.io's own renderer (`viewer-static.min.js` from the VS Code extension, in headless Edge).
+
+The wiring rules are in `docs/examples.md`. In short: servos, frog relays, buttons, detectors, joystick and
+ladders on the TTL header; coils, lamps, signals and LED strips on the amplified outputs with their + on VCC (+);
+a stall motor on two relay channels (the outputs only switch to GND); the board link from LINK OUT to the LINK IN
+of the next board. Edit by hand if you like, but a new run overwrites the file.
+
 ## Save as `.drawio.svg`
 
 Save diagrams as **`name.drawio.svg`**: GitHub shows it as a normal picture, and it stays editable in VS Code

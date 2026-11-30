@@ -501,14 +501,17 @@ features*.
 
 ## TX link: let boards work together
 
-One board with all the buttons, and the turnouts and signals on other boards? Link the boards with one wire.
+One board with all the buttons, and the turnouts and signals on other boards? Link the boards with two wires.
 
 ![](./images/TX-link-output.png)
 
 **Wiring**
 
-- **TX (D1)** of the first board goes to **RX (D0)** of the second board. TX of the second board to RX of the
-  third, and so on. Connect the GND of all boards.
+- IOcore board: **LINK OUT** (TX, +5V) of the first board goes to **LINK IN** of the second board, two wires,
+  either way round. LINK OUT of the second board to LINK IN of the third, and so on. An optocoupler on LINK IN
+  keeps the boards apart: no common GND needed. See the wiring diagram of the `controller-board-link` example.
+- A Nano or DCCnext without link terminals: **TX (D1)** to **RX (D0)** of the next board, and connect the GND of
+  all boards.
 - Up to 16 boards after the first one.
 - Do not connect the last board back to the first.
 - Keep the wires short: this is for boards close to each other.
@@ -596,6 +599,6 @@ with D0 / D1 (see *TX link*) or through an optocoupler to a free pin, as a Senso
 | A repeating route does not stop at once | That is on purpose: it finishes its round first. |
 | The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |
-| The board link does nothing | It only works without a PC connected. Check TX → RX, the common GND, and the DCC addresses on the receiving board. |
+| The board link does nothing | It only works without a PC connected. Check the two wires LINK OUT → LINK IN of the next board (either way round, no common GND needed), and the DCC addresses on the receiving board. |
 | After a firmware update the board is empty | A new firmware can reset the settings. Open your board file and click **Write all**. |
 | The program says the firmware is too old | **Board → Flash firmware…** puts the newest version on the board. |

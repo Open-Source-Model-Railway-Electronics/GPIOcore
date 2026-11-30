@@ -21,31 +21,43 @@ Quick reminder:
 Open them with **File → Open example…**: change what you like and save under your own name. All of them run in
 **Simulate**. Pins are P1–P16 = D3–D12, A0–A5 (on a DCCnext and an IOcore board the program shows P1, P2, …).
 
-| File | What it is | DCC |
-|---|---|---|
-| `relay-decoder-16` | 16 relays (single steady) | 1–16 |
-| `servo-decoder-16` | 16 servos | 1–16 |
-| `servo-decoder-8-unifrog` | 8 servos, each with a unifrog relay on the next pin | 1–8 |
-| `servo-decoder-5-electrofrog` | 5 servos, each with 2 electrofrog relays; P16 free | 1–5 |
-| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms) | 1–8 |
-| `mp1-decoder-8` | 8 stall motors, MTB MP1 and the like (double steady) | 1–8 |
-| `coil-decoder-4-electrofrog` | 4 coil turnouts with 2 electrofrog relays each | 1–4 |
-| `coil-decoder-5-unifrog` | 5 coil turnouts with a unifrog relay each; P16 free | 1–5 |
-| `signals-8x2-lamps` | 8 signals red / green | 1–8 |
-| `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 |
-| `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 |
-| `day-night-rgbw-sound` | RGBW strip: morning, day, evening, night with slow fades and a sound per part of the day; a 4-position switch on D4 / D7 / D8 / D10; any track 1–255 with DCC extended | 101–104, 105 ext. |
-| `joystick-motor-servo` | a joystick: A6 drives a motor through an H-bridge (forward on D3, reverse on D11), A7 a crane servo | – |
-| `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers; the bell stops when they are down | 50 |
-| `level-crossing-nl-aki` | NL AKI: red lights in turn and the bell, no barriers | 51 |
-| `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 |
-| `level-crossing-be` | Belgium: white light flashes while open; closing: red lights in turn, bell, barriers | 53 |
-| `ladder-16-routes-a6-a7` | 16 routes from two resistor ladders (8 buttons on A6, 8 on A7), one step each to fill in. Import the **inputs** into your own board | – |
-| `controller-board-link` | Controller for linked boards: the same 16 ladder routes, also on DCC 201–216, each sending one command over the board link; add the rest yourself | 201–216 |
-| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 = the first block of the next board on A6 | – |
-| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – |
-| `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – |
-| `routes-demo` | A bit of everything: turnouts, a signal, a lamp and a crane with two routes | 1–3, 10–11 |
+| File | What it is | DCC | Wiring |
+|---|---|---|---|
+| `relay-decoder-16` | 16 relays (single steady) | 1–16 | [diagram](wiring/examples/relay-decoder-16.drawio.svg) |
+| `servo-decoder-16` | 16 servos | 1–16 | [diagram](wiring/examples/servo-decoder-16.drawio.svg) |
+| `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | 1–8 | [diagram](wiring/examples/servo-decoder-8-unifrog.drawio.svg) |
+| `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | 1–5 | [diagram](wiring/examples/servo-decoder-5-electrofrog.drawio.svg) |
+| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms) | 1–8 | [diagram](wiring/examples/coil-decoder-8.drawio.svg) |
+| `mp1-decoder-8` | 8 stall motors, MTB MP1 and the like (double steady), each on two relay channels as an H-bridge | 1–8 | [diagram](wiring/examples/mp1-decoder-8.drawio.svg) |
+| `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays each on P9–P16 | 1–4 | [diagram](wiring/examples/coil-decoder-4-electrofrog.drawio.svg) |
+| `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay each on P11–P15; P16 free | 1–5 | [diagram](wiring/examples/coil-decoder-5-unifrog.drawio.svg) |
+| `signals-8x2-lamps` | 8 signals red / green | 1–8 | [diagram](wiring/examples/signals-8x2-lamps.drawio.svg) |
+| `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 | [diagram](wiring/examples/signals-5x3-lamps.drawio.svg) |
+| `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 | [diagram](wiring/examples/signals-4x4-lamps.drawio.svg) |
+| `day-night-rgbw-sound` | RGBW strip: morning, day, evening, night with slow fades and a sound per part of the day; a 4-position switch on D4 / D7 / D8 / D10; any track 1–255 with DCC extended | 101–104, 105 ext. | [diagram](wiring/examples/day-night-rgbw-sound.drawio.svg) |
+| `joystick-motor-servo` | a joystick: A6 drives a motor through an H-bridge (forward on D3, reverse on D11), A7 a crane servo | – | [diagram](wiring/examples/joystick-motor-servo.drawio.svg) |
+| `level-crossing-nl-ahob` | NL AHOB: red lights in turn, bell, half barriers; the bell stops when they are down | 50 | [diagram](wiring/examples/level-crossing-nl-ahob.drawio.svg) |
+| `level-crossing-nl-aki` | NL AKI: red lights in turn and the bell, no barriers | 51 | [diagram](wiring/examples/level-crossing-nl-aki.drawio.svg) |
+| `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 | [diagram](wiring/examples/level-crossing-de.drawio.svg) |
+| `level-crossing-be` | Belgium: white light flashes while open; closing: red lights in turn, bell, barriers | 53 | [diagram](wiring/examples/level-crossing-be.drawio.svg) |
+| `ladder-16-routes-a6-a7` | 16 routes from two resistor ladders (8 buttons on A6, 8 on A7), one step each to fill in. Import the **inputs** into your own board | – | [diagram](wiring/examples/ladder-16-routes-a6-a7.drawio.svg) |
+| `controller-board-link` | Controller for linked boards: the same 16 ladder routes, also on DCC 201–216, each sending one command over the board link; add the rest yourself | 201–216 | [diagram](wiring/examples/controller-board-link.drawio.svg) |
+| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 = the first block of the next board on A6 | – | [diagram](wiring/examples/block-signals-3-colour.drawio.svg) |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | [diagram](wiring/examples/block-signals-main-distant.drawio.svg) |
+| `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | [diagram](wiring/examples/block-signals-semaphore.drawio.svg) |
+| `routes-demo` | A bit of everything: turnouts, a signal, a lamp and a crane with two routes | 1–3, 10–11 | [diagram](wiring/examples/routes-demo.drawio.svg) |
+
+**Wiring diagrams:** every example has a complete wiring diagram (the *diagram* links). They are
+`.drawio.svg` files: a picture, and in VS Code (Draw.io Integration) or diagrams.net an editable diagram. The rules:
+
+- Servos, frog relays, buttons, detectors, joysticks and ladders on the **TTL header** (signal, 5V, GND).
+- Coils, lamps, signals and LED strips on the **amplified outputs** (OUT): they switch to GND, the + of the part
+  goes to the **VCC (+)** terminal between two outputs.
+- Relays that belong to turnouts sit on **following pins after the turnouts**, so one relay module takes one row of
+  the TTL header (P1–P8 servos, P9–P16 relays). The common blue relay modules switch on LOW: these examples have
+  **Relays switch on LOW** ticked.
+- A plain relay decoder (`relay-decoder-16`) has the relay inputs on the amplified outputs: output on = relay on,
+  also with modules that switch on LOW, and the relays stay off while the board starts.
 
 **Level crossings:** one DCC address: *straight* closes, *curved* opens. The bell is track 1 on the DFPlayer: use a
 sound file that lasts longer than the crossing is closed. The timings of the German and Belgian crossings are a
@@ -122,6 +134,11 @@ locos don't stall on it.
 
 **You need:** a relay module per turnout (a 5 V relay board works).
 
+**Wiring:** the relay module on the TTL header: IN to the signal pin, VCC to 5V, GND to GND. Put the relays on
+following pins after the servos, so one module takes one row (8 servos on P1–P8, 8 relays on P9–P16). The frog to
+COM, the two stock rails to NO and NC (unifrog), or each relay from the frog to one rail (electrofrog). The common
+blue modules switch on LOW: tick **Relays switch on LOW** at the output.
+
 - **Unifrog / one relay:** one relay switches the frog between the two rails.
 - **Electrofrog / two relays:** the decoder turns *both* relays off while the servo moves and switches the
   right one on halfway. No short circuit while the points move.
@@ -138,7 +155,8 @@ throws the turnout, a pulse on the other throws it back.
 
 **You need:** a suitable board with amplified outputs, Plus a 18V DC power supply
 
-**Wiring:** Connect the Coil to the amplified power terminals
+**Wiring:** each coil between its OUT terminal and the **VCC (+)** terminal between the two outputs (the common
+wire of the turnout motor on VCC (+)).
 
 **In the program:** preset **"8 double pulse"**. Per output type **Double pulse**, two pins (one per coil)
 and the **pulse length** (start with 200 ms; too short = doesn't throw, too long = hot coils).
@@ -157,9 +175,13 @@ As example 3, plus a relay for the frog. Presets **"5 double pulse + unifrog rel
 **What it does:** stall motors (MTB MP1, Tortoise, Cobalt) don't want a pulse but a **constant voltage**
 whose polarity decides the direction.
 
-**You need:** a suitable board with amplified outputs, Plus a 12V DC power supply
+**You need:** a 12 V DC power supply and two relay channels per motor (8 motors = two 8-channel relay modules).
 
-**Wiring:** Connect the Coil to the amplified power terminals
+**Wiring:** a stall motor needs both polarities, and the amplified outputs only switch to GND, so a motor cannot go
+on two OUT terminals. Each motor gets two relays as an H-bridge, on the TTL header: relay A on pin A, relay B on
+pin B. NO of both relays to **VCC (+)**, NC of both to GND, the motor between the two COM contacts. Double steady
+keeps one relay on and the other off; the other way round reverses the motor. Half of the relays are always on
+(about 70 mA each from 5 V): with many motors, feed the relay coils from their own 5 V on JD-VCC.
 
 **In the program:** output type **Double steady**: pin A follows the state, pin B is always the opposite.
 So the driver always gets "left" or "right" and the motor keeps pushing gently against its end stop, which is
@@ -403,7 +425,7 @@ start it:
 Every output can be a little light show, controlled like any other output (button, DCC or route):
 
 | Type | Looks like | Pins |
-|---|---|---|
+|---|---|---|---|
 | **Single flashing** | a blinking warning light | 1 |
 | **Double flashing** | two lamps blinking in turn | 2 |
 | **Light effect** → *swing light* | level crossing lights | 2 |

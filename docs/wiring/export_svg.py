@@ -1,0 +1,74 @@
+"""Turn the generated .drawio diagrams into editable .drawio.svg files (a picture that keeps the diagram inside).
+
+    python docs/wiring/export_svg.py [file.drawio ...]      (default: docs/wiring/examples/*.drawio)
+
+Uses draw.io's own renderer: viewer-static.min.js from the draw.io VS Code extension (hediet.vscode-drawio),
+run in headless Microsoft Edge. The SVG gets the diagram in its 'content' attribute, like a .drawio.svg saved
+by draw.io itself, so VS Code and diagrams.net open it as a diagram and GitHub shows it as a picture.
+"""
+import glob
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+
+
+def viewer():
+    found = sorted(glob.glob(os.path.expanduser(
+        r'~\.vscode\extensions\hediet.vscode-drawio-*\drawio\src\main\webapp\js\viewer-static.min.js')))
+    if not found:
+        sys.exit('viewer-static.min.js not found: install the Draw.io Integration extension in VS Code')
+    return found[-1]
+
+
+PAGE = '''<!doctype html><html><head><meta charset="utf-8"></head><body>
+<div id="c"></div><pre id="out">PENDING</pre>
+<script charset="utf-8" src="file:///%s"></script>
+<script>
+var div = document.getElementById('c');
+div.setAttribute('data-mxgraph', %s);
+GraphViewer.createViewerForElement(div, function (v) {
+  var svg = v.graph.getSvg('#ffffff', 1, 20);
+  document.getElementById('out').textContent = mxUtils.getXml(svg);
+});
+</script></body></html>'''
+
+
+def export(src, js):
+    xml = open(src, encoding='utf-8').read()
+    cfg = json.dumps({'xml': xml, 'nav': False, 'toolbar': '', 'lightbox': False})
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, 'page.html')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write(PAGE % (js.replace('\\', '/'), json.dumps(cfg)))
+        r = subprocess.run([EDGE, '--headless', '--disable-gpu', '--allow-file-access-from-files',
+                            '--virtual-time-budget=10000', '--dump-dom', 'file:///' + page.replace('\\', '/')],
+                           capture_output=True, text=True, encoding='utf-8')
+    m = re.search(r'<pre id="out">(.*?)</pre>', r.stdout, re.S)
+    if not m or m.group(1) == 'PENDING':
+        raise RuntimeError('no SVG for %s' % src)
+    svg = html.unescape(m.group(1))
+    content = html.escape(xml.strip(), quote=True)
+    svg = re.sub(r'<svg ', '<svg content="%s" ' % content, svg, count=1)
+    dst = src[:-len('.drawio')] + '.drawio.svg'
+    with open(dst, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(svg + '\n')
+    return dst
+
+
+def main():
+    js = viewer()
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(HERE, 'examples', '*.drawio')))
+    for f in files:
+        dst = export(f, js)
+        print('%-60s %4d kB' % (os.path.relpath(dst, HERE), os.path.getsize(dst) // 1024))
+
+
+if __name__ == '__main__':
+    main()
