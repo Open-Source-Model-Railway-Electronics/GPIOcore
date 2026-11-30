@@ -1,0 +1,123 @@
+IOcore - sound effects for the DFPlayer Mini
+============================================
+
+How to use:
+- Copy the folder "MP3" (including the folder itself) to the root of the
+  micro SD card used in the DFPlayer Mini module.
+- The number in the file name is the track number: 0001.mp3 = track 1,
+  0002.mp3 = track 2, and so on.
+
+License:
+- All files are released under Creative Commons 0 (CC0 1.0, public domain
+  dedication) by their authors, as stated on each source page listed below.
+  They may be used, modified and redistributed freely, without attribution.
+  Authors are listed here as a courtesy.
+- The files are the unmodified 128 kbps MP3 previews from freesound.org.
+
+Tracks
+------
+
+Track 1 - 0001.mp3
+  What:    Dutch railway level crossing (spoorbomen) bell, AHOB style
+  Length:  6 s
+  Source:  https://freesound.org/s/456172/
+  Author:  Eelke
+  License: Creative Commons 0
+
+Track 2 - 0002.mp3
+  What:    Belgian level crossing alarm (Infrabel electronic pulsating tone)
+  Length:  11 s
+  Source:  https://freesound.org/s/248260/
+  Author:  soundslikewillem
+  License: Creative Commons 0
+
+Track 3 - 0003.mp3
+  What:    Station announcement gong, Deutsche Bahn "ding dong" (Duisburg)
+  Length:  2.5 s
+  Source:  https://freesound.org/s/718032/
+  Author:  LG
+  License: Creative Commons 0
+
+Track 4 - 0004.mp3
+  What:    Thunder, close strike (sharp crack)
+  Length:  14 s
+  Source:  https://freesound.org/s/840628/
+  Author:  loganzsound
+  License: Creative Commons 0
+
+Track 5 - 0005.mp3
+  What:    Thunder, distant peal (rumble)
+  Length:  31 s
+  Source:  https://freesound.org/s/243782/
+  Author:  bastipictures
+  License: Creative Commons 0
+
+Track 6 - 0006.mp3
+  What:    Rain ambience, light rain, seamless loop
+  Length:  22.5 s
+  Source:  https://freesound.org/s/595717/
+  Author:  _lynks
+  License: Creative Commons 0
+
+Track 7 - 0007.mp3
+  What:    Birds, morning dawn chorus with a river in the background
+  Length:  32 s
+  Source:  https://freesound.org/s/555408/
+  Author:  lucyridesbikes
+  License: Creative Commons 0
+
+Track 8 - 0008.mp3
+  What:    Crickets, night ambience (outdoors, light breeze)
+  Length:  56 s
+  Source:  https://freesound.org/s/521844/
+  Author:  MrFossy
+  License: Creative Commons 0
+
+Track 9 - 0009.mp3
+  What:    Church bells (old church of Aquileia, Italy)
+  Length:  47 s
+  Source:  https://freesound.org/s/640934/
+  Author:  peter1955
+  License: Creative Commons 0
+
+Track 10 - 0010.mp3
+  What:    Steam locomotive whistle
+  Length:  3 s
+  Source:  https://freesound.org/s/71778/
+  Author:  Bidone
+  License: Creative Commons 0
+
+Track 11 - 0011.mp3
+  What:    Diesel locomotive horn (Renfe class 333, Spain)
+  Length:  1.7 s
+  Source:  https://freesound.org/s/747798/
+  Author:  Fercraft64
+  License: Creative Commons 0
+
+Track 12 - 0012.mp3
+  What:    Conductor / guard whistle on a station platform (departure)
+  Length:  14 s
+  Source:  https://freesound.org/s/817279/
+  Author:  Urkki69
+  License: Creative Commons 0
+
+Track 13 - 0013.mp3
+  What:    Electric arc welding on steel
+  Length:  20 s
+  Source:  https://freesound.org/s/256915/
+  Author:  squashy555
+  License: Creative Commons 0
+
+Track 14 - 0014.mp3
+  What:    Electric hoist / crane lifting
+  Length:  54 s
+  Source:  https://freesound.org/s/502699/
+  Author:  tosha73
+  License: Creative Commons 0
+
+Track 15 - 0015.mp3
+  What:    Dog barking in a small village
+  Length:  20 s
+  Source:  https://freesound.org/s/832435/
+  Author:  felix.blume
+  License: Creative Commons 0

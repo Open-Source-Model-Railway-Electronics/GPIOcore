@@ -7,6 +7,7 @@ Build the GUI for end users into <repo>/release/:
     tools/avrdude/        the upload program the GUI uses to put the firmware on a Nano
     examples/             example board files
     presets/              the presets of the toolbar's Preset list (board files)
+    sounds/               free CC0 sound effects for the DFPlayer (MP3/0001.mp3 ..., sounds.txt)
 
     python software/IOcore-Configurator/build.py         (the root build.py also builds the firmware)
 
@@ -92,7 +93,7 @@ def build_gui():
     finally:
         shutil.rmtree(build_dir, ignore_errors=True)
 
-    for sub in ("tools", "examples", "presets"):
+    for sub in ("tools", "examples", "presets", "sounds"):
         if (GUI_DIR / sub).is_dir():
             shutil.copytree(GUI_DIR / sub, RELEASE_DIR / sub, dirs_exist_ok=True)
     print(f"[OK] GUI -> {RELEASE_DIR / EXE}")
