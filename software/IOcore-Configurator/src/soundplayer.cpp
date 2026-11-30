@@ -1,6 +1,7 @@
 #include "soundplayer.h"
 
 #include <QAudioOutput>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QMediaPlayer>
@@ -81,8 +82,13 @@ QString SoundPlayer::trackFile(int track) const
     if (folder().isEmpty() || track <= 0)
         return QString();
     // only what the DFPlayer finds: 0001.mp3 (the case does not matter on Windows)
-    const QString file = QDir(folder()).filePath(QStringLiteral("%1.mp3").arg(track, 4, 10, QLatin1Char('0')));
-    return QFileInfo(file).isFile() ? file : QString();
+    const QString name = QStringLiteral("%1.mp3").arg(track, 4, 10, QLatin1Char('0'));
+    const QString file = QDir(folder()).filePath(name);
+    if (QFileInfo(file).isFile())
+        return file;
+    // not in the user's folder: the free sounds that come with the program (sounds/MP3 next to the exe)
+    const QString shipped = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("sounds/MP3/") + name);
+    return QFileInfo(shipped).isFile() ? shipped : QString();
 }
 
 void SoundPlayer::playTrack(int track)
