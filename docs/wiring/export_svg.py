@@ -6,6 +6,7 @@ Uses draw.io's own renderer: viewer-static.min.js from the draw.io VS Code exten
 run in headless Microsoft Edge. The SVG gets the diagram in its 'content' attribute, like a .drawio.svg saved
 by draw.io itself, so VS Code and diagrams.net open it as a diagram and GitHub shows it as a picture.
 """
+import base64
 import glob
 import html
 import json
@@ -14,6 +15,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -40,6 +43,16 @@ GraphViewer.createViewerForElement(div, function (v) {
 </script></body></html>'''
 
 
+def compressed(xml):
+    """The diagram as draw.io stores it compressed: base64(raw deflate(encodeURIComponent(model))).
+    Much smaller than the plain XML; draw.io and the VS Code extension open it as usual."""
+    m = re.search(r'<diagram ([^>]*)>(.*)</diagram>', xml, re.S)
+    attrs, model = m.group(1), m.group(2).strip()
+    z = zlib.compressobj(9, zlib.DEFLATED, -15)
+    data = z.compress(urllib.parse.quote(model, safe="-_.!~*'()").encode('ascii')) + z.flush()
+    return '<mxfile><diagram %s>%s</diagram></mxfile>' % (attrs, base64.b64encode(data).decode('ascii'))
+
+
 def export(src, js):
     xml = open(src, encoding='utf-8').read()
     cfg = json.dumps({'xml': xml, 'nav': False, 'toolbar': '', 'lightbox': False})
@@ -54,8 +67,10 @@ def export(src, js):
     if not m or m.group(1) == 'PENDING':
         raise RuntimeError('no SVG for %s' % src)
     svg = html.unescape(m.group(1))
-    content = html.escape(xml.strip(), quote=True)
+    content = html.escape(compressed(xml), quote=True)
     svg = re.sub(r'<svg ', '<svg content="%s" ' % content, svg, count=1)
+    # one element per line: GitHub fails (HTTP 503) on a 300 kB file that is one single line
+    svg = re.sub(r'>(<(?:/?g|/?defs|/?switch|/?clipPath|path|rect|image|ellipse|text)[ >/])', r'>\n\1', svg)
     dst = src[:-len('.drawio')] + '.drawio.svg'
     with open(dst, 'w', encoding='utf-8', newline='\n') as f:
         f.write(svg + '\n')
