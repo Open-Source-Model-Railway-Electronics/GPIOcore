@@ -42,7 +42,7 @@ No board yet? Everything works offline and in the simulator.
 
 | | |
 |---|---|
-| **[IOcore board](docs/Board.md)** | The board: what to connect where, power, the two kinds of outputs, safety |
+| **[IOcore boards](docs/Board.md)** | IO-Core-Basic and IO-Core-Power: which one you need, what to connect where, power, safety |
 | **[Manual](docs/Manual.md)** | The program, all outputs and inputs, routes, board link, block signals |
 | **[Examples](docs/examples.md)** | 23 ready-made examples with wiring diagrams, and step-by-step recipes |
 | **[Wiring diagrams](docs/wiring/README.md)** | The draw.io library to draw your own wiring diagrams |
@@ -50,13 +50,16 @@ No board yet? Everything works offline and in the simulator.
 
 ![The IOcore board: what goes where](docs/images/iocore-board.svg)
 
+*The prototype of IO-Core-Power.*
+
 ## What you need
 
 | Part | Why |
 |---|---|
-| An **IOcore board**, or an **Arduino Nano** (a cheap clone with a CH340 USB chip is fine) | the decoder itself |
+| An **IOcore board** (Basic or Power), or an **Arduino Nano** (a cheap clone with a CH340 USB chip is fine) | the decoder itself |
 | A **Windows PC** and a USB cable | to set it up; not needed while the layout runs |
 | A **power supply**: 12–18 V DC for the IOcore board | for the board, its servos, lamps and coils |
+| **IO-Core-Basic** or **IO-Core-Power**? | Basic for servos, relay modules and LEDs; Power also for coils, 12–16 V lamps and LED strips |
 | Optional: relay modules, servos, signals, a speaker, ... | depending on what you build |
 
 **With a bare Arduino Nano** you add the rest yourself: a 5 V supply for the servos, a DCC input (optocoupler)
@@ -64,8 +67,9 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 
 ## Status
 
-**v0.1, pre-release.** The software is complete and tested in the simulator. The first IOcore boards are being
-made and are not tested yet. Version 1.0 follows when the hardware is done.
+**v0.1, pre-release.** The software is complete and tested in the simulator. The IOcore boards are being
+designed: IO-Core-Basic, IO-Core-Power and add-on boards for block signals and motors. Version 1.0 follows when
+the hardware is done. What is still open: [TODO](docs/TODO.md).
 
 ## For developers
 

@@ -1,11 +1,10 @@
 # IOcore Manual
 
-IOcore consists of two pieces of software: the **firmware** that runs on the decoder, and the **GUI** (the
-configurator) that runs on your PC.
+IOcore consists of two pieces of software: the **firmware** that runs on the decoder, and the **program** (the
+configurator) that runs on your PC. The firmware runs on an IOcore board, an Arduino Nano or a DCCnext.
 
-With it an Arduino Nano, a DCCnext or an IOcore board can do almost anything on your model railway: from one
-lamp to servos and complete routes. There are light effects, signals that need no settings, sound, and an
-automatic block system that can be functional or just for show.
+With it one board can do almost anything on your model railway: from one lamp to servos and complete routes. There
+are light effects, signals, sound, routes, and an automatic block system that can be functional or just for show.
 
 Everything is one chain: **trigger → input → output → actuator**.
 
@@ -20,15 +19,73 @@ So: you press a button (trigger), input 1 sees it and toggles output 3 (input), 
 (output), and the turnout goes over (actuator). In the program you set up the middle two: the inputs and the
 outputs.
 
-**Where do the wires go?** That is in the [IOcore board guide](Board.md). Every example also has a complete
-wiring diagram: see [examples](examples.md).
+**Where do the wires go?** That is in the [board guide](Board.md). Every example also has a complete wiring
+diagram: see [examples](examples.md).
 
-# About this manual
+## Contents
 
-First the basic controls of the program. Then the outputs: what the board can actually do. Then the inputs: how
-you control the outputs. Last the advanced features, such as linking boards and the automatic block signals.
+1. [Install and connect](#1-install-and-connect)
+2. [The program](#2-the-program)
+3. [Outputs](#3-outputs)
+4. [Inputs](#4-inputs)
+5. [Routes and sequences](#5-routes-and-sequences)
+6. [Advanced features](#6-advanced-features)
+7. [Limits](#7-limits)
+8. [When something doesn't work](#8-when-something-doesnt-work)
+9. [Words used in this manual](#9-words-used-in-this-manual)
 
-# Getting started: the GUI basic controls
+---
+
+# 1. Install and connect
+
+## What you need
+
+- A **Windows PC** (Windows 10 or 11) and a **USB cable** that can carry data (some cables only charge).
+- An **IOcore board**, an Arduino Nano or a DCCnext. See the [board guide](Board.md) for which board you need.
+- A **power supply** for the board: 12–18 V DC for an IOcore board. USB alone is enough to set it up.
+
+## Install the program
+
+1. Download `IOcore-…-setup.exe` from the
+   [Releases page](https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases).
+2. Run it and click through. The program goes to `C:\Program Files\IOcore`, with the examples, presets, free
+   sounds and the newest firmware.
+3. Start **IOcore** from the Start menu.
+
+Your own files go to `Documents\IOcore`: board files in `boards`, sounds for the simulator in `sounds`.
+
+## Connect a board
+
+1. Plug the board into the PC with the USB cable.
+2. At the top, choose the **Port** of the board. It usually says *CH340* or *USB Serial*. Not in the list? Click
+   **⟳**. Still nothing? Windows may need the CH340 driver (search for "CH340 driver").
+3. Click **Connect**. The program and the board say hello to each other; the state next to it says
+   *Connected*.
+4. **The first time**, or when the program says the firmware is too old: **Board → Flash firmware…** puts the
+   newest firmware on the board. See [Updating the firmware](#updating-the-firmware).
+5. Open **Board settings…** and choose the **board type** (IOcore board, Arduino Nano or DCCnext) and a
+   **name** for the board.
+
+No board yet? Everything works offline, and **Simulate** shows what a board would do.
+
+## Updating the firmware
+
+![](./images/update-firmware.png)
+
+1. Plug in the board and close other programs that use it (Arduino IDE, serial monitor).
+2. **Board → Flash firmware…**
+3. **Port:** the board. **Firmware file:** normally already filled in (`IOcore.hex`).
+4. **Board type:** *Arduino Uno / Nano (new bootloader)* for the IOcore board and most Nanos. Older or cheaper
+   Nanos need *old bootloader*. Not sure? Start with the first one: if the board does not answer, the program
+   tries the other one by itself.
+5. Click **Flash** and wait 10 to 30 seconds. Do not unplug the board while it is busy.
+
+Your settings on the board are normally kept. To be safe, use **File → Save** first. A failed upload does not
+break the board: just try again.
+
+---
+
+# 2. The program
 
 ![](./images/gui-elements.png)
 
@@ -38,8 +95,14 @@ you control the outputs. Last the advanced features, such as linking boards and 
 | **Port / Connect** | Choose the COM port of your board and click **Connect**. Next to it you see the state: *Offline*, *Connected* or *Simulation*. ⟳ looks for ports again. |
 | **Read board / Write all** | **Read board** loads what is on the board (it replaces what is on screen). **Write all** puts everything on screen on the board. |
 | **Preset** | A ready-made configuration. Choose one and click **Apply**. |
-| **Board / Board settings…** | Which board you have (Nano, DCCnext, ...) and the settings for the whole board. |
+| **Board / Board settings…** | Which board you have and the settings for the whole board. |
 | **GUI mode** | Configure, Simulate or Live test, see below. |
+
+The **inputs** are in the left column, the **outputs** in the right column. A line from an input to an output
+means: this input drives that output. Click an input or an output to see its settings: the input's settings
+open on the left, the output's on the right.
+
+The **(i)** buttons everywhere in the program explain the thing next to them.
 
 ## The three modes
 
@@ -51,7 +114,16 @@ you control the outputs. Last the advanced features, such as linking boards and 
 
 **Tip:** first try it in Simulate. Works? Then write it to the board and check it in Live test.
 
-The **(i)** buttons everywhere in the program explain the thing next to them.
+## Beginner, Advanced, Expert
+
+**View → Beginner / Advanced / Expert** decides how much the program shows you. Can't find something? Choose a
+higher level. Switching down never deletes settings.
+
+| Level | Shows |
+|---|---|
+| **Beginner** | servos, lights, turnout coils, buttons, DCC addresses and simple routes |
+| **Advanced** | also light effects, signals, PWM, sound, frog relays, analog inputs, custom values, own wait time per step, interlocking |
+| **Expert** | also automatic block signals, sensor inputs, semaphore arms and servo bounce |
 
 ## Main menu items
 
@@ -59,9 +131,10 @@ The **(i)** buttons everywhere in the program explain the thing next to them.
 
 - **New board (offline)**: start with an empty board, without a board connected.
 - **Open configuration / Save / Save as**: your board files.
-- **Open example**: ready-made examples, such as a level crossing. Open one and look how it is made.
+- **Open example**: ready-made examples, such as a level crossing. Open one and look how it is made. An example
+  opens as a template: **Save** asks for a new name.
 - **Export / Import**: save the outputs, inputs or board settings in a file of their own, or add them from
-  another file. See *Reusing parts: export and import*.
+  another file. See [Reusing parts](#reusing-parts-export-and-import).
 - **Open the boards folder**: opens `Documents\IOcore\boards`.
 
 ![](./images/Board.png)
@@ -72,14 +145,11 @@ The **(i)** buttons everywhere in the program explain the thing next to them.
 - **Board settings / Apply a preset**: the same as the buttons.
 - **Flash firmware**: puts the newest firmware on the board.
 - **Phone remote**: adjust servos with your phone, while you stand at the layout. See below.
-- **Set up Bluetooth (HC-05)**: a wireless connection instead of the USB cable.
+- **Set up Bluetooth (HC-05)**: a wireless connection instead of the USB cable. See below.
 
 ![](./images/view.png)
 
-- **Beginner / Advanced / Expert**: how much the program shows you. Can't find something? Choose a higher level.
-  - *Beginner*: servos, lights, turnout coils, buttons, DCC addresses and simple routes.
-  - *Advanced*: also light effects, signals, PWM, sound, frog relays, analog inputs and custom values.
-  - *Expert*: also automatic block signals, sensor inputs, semaphore arms and servo bounce.
+- **Beginner / Advanced / Expert**: see above.
 - **Show unused inputs and outputs**: also show the empty ones.
 - **Sound folder / Mute sounds**: in Simulate and Live test the PC plays the tracks of a sound effect output. Put
   them in `Documents\IOcore\sounds` with the same names as on the SD card (`0001.mp3`, `0002.mp3`, ...).
@@ -95,6 +165,12 @@ The **(i)** buttons everywhere in the program explain the thing next to them.
 - **Read board** loads what is on the board; **Write all** puts what is on screen on the board, for example
   after working offline.
 - Closing the program with unsaved changes? It asks what to do.
+
+## Presets
+
+A preset is a ready-made configuration for a common job: *16 servos*, *8 servos + unifrog relay*, *8 double
+pulse*, and so on. Choose one in the **Preset** list at the top and click **Apply**. The preset replaces what is
+on screen; save your own work first.
 
 ## Reusing parts: export and import
 
@@ -131,24 +207,24 @@ copy with **Save as**, remove everything else, and export that.
   them if that is not what you want.
 - After an import, try it in **Simulate** before you write it to the board.
 
-## Other controls
-
-### Board settings
+## Board settings
 
 ![](./images/board-settings.png)
 
 - **Name**: up to 16 letters, stored on the board. The program finds the file of a board by this name, so give
   every board its own name.
-- **Board type**: Arduino Nano, DCCnext or IOcore board. It decides which pins you can choose; on a DCCnext and an IOcore board the pins are called P1, P2, ... like on the board (IOcore board: P17 = A6, P18 = A7).
-- **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*). On = every
-  step has its own wait time, but the board has room for fewer steps.
-- **Route interlocking**: what happens when a route starts while another one is still running.
-  *Off* = both run. *On* = the second one is ignored. *Automatic* = routes with turnouts run one at a time,
-  routes with only lights may run together.
+- **Board type**: IOcore board, Arduino Nano or DCCnext. It decides which pins you can choose. On an IOcore board
+  and a DCCnext the pins are called P1, P2, … like on the board (IOcore board: P17 = A6, P18 = A7). The IOcore
+  Basic and Power boards are both *IOcore board*.
+- **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*, 0.3 s by
+  default). On = every step has its own wait time, but the board has room for fewer steps.
+- **Route interlocking**: what happens when a route starts while another one is still running. *Off* = both run.
+  *On* = the second one is ignored. *Automatic* = routes with turnouts run one at a time, routes with only lights
+  may run together.
 - **Block signals flash at**: how fast flashing block signals blink. 1 Hz = once a second.
-- **D0 / D1 as inputs and outputs (no board link)**: see *Advanced features*.
+- **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
 
-### Phone remote
+## Phone remote
 
 ![](./images/phone-remote.png)
 
@@ -156,39 +232,91 @@ Adjust your servos with your phone, standing next to the layout. The phone must 
 Scan the code with the camera of your phone and keep the program open. The first time Windows may ask whether the
 program may use the network: allow it for private networks.
 
-# Outputs
+## Bluetooth (HC-05)
 
-The most important chapter, the outputs! The things your decoder can do.
+With an HC-05 Bluetooth module you can set up the board without a USB cable.
+
+- **IOcore board:** plug the module into the **Bluetooth socket**. No wiring needed.
+- **Arduino Nano:** VCC → 5 V, GND → GND; RXD → D1 through a voltage divider (1 kΩ from D1 to RXD, 2 kΩ from RXD
+  to GND); TXD → D0 through a Schottky diode (BAT85 or 1N5819), stripe at the HC-05.
+
+**Setting it up (once):**
+
+1. Hold the button on the HC-05 while you plug in the USB cable. Its LED blinks slowly (every 2 seconds): the
+   module is in AT mode.
+2. Connect the program over USB.
+3. **Board → Set up Bluetooth (HC-05)** and click **Start**. The board sets the module to 115200 baud and the name
+   *IOcore-&lt;board name&gt;*. This takes a few seconds.
+4. Unplug the board and plug it in again, without holding the button.
+5. In the Windows Bluetooth settings, pair *IOcore…* (PIN 1234, or 0000 on some modules). Windows makes a COM
+   port for it (sometimes two: use the *outgoing* one). Choose that port in IOcore.
+
+Over Bluetooth the board does not restart when you connect. If the board is already running the layout, press
+the **CONFIG** button briefly: then the serial line belongs to the program again for 5 seconds.
+
+While a Bluetooth module is in its socket, the board link input (LINK IN) does not work. Bluetooth is for
+setting up, not for running the layout.
+
+---
+
+# 3. Outputs
+
+The most important chapter: the outputs, the things your board can do. A board has **16 outputs**.
 
 ![](./images/outputs_explained_1.png)
 
+**Where to connect them:** servos and relay modules on the pin header (TTL, 5V, GND); LEDs on TTL (IOcore Basic)
+or on the amplified **OUT** terminals (IOcore Power, with their + on **VCC (+)**); coils, lamps and strips on the
+OUT terminals of IOcore Power. See [the board guide](Board.md#which-board-do-i-need).
+
+## Choosing pins
+
+- Every output gets one or more pins (**A, B, C, D**). A pin that is already used shows red with who uses it. If
+  you choose it anyway, the other input or output loses that pin.
+- **Not available:** D2 (DCC input and CONFIG button), D13 (the LED) and D0 / D1 (the serial line).
+- **PWM pins** (marked **~**) can dim: P1, P3, P4, P7, P8, P9 (D3, D5, D6, D9, D10, D11). While any servo is in
+  use, P7 and P8 (D9, D10) cannot dim.
+- **P17 / P18 (A6 / A7)** are inputs only.
+- A pin of the microcontroller gives only a little current (max. 20 mA): enough for an LED or a servo signal.
+  For relays, coils and lamps you need a relay module, IOcore Power or another driver.
+
 ## Basic outputs
 
-These outputs are available:
+| Type | What it does | For |
+|---|---|---|
+| **Single steady** | one pin, on or off | an LED, a lamp, a relay |
+| **Single pulse** | one short pulse on one pin | an uncoupler, a single-coil device |
+| **Single flashing** | one pin that blinks while switched on | a warning light |
+| **Double steady** | two pins: A on and B off, or the other way round | a stall motor (MTB MP1) on relays, a red / green signal, two relays |
+| **Double pulse** | two pins, one of them gets a short pulse | coil turnouts (Peco, Roco, Fleischmann): A = one coil, B = the other |
+| **Double flashing** | two pins that blink in turn | two warning lights |
 
-- **Single steady**: one pin, on or off. For a lamp, a relay, etc.
-- **Single pulse**: one short pulse on one pin. Useful for decouplers.
-- **Single flashing**: one pin that turns on and off all the time. For a single blinking light.
-- **Double steady**: two pins; one is high while the other is low. For turnout motors such as the MTB MP1, or a
-  red / green signal (but see the signals below).
-- **Double pulse**: for turnouts with coils (magnetic point motors).
-- **Double flashing**: two pins that blink in turn.
-
-**Where to connect them:** servos and relay modules on the pin header (TTL, 5V, GND); lamps, coils and
-signals on the amplified **OUT** terminals with their + on **VCC (+)**. See [the two kinds of
-outputs](Board.md#the-two-kinds-of-outputs).
-
-**Note 1.** Every flashing and pulse output has its own time.
+**Switch time.** Every pulse and flashing output has its own time. The program shows it in milliseconds.
 
 ![](./images/flashTime.png)
 
-**Note 2.** Steady and pulse outputs (not flashing) and the servo can also switch relays for the frog of a turnout.
+- **Coil turnouts:** 100–500 ms. Start with 250 ms. Too short and the turnout does not move; too long and the coil
+  gets hot.
+- **Flashing lights:** 500 ms on, 500 ms off is a normal warning light.
+- **Never use *steady* for a coil:** the coil stays on and burns out.
+
+## Frog relays
+
+Steady and pulse outputs (not flashing) and the servo can also switch relays for the frog of a turnout. The frog
+is the metal point where the two rails cross: on a *live frog* turnout it must get the polarity of the route that
+is set, or locos stall and cause a short circuit.
 
 ![](./images/outputs_explained_frogs.png)
 
-- **Unifrog**: one relay connects the frog to the right rail. With a servo it switches exactly halfway the move.
-- **Electrofrog**: two relays. When the turnout moves, the frog is first made dead, then the turnout moves, and
-  then the other relay gives the frog its new polarity.
+- **None (dead frog):** the frog is plastic (Peco Insulfrog, most set track). Nothing to do.
+- **Unifrog (one relay):** one change-over relay connects the frog to the right rail. With a servo it switches
+  exactly when the servo passes the middle; with a coil motor at the end of the pulse.
+- **Electrofrog (two relays):** relay A is on for *straight*, relay B for *curved*. While the turnout moves both
+  are off for a moment (break before make), so there is never a short circuit.
+- **Relays switch on LOW:** tick this for relay modules that switch on when their input is LOW (most cheap blue
+  modules with an optocoupler). What the relays mean stays the same.
+
+Use a relay **module** (with transistor and diode): a pin of the microcontroller cannot drive a bare relay.
 
 ## Light effects
 
@@ -210,99 +338,94 @@ There are several light effects for your layout:
 The fireplace, the TL tube and the rotating beacon need PWM pins (marked with **~**). The rotating beacon also
 works on another pin, but then it is a short blink instead of a beam.
 
-## Board link
-
-Connects more than one board to each other, so they work together. See *Advanced features*.
-
 ## 4-aspect signal
 
-A signal with up to four lamps. Which aspect it shows is set by your train program (with a DCC extended
-command) or by a route. A normal turnout command shows red (curved) or green (straight).
+A signal with up to four lamps: **A green, B yellow, C white, D red**. Red (stop) is always on D, also on a 2- or
+3-lamp signal. Which aspect it shows is set by your train program (with a DCC extended command) or by a route. A
+normal turnout command shows red (curved) or green (straight).
 
 At the top you choose the colours of the lamps. They are only used in the program, so you can see what you are
-doing.
-
-Choose up to 4 pins. A lamp can also flash; you set the speed in blinks per second (Hz).
+doing. A lamp can also flash; you set the speed in blinks per second (Hz).
 
 The **Aspect numbers** button opens a small window. Choose for each lamp: on, off, flashing or flashing in counter
-phase. The window shows the DCC extended number for that aspect. Put that number in your train program or in a
-route.
+phase. The window shows the DCC extended number for that aspect: lamp A = 1, B = 2, C = 4, D = 8, added up
+(flashing: 16, 32, 64, 128). Put that number in your train program or in a route.
 
 ![](./images/4-aspect-signal.png)
 
-**Wiring:** use a signal with a **common +** (common anode). The common wire goes to **VCC (+)**, each lamp to
-its own **OUT** terminal.
+**Wiring:** on IOcore Power, a signal with a **common +**: the common wire on VCC (+), each lamp on its own OUT.
+On IOcore Basic, a signal with a **common −** on GND and each lamp on its own TTL pin, or a signal with a common +
+through the block signal board.
 
 ## Servo
 
 The servo output drives one servo motor. Servos are good for turnouts, semaphores, gates, doors and really anything
 that has to move... except the trains themselves.
 
-A servo moves between two positions that you set with the sliders. Tick **Live** and the servo moves along while
-you slide.
-
-The speed is set in ms per degree; the total time of a move is shown next to it.
-
-A servo also listens to DCC extended commands: then it goes straight to the angle you send. You can also do this
-in a route, see *Inputs*.
-
 ![](./images/servo-explained.png)
 
-At the bottom you can tick **Follows a detector (semaphore arm)**. The servo then works as part of an automatic block system.
-See *Advanced features*.
-
-**Bounce** (Expert level): tick *Bounces at position 0* and / or *at position 1*. When the servo reaches that
-position it bounces back a few degrees and settles, like a real semaphore arm that drops onto its stop. Usually
-you tick it for the *stop* position only.
+- A servo moves between two positions that you set with the sliders: **Position 0 (curved)** and **Position 1
+  (straight)**. Tick **Live** and the servo moves along while you slide.
+- The **speed** is set in ms per degree; the total time of a move is shown next to it. Higher = slower.
+- Position 0 may be larger than position 1: the servo then simply turns the other way.
+- A servo also listens to DCC extended commands: then it goes straight to the angle you send (10°–170°). You can
+  also do this in a route.
+- **Follows a detector (semaphore arm)** (Expert level): the servo follows a sensor input. See
+  [Block signals](#block-signals).
+- **Bounce** (Expert level): tick *Bounces at position 0* and / or *at position 1*. When the servo reaches that
+  position it bounces back a few degrees and settles, like a real semaphore arm that drops onto its stop. Usually
+  you tick it for the *stop* position only.
+- At power-up a servo stays where it was: it does not sweep.
 
 ### Setting servos at the layout
 
 You don't have to run between the PC and the layout.
 
-**With your phone:** see *Phone remote* above. Slide **curved** or **straight** and the servo moves along. The
-position is saved at once.
+**With your phone:** see [Phone remote](#phone-remote). Slide **curved** or **straight** and the servo moves
+along. The position is saved at once.
 
-**With the config button and your throttle (no PC needed):**
+**With the CONFIG button and your throttle (no PC needed):**
 
 The IOcore board has a **CONFIG** button. On a bare Nano the config button is a push button from **D2** (the DCC
 input) to GND.
 
-1. **Hold the config button for 2 seconds.** The LED on the board blinks: config mode.
+1. **Hold the CONFIG button for 2 seconds.** The LED on the board blinks: config mode.
 2. **Short press:** the next servo is selected and moves, so you see which one it is.
 3. On your throttle, select **loco address 9999**:
-   - the **speed knob** moves the servo;
+   - the **speed knob** moves the servo, the direction button decides which way;
    - **F1** saves the curved position, **F2** the straight position;
-   - **F3** moves the servo over, **F4** inverts its frog relays, **F5** selects the next servo.
-4. **Hold the button for 2 seconds** again to stop.
+   - **F3** moves the servo over (to check), **F4** inverts its frog relays, **F5** selects the next servo.
+4. **Hold the button for 2 seconds** again to stop. The LED stays on.
+
+The new positions are stored at once. Connect the program later and it reads them back.
 
 ## PWM
 
-The board has 6 PWM pins. PWM makes a lamp or LED strip dim, for example for day and night. Through a motor
-driver (an H-bridge) PWM also sets the speed of a motor.
-
-You set the level with DCC extended commands, a route, or a **knob or joystick** (a *follow* input, see
-*Inputs*). The **fade time** is the time a change from 0 to 255 takes, so a light changes slowly and a motor
-speeds up and slows down gently.
+PWM makes a lamp or LED strip dim, for example for day and night. Through a motor driver (an H-bridge) PWM also
+sets the speed of a motor.
 
 ![](./images/PWM.png)
 
-**Note 1:** as soon as you use a servo, D9 and D10 (P7 and P8 on a DCCnext) can no longer do PWM.
+- You set the level (0–255) with DCC extended commands, a route, custom values, or a **knob or joystick** (a
+  *follow* input, see [Follow](#follow-a-knob-or-a-joystick)).
+- The **fade time** is the time a change from 0 to 255 takes, so a light changes slowly and a motor speeds up and
+  slows down gently.
+- Only pins marked **~ PWM** can be used. As soon as you use a servo, P7 and P8 (D9, D10) can no longer do PWM.
+- **H-bridge pair:** for a motor driver with two inputs. See [Follow](#follow-a-knob-or-a-joystick).
 
-**Note 2:** only pins marked with **~ PWM** can be used.
-
-**Note 3:** the pins do not all switch equally fast:
+The pins do not all switch equally fast:
 
 | Pins | PWM frequency | Good for |
 |---|---|---|
-| D3, D11 | 122 Hz | small motors: more pull at low speed |
-| D5, D6 | 976 Hz | lamps, LED strips |
-| D9, D10 | 490 Hz | lamps (not with a servo in use) |
+| P1, P9 (D3, D11) | 122 Hz | small motors: more pull at low speed |
+| P3, P4 (D5, D6) | 976 Hz | lamps, LED strips |
+| P7, P8 (D9, D10) | 490 Hz | lamps (not with a servo in use) |
 
 Below about 100 Hz a lamp flickers; 122 Hz is just above that, but a phone camera may show stripes.
 
 ## Sound effect
 
-Plays MP3 files (a bell, an announcement, a whistle) with a **DFPlayer Mini** module.
+Plays MP3 files (a bell, an announcement, a whistle) with a **DFPlayer Mini** MP3 player.
 
 **Wiring:**
 
@@ -321,7 +444,8 @@ chooses the track:
   themselves when you connect an input to a sound output;
 - a **DCC extended** command with the track number.
 
-Track **0 = stop**. Without custom values: on = track 1, off = stop.
+Track **0 = stop**. Without custom values: on = track 1, off = stop. A track always starts from the beginning,
+also when it was already playing.
 
 **Free sounds:** IOcore comes with 15 sounds that you may use and share freely (CC0): level crossing bells, a
 station gong, thunder, rain, birds, crickets, church bells, a steam whistle, a diesel horn, a guard's whistle,
@@ -331,48 +455,122 @@ welding, a crane and a dog. They are in the `sounds` folder of the program (`C:\
 
 **Good to know**
 
-- D1 is also the USB connection. **Sound only plays when no PC is connected.** With the program connected the
-  output shows "♪ 3" instead, so you can still see which track would play.
-- Sound and the board link both use D1: you can use only one of them.
+- The DFPlayer listens to the serial line, which is also the USB connection. **Sound only plays when no PC is
+  connected.** With the program connected the output shows "♪ 3" instead, so you can still see which track would
+  play.
+- Sound and the board link share the same line: a board uses one of the two.
 - In Simulate and Live test the PC plays the track, if you put the same files in `Documents\IOcore\sounds`.
+
+## Board link output
+
+Sends commands to other boards. See [Board link](#board-link-let-boards-work-together).
 
 ## Block signal
 
-A special 4-aspect signal that sets itself from the track occupancy. See *Advanced features*.
+A signal that sets its own aspect from the track occupancy. See [Block signals](#block-signals).
 
-# Inputs
+---
 
-An output does nothing on its own. An input tells it what to do. And we control the inputs: we push buttons,
-send DCC commands, our trains drive over sensors.
+# 4. Inputs
 
-There are 3 types of inputs: **Direct control**, **Route** and **Sensor (occupancy)**. The last one does not
-switch anything by itself.
+An output does nothing on its own. An input tells it what to do. And we control the inputs: we push buttons, send
+DCC commands, our trains drive over sensors. A board has **16 inputs**.
 
-All inputs have a **Triggered by** section: a DCC address, a pin, or both. So you can run your layout with a
-computer program and still have buttons on the panel.
+![](./images/inputs_explained.png)
 
-An input pin can also be analog: a voltage between 0 V and 5 V. Think of a light dependent resistor (LDR), or many
-buttons on one pin with a resistor ladder. A Nano has 8 of these pins (A0–A7).
+Every input has a **function**:
 
-An analog pin triggers when the value is **below** a value, **above** a value, or **at** a value (with a small
-margin). The last one is for the resistor ladder.
+| Function | What it does |
+|---|---|
+| **Direct control** | drives one output: one button for one turnout |
+| **Route** | does several things one after another: one button for "track 3 into the station" |
+| **Sensor (occupancy)** | switches nothing itself; block signals and semaphore arms read it |
+| **Not in use** | does nothing |
 
-Calculating the right value is not always easy, so the program shows the live value. Press **Use this value** and
-the current value becomes the threshold.
+Tip: you do not have to choose first. Dragging an output onto an unused input makes it *Direct control*.
+
+## Triggered by: DCC, a pin, or both
+
+Every input can listen to a **DCC address**, a **pin**, or both. So you can run your layout with a computer
+program and still have buttons on the panel.
+
+**DCC address:** tick the box and type the accessory address you use on your throttle or in your computer
+program. When the command station switches that address, the input reacts.
+
+- A command station sends every command a few times. A toggle input and a route take the first one and ignore the
+  same address for half a second, so a toggle does not flip back.
+- Two inputs with the same address both react. That can be on purpose (two routes on one address), but usually
+  it is a typo.
+
+**Pin:** one wire of the button to the TTL pin, the other to GND. No resistor needed: the board has a pull-up on
+every pin. Never connect a button to 5 V or 12 V.
+
+```text
+P7 (TTL) ---[ button ]--- GND
+```
+
+## Direct control: toggle or absolute
+
+![](./images/inputs_explained_2.png)
+
+Connect an input to an output by drawing a line between them, or choose the output in the list under
+**Controls**. Then choose the **behaviour**:
+
+- **Toggle:** every press switches the output over: straight → curved → straight. Use this for a push button. The
+  output changes when you press, not when you let go. With DCC every command for the address switches it over.
+- **Absolute:** the output follows the input, like a light switch. Use this for a toggle switch, or for DCC: the
+  command station says "straight" or "curved" and the output does exactly that. With a switch: contact closed =
+  state 0 (curved / off), contact open = state 1 (straight / on). A switch that was moved while the power was off
+  is followed at start-up.
+
+Not sure? DCC from a throttle or a computer program: **Absolute**. One push button on a panel: **Toggle**.
+
+## Custom values
+
+Normally an input switches its output to curved / off (0) or straight / on (1). With **Custom values** each of the
+two states sends its own value instead, like a route step:
+
+| Output | Custom value |
+|---|---|
+| Servo | an angle, for example off = 45°, on = 135° |
+| 4-aspect signal | an aspect, chosen lamp by lamp |
+| PWM | a brightness, for example off = 20 (dimmed), on = 255 |
+| Sound effect | a track; stop (0) stops playing |
+| Other outputs | curved or straight per state, for example the other way round |
+
+The two values take two steps of the board's route memory. DCC extended commands still send their own value.
+
+## Analog inputs
+
+P11–P14 (A0–A3) and P17 / P18 (A6 / A7) can also read a **voltage** between 0 V and 5 V: a light sensor (LDR), many
+buttons on one pin (a resistor ladder), a knob or a joystick. Set **Read as** to one of the analog choices:
 
 ![](./images/analogInputs.png)
 
+| Read as | The input is "pressed" when … | For |
+|---|---|---|
+| Analog – below a value | the value is below the threshold | a light sensor that sees a train, dusk |
+| Analog – above a value | the value is above the threshold | the other way round |
+| Analog – at a value | the value is the threshold ±10 | one button of a resistor ladder |
+| Analog – follow | (does not switch, see below) | a knob or a joystick |
+
+- The value goes from 0 (0 V) to 1023 (5 V).
+- **Live reading** shows the value now. Press **Use this value** and the current value becomes the threshold.
+  Theory and practice differ (resistors, cable length): always use the live reading.
+- *Below* and *above* switch back 20 points later, so a light never flickers on the edge.
+- Several inputs may share one analog pin, for example 8 buttons of one ladder, or a sensor that drives two doors.
+
 ### Follow: a knob or a joystick
 
-The fourth way to read an analog pin is **Analog — follow (potentiometer, joystick)**. The input does not
-switch: it passes the voltage on to its output, every 50 ms and in proportion.
+The fourth way to read an analog pin is **Analog — follow (potentiometer, joystick)**. The input does not switch:
+it passes the voltage on to its output, every 50 ms and in proportion.
 
 ![](./images/follow-input.png)
 
 - A **PWM** output gets 0–255: the speed of a motor, the brightness of a lamp.
 - A **servo** goes to the same part of the way between its two positions, at its own speed.
 - A **board link** sends the value on, so a joystick on one board drives a motor or servo on another one.
-- Other outputs ignore a follow input.
+- Other outputs ignore a follow input. DCC commands to a follow input are ignored: the knob decides.
 
 **Follow** sets which part of the knob counts, and a **dead zone**:
 
@@ -383,13 +581,13 @@ switch: it passes the voltage on to its output, every 50 ms and in proportion.
 | Lower half | 255 → 0 down to the middle, 0 in the upper half |
 | Both halves | 255 … 0 … 255: the distance from the middle |
 
-The dead zone is a band around the middle (for *whole range*: at 0) where the output stays 0, so a joystick
-that springs back to the middle really stops.
+The dead zone is a band around the middle (for *whole range*: at 0) where the output stays 0, so a joystick that
+springs back to the middle really stops.
 
-**A joystick drives a motor** (example *joystick-motor-servo*): a motor driver with two inputs (IN1, IN2) on
-D3 and D11. Two follow inputs on the same pin A6: *upper half* → the output on IN1, *lower half* → the output
-on IN2. Joystick forward: the motor runs one way; back: the other way; in the middle: stop. A fade time on the
-outputs makes it start and stop gently. The second axis on A7 drives a crane servo with *whole range*.
+**A joystick drives a motor** (example *joystick-motor-servo*): a motor driver with two inputs (IN1, IN2) on P1
+and P9. Two follow inputs on the same pin P17: *upper half* → the output on IN1, *lower half* → the output on
+IN2. Joystick forward: the motor runs one way; back: the other way; in the middle: stop. A fade time on the
+outputs makes it start and stop gently. The second axis on P18 drives a crane servo with *whole range*.
 
 ![](./images/joystick-canvas.png)
 
@@ -399,42 +597,34 @@ back, and the motor first slows down to a stop (at the fade time), and only then
 train. Without it, both bridge inputs are on for a moment: the motor brakes hard against itself.
 
 With a reversing relay instead: one PWM output with *both halves*, and an **Analog — above a value** input
-(threshold 512) on the same pin that switches the relay. Keep the fade time at *at once* then: the relay must
-not switch while the motor still runs.
+(threshold 512) on the same pin that switches the relay. Keep the fade time at *at once* then: the relay must not
+switch while the motor still runs.
 
 **Good to know**
 
-- Wire a knob with **three wires**: the ends to 5 V and GND, the wiper to the pin.
+- Wire a knob with **three wires**: the ends to 5V and GND, the wiper to the TTL pin.
 - The pull-up resistor on the pin bends the curve a little in the middle. A knob of **1–2 kΩ** stays almost
-  straight; with a 10 kΩ joystick, make the dead zone larger or use a small op-amp buffer.
-- DCC commands to a follow input are ignored: the knob decides.
+  straight; with a 10 kΩ joystick, make the dead zone larger.
 
-## Direct control
+## Sensor (occupancy)
 
-A direct control input controls one output. That's it.
+The last type of input is the sensor or occupancy detector. It does not control an output itself: block signals
+and semaphore servos read it, so they know what to do. Apart from the trigger there are no settings.
 
-![](./images/inputs_explained.png)
+![](./images/detector-explained.png)
 
-Connect an input to an output by drawing a line between them, or choose the output in the list under
-**Controls**.
+- **Occupied** = the pin is pulled to GND (or the analog condition is true).
+- Any input in use counts as a detector, so an **Absolute** input can be a detector *and* switch an output, for
+  example a panel LED.
 
-![](./images/inputs_explained_2.png)
+---
 
-Under **Behaviour** you choose:
-
-- **Absolute**: the output follows the input. Input high → output high. Input low → output low.
-- **Toggle**: every press switches the output over. With a DCC address it does not matter whether you send
-  straight or curved: every command switches the output over.
-
-With **Custom values** straight and curved get other values. For example two brightness levels of an LED strip,
-or two different sounds.
-
-## Routes & Sequences
+# 5. Routes and sequences
 
 One of the best features of this board: set a complete route or a sequence, each step with its own value and, if
 you want, its own wait time.
 
-This lets you make a small program that does anything. A few examples:
+This lets you make a small program that does anything:
 
 - A level crossing started by a DCC command.
 - Routes for turnouts: choose a track with a DCC command or a button, and set up to 16 turnouts.
@@ -442,21 +632,37 @@ This lets you make a small program that does anything. A few examples:
 - An LED strip with day and night.
 - Lights in houses that go on and off one by one.
 
-A route starts in the same way as direct control: a button, a DCC address or an analog sensor.
-
 ## Making a route
-
-Set the **Function** of the input to **Route**.
 
 ![](./images/routes_explained.png)
 
-Draw lines from the input to the outputs you want: each line is a step. Then set the value of each step, and if
-you want the wait time. The default is 0.3 s.
+1. Set the **Function** of the input to **Route**.
+2. Draw lines from the input to the outputs you want: each line is a step. Or choose an output in the first line
+   and click **+ Add step** for the next one.
+3. Set the **value** of each step:
+   - turnout, light, relay: curved (0) or straight (1);
+   - 4-aspect signal: an aspect (click the aspect picker and tick the lamps);
+   - servo: curved, straight, or an exact angle between 10° and 170°;
+   - PWM: a level 0–255;
+   - sound: a track number (0 = stop);
+   - board link: an address with curved, straight or a value.
+4. Set the **wait time** after each step. Without *Own wait time per route step* every step waits the board's
+   fixed time (0.3 s by default).
+5. Use ▲ ▼ to change the order and the bin to delete a step. For turnouts the order hardly matters, but for a
+   level crossing the order and timing matter a lot.
 
-**Add step** adds more steps, up to 16 per route.
+Up to **16 steps** per route. The same output may appear more than once, for example a servo that first goes to
+45° and then to 135°.
 
-After each step there are 3 buttons: two arrows and a bin. The bin removes the step; the arrows change the order.
-For turnouts the order hardly matters, but for a level crossing the order and timing matter a lot.
+![](./images/route-aspect.png)
+
+## When does a route start?
+
+- When the button on the input's pin is **pressed** (not when you let go). A switch starts it when you switch it
+  on.
+- On a DCC command for the input's address. **Route starts on** chooses which command: *any command*, *straight
+  only* or *curved only*. So two routes can share one address: a level crossing on address 50 closes on
+  *straight* and opens on *curved*.
 
 **A route always finishes.** Once it has started, it runs to its last step. Triggering it again while it runs
 does nothing (a repeating route: see below).
@@ -464,34 +670,17 @@ does nothing (a repeating route: see below).
 ## Repeating a route
 
 Tick **Repeat: start again after the last step** under the steps. After the last step and its wait time the route
-starts again from the first step, over and over: a day that runs by itself, a crane that keeps working, a
-church bell every quarter of an hour.
+starts again from the first step, over and over: a day that runs by itself, a crane that keeps working, a church
+bell every quarter of an hour.
 
 - **The pause between two rounds** is the wait time of the last step. To set it, switch on *Own wait time per
   route step* in **Board settings**.
 - **Stopping:** trigger the route again (the button, the DCC command). It **finishes the round it is in** and then
-  stops, so your outputs always end the way the last step leaves them. Trigger it once more before the end and
-  it goes on after all.
-- A route starts when a button is **pressed**. A switch therefore starts it when you switch it on; switching it
-  off does nothing. Switch it off and on again to stop it.
+  stops, so your outputs always end the way the last step leaves them. Trigger it once more before the end and it
+  goes on after all.
+- A switch starts it when you switch it on; switching it off does nothing. Switch it off and on again to stop it.
 - With **Route interlocking: On** a running route blocks all other routes, and a repeating route keeps running.
   Use *Automatic* or *Off* when you have repeating routes.
-
-## Custom values
-
-Servos, PWM and signals can get a custom value in a route. A servo can also simply go to one of its two positions.
-
-For signals you choose the aspect lamp by lamp; the route uses the right number. No calculations needed.
-
-![](./images/route-aspect.png)
-
-## Board 2 board connections
-
-A route can also set turnouts and signals on other boards that are connected to this one. Not only straight or
-curved, but custom values as well: an aspect on a signal of another board, or a 3-position semaphore, no problem.
-See *Advanced features*.
-
-![](./images/TX-link-route.png)
 
 ## Interlocking
 
@@ -501,19 +690,21 @@ interlocking**:
 - **Off**: both routes run at the same time. Fast on a large yard, but if two routes use the same turnout, you
   get a mess.
 - **On**: one route at a time; the second one is ignored.
-- **Automatic**: routes with turnouts one at a time, routes with only lights may run together.
+- **Automatic**: routes with turnouts run one at a time, routes with only lights may run together.
 
-## Sensor (occupancy)
+## Routes on other boards
 
-The last type of input is the sensor or occupancy detector. It does not control an output itself: block signals
-and servos read it, so they know what to do. Apart from the trigger there are no settings. See *Advanced
-features*.
+A route can also set turnouts and signals on other boards that are linked to this one. Not only straight or
+curved, but custom values as well: an aspect on a signal of another board, or a 3-position semaphore. See
+[Board link](#board-link-let-boards-work-together).
 
-![](./images/detector-explained.png)
+![](./images/TX-link-route.png)
 
-# Advanced Features
+---
 
-## TX link: let boards work together
+# 6. Advanced features
+
+## Board link: let boards work together
 
 One board with all the buttons, and the turnouts and signals on other boards? Link the boards with two wires.
 
@@ -521,18 +712,17 @@ One board with all the buttons, and the turnouts and signals on other boards? Li
 
 **Wiring**
 
-- IOcore board: **LINK OUT** (TX, +5V) of the first board goes to **LINK IN** of the second board, two wires,
-  either way round. LINK OUT of the second board to LINK IN of the third, and so on. An optocoupler on LINK IN
-  keeps the boards apart: no common GND needed. See the wiring diagram of the `controller-board-link` example.
-- A Nano or DCCnext without link terminals: **TX (D1)** to **RX (D0)** of the next board, and connect the GND of
-  all boards.
-- Up to 16 boards after the first one.
-- Do not connect the last board back to the first.
+- **IOcore board:** **LINK OUT** of the first board goes to **LINK IN** of the second board, two wires, either way
+  round. LINK OUT of the second board to LINK IN of the third, and so on. An optocoupler on LINK IN keeps the
+  boards apart: no common GND needed. See the wiring diagram of the `controller-board-link` example.
+- **A Nano or DCCnext without link terminals:** **TX (D1)** to **RX (D0)** of the next board, and connect the GND
+  of all boards. (A DCCnext has no D0 / D1 on its terminals: it cannot be linked.)
+- Up to 16 boards after the first one. Do not connect the last board back to the first.
 - Keep the wires short: this is for boards close to each other.
 
 **The first board (the one that sends)**
 
-1. Add an output of type **Board link (TX)**. It is always on D1.
+1. Add an output of type **Board link (TX)**.
 2. Add an input of type **Route**. Each step to the board link gets:
    - an **address** (#1–#255), and
    - **Curved**, **Straight**, or **Value** (0–255: a signal aspect, a servo angle, a PWM value, a sound track).
@@ -559,10 +749,10 @@ setting.
   both to work.
 - The link only works **without a PC**: 5 seconds after power-up the serial line becomes the board link. With the
   program connected, the line belongs to the program.
-- D1 is used by the board link, so it cannot also be used for a sound effect output (the DFPlayer).
-- Not on a DCCnext: it has no D0 / D1 on its terminals.
+- The link uses the same line as the DFPlayer: a board with a sound output cannot send on the board link.
+- While a Bluetooth module is in the socket of an IOcore board, LINK IN does not work.
 
-### Not a link, but D0 / D1 as normal pins
+## D0 / D1 as normal pins
 
 Don't need the board link? Tick **D0 / D1 as inputs and outputs (no board link)** in **Board settings**. Without a
 PC connected, D0 and D1 are then normal pins. For example: pass an occupancy detector to the next board, with a
@@ -591,29 +781,78 @@ routes and DCC cannot set a block signal.
 
 One detector may drive several signals (a main signal and its distant signal).
 
-**Detectors:** use inputs with function **Sensor (occupancy)**: occupied = the pin is pulled to GND (or the
-analog condition is true). Any input in use counts as a detector, so an **Absolute** input can be a detector
-*and* switch an output, for example a panel LED or the line to the next board.
+**Detectors:** use inputs with function **Sensor (occupancy)**: occupied = the pin is pulled to GND (or the analog
+condition is true).
 
 **Semaphore signals:** a servo can follow a detector (*Follows a detector (semaphore arm)*): occupied = curved
-(stop), free = straight (clear), or swapped.
+(stop), free = straight (clear), or swapped with **Swap**.
 
 **Linking boards:** the last signal of a board needs the first block of the next board. Pass that detector on
-with D0 / D1 (see *TX link*) or through an optocoupler to a free pin, as a Sensor input.
+with D0 / D1 (see above) or through an optocoupler to a free pin, as a Sensor input.
 
-# When something doesn't work
+**Wiring:** through the block signal board (being designed): it has the detector and a driver for signals with a
+common + or a common −. See the [board guide](Board.md#add-on-boards).
+
+---
+
+# 7. Limits
+
+| What | Limit |
+|---|---|
+| Outputs | 16 |
+| Inputs | 16 |
+| Steps per route | 16 |
+| Route steps on the board in total | about 250 (fixed wait time) or about 150 (own wait time per step) |
+| Wait time per step | 0.1 s to about 27 minutes (own wait time per step) |
+| Servo angle in a route or DCC command | 10°–170° |
+| Board name | 16 letters |
+| Boards on one board link | 1 sending + up to 16 |
+| Board link addresses | 1–255 |
+| Current from one pin | 20 mA (an LED, a servo signal, a relay module input) |
+
+Custom values of an input take two steps of the route memory.
+
+---
+
+# 8. When something doesn't work
 
 | Problem | Try this |
 |---|---|
 | The port is not in the list | Use a data USB cable (some cables only charge). Click ⟳. A CH340 clone may need the CH340 driver. |
 | "Port busy" / can't connect | Close other programs that use the port (Arduino IDE, serial monitor). |
-| Servos twitch or the Nano restarts | On a bare Nano: give the servos their own 5 V supply and connect its GND to the GND of the Nano. On the IOcore board: check that no servo is blocked. |
+| The program says the firmware is too old | **Board → Flash firmware…** puts the newest version on the board. |
+| After a firmware update the board is empty | A new firmware can reset the settings. Open your board file and click **Write all**. |
 | Nothing works on the IOcore board | Check the power on **POW** (12–18 V DC). USB alone powers only the microcontroller: servos, outputs and sound need POW. |
-| A coil turnout doesn't throw | Make the pulse longer (start at 200 ms); check the coil supply and the driver. |
+| Servos twitch or the board restarts | On a bare Nano: give the servos their own 5 V supply and connect its GND to the GND of the Nano. On the IOcore board: check that no servo is blocked. |
+| A coil turnout doesn't throw | Make the pulse longer (start at 250 ms); check the coil supply and the wiring on VCC (+) and OUT. |
+| A relay module switches the wrong way round | Frog relays: tick **Relays switch on LOW**. A plain relay: set the module's H / L jumper to **H**. |
+| LEDs on IOcore Basic are dim or the board restarts | Too many LEDs on at the same time: see the [board guide](Board.md#io-core-basic-leds-and-add-on-boards). |
 | No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`), the speaker on **SPK**, and on a bare Nano the 1 kΩ resistor. |
 | A repeating route does not stop at once | That is on purpose: it finishes its round first. |
+| A second route does nothing | Route interlocking is *On* or *Automatic* and another route is still running. |
 | The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |
-| The board link does nothing | It only works without a PC connected. Check the two wires LINK OUT → LINK IN of the next board (either way round, no common GND needed), and the DCC addresses on the receiving board. |
-| After a firmware update the board is empty | A new firmware can reset the settings. Open your board file and click **Write all**. |
-| The program says the firmware is too old | **Board → Flash firmware…** puts the newest version on the board. |
+| The board link does nothing | It only works without a PC connected. Check the two wires LINK OUT → LINK IN of the next board (either way round, no common GND needed), the DCC addresses on the receiving board, and that no Bluetooth module is in the socket. |
+| A pin shows red | Another input or output uses it, or the pin is not available on this board type. Choose another pin. |
+
+---
+
+# 9. Words used in this manual
+
+| Word | Meaning |
+|---|---|
+| **Absolute** | the output follows the input, like a light switch |
+| **Actuator** | the thing on the layout that does the work: a servo, a coil, a lamp |
+| **Common anode / common +** | a signal whose lamps share the + wire |
+| **Common cathode / common −** | a signal whose lamps share the − wire |
+| **DCC extended** | a DCC command with a number (0–255) instead of straight / curved: an aspect, an angle, a level |
+| **DFPlayer** | the small MP3 player that plays the sounds |
+| **Electrofrog / unifrog** | live-frog turnouts that need two or one relay for the frog |
+| **Firmware** | the program that runs on the board |
+| **Interlocking** | only one route at a time (or one turnout route at a time) |
+| **OUT / VCC (+)** | the amplified output terminals of IOcore Power and their + |
+| **Preset** | a ready-made configuration you can apply in one click |
+| **PWM** | switching very fast to make a lamp dim or a motor slower |
+| **Route** | a list of steps the board does one after another |
+| **Toggle** | every press switches the output over |
+| **TTL** | the signal pin of a port on the pin header, 0 V or 5 V |
