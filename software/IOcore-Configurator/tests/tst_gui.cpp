@@ -2095,6 +2095,23 @@ private slots:
         QVERIFY(!w.filePath().isEmpty());                     // an ordinary open keeps its path
     }
 
+    void examplesHaveNoPinConflicts()                         // every example opens without a red (clashing) item
+    {
+        MainWindow w;
+        w.resize(1320, 900);
+        w.show();
+        const QDir examples(MainWindow::examplesDir());
+        for (const QString &f : examples.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name))
+        {
+            QVERIFY2(w.loadFile(examples.filePath(f)), qPrintable(f));
+            const ConnectionView *view = w.findChild<ConnectionView *>();
+            for (int i = 0; i < NumOutputs; ++i)
+                QVERIFY2(!view->outputConflictShown(i), qPrintable(f + QStringLiteral(": output %1").arg(i + 1)));
+            for (int i = 0; i < NumInputs; ++i)
+                QVERIFY2(!view->inputConflictShown(i), qPrintable(f + QStringLiteral(": input %1").arg(i + 1)));
+        }
+    }
+
     // ── Start screen, presets ───────────────────────────────────────────────
     void startScreenIsAnEmptyBoard()
     {

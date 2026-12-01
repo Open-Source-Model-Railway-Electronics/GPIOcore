@@ -4,7 +4,7 @@
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
     "name": "Day night",
-    "type": "nano",
+    "type": "iocore",
     "timing": true,
     "interlock": "on",
     "delay": 3,
@@ -367,7 +367,7 @@
           "delay": 0
         }
       ],
-      "name": "Morning (DCC 101, switch D4)",
+      "name": "Morning (DCC 101, switch P2)",
       "index": 0
     },
     {
@@ -407,7 +407,7 @@
           "delay": 0
         }
       ],
-      "name": "Day (DCC 102, switch D7)",
+      "name": "Day (DCC 102, switch P5)",
       "index": 1
     },
     {
@@ -471,7 +471,7 @@
           "delay": 0
         }
       ],
-      "name": "Evening (DCC 103, switch D8)",
+      "name": "Evening (DCC 103, switch P6)",
       "index": 2
     },
     {
@@ -511,7 +511,7 @@
           "delay": 0
         }
       ],
-      "name": "Night (DCC 104, switch D10)",
+      "name": "Night (DCC 104, switch P8)",
       "index": 3
     },
     {

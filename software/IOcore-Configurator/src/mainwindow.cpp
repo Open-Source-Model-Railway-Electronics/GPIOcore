@@ -1827,11 +1827,12 @@ bool MainWindow::outputHasConflict(int i) const
     const OutputConfig &c = m_edit.outputs[i];
     const OutputTypeInfo &info = outputTypeInfo(c);
     const auto usage = Ui::pinUsage(m_edit);
+    const bool fixedD1 = c.type == SoundEffect || c.type == BoardLink;   // always on D1, also on a port board
     for (int s = 0; s < 7; ++s)
     {
         const bool active = (s < 4) ? (s < info.pinCount) : info.relays;
         const quint8 p = c.pin(s);
-        if (active && p < NumPins && (Ui::pinClash(usage[p]) || !pinReservedReason(p).isEmpty()))
+        if (active && p < NumPins && (Ui::pinClash(usage[p]) || (!fixedD1 && !pinReservedReason(p).isEmpty())))
             return true;
     }
     return false;

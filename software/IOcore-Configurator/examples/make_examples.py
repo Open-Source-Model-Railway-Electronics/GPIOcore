@@ -54,7 +54,7 @@ def step(output, value, raw=False, delay=3, address=None):
     return s
 
 
-def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_="nano"):
+def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_="iocore"):
     assert len(name) <= 16 and len(outputs) <= 16 and len(inputs) <= 16, name
     outputs = outputs + [out() for _ in range(16 - len(outputs))]
     inputs = inputs + [inp() for _ in range(16 - len(inputs))]
@@ -171,7 +171,7 @@ dayparts = [
 outs = [out("pwm", 3, data=(0, FADE, 0, 0), name="Red"), out("pwm", 5, data=(0, FADE, 0, 0), name="Green"),
         out("pwm", 6, data=(0, FADE, 0, 0), name="Blue"), out("pwm", 9, data=(0, FADE, 0, 0), name="White"),
         out("soundEffect", D1, name="Sound (DFPlayer)")]
-ins = [inp("route", a, p, route=s, name=f"{n} (DCC {a}, switch D{p})") for n, a, p, s in dayparts]
+ins = [inp("route", a, p, route=s, name=f"{n} (DCC {a}, switch P{PINS.index(p) + 1})") for n, a, p, s in dayparts]
 ins.append(inp("latching", 105, None, SND, name="Sound: DCC 105 extended = track (0 = stop)"))
 save("day-night-rgbw-sound.json", board("Day night", outs, ins, timing=True, interlock="on"))
 
@@ -232,7 +232,7 @@ LADDER = [round(1023 * k / (k + 4.7) / 8) * 8 for k in range(1, 9)]     # 176 30
 
 def ladder_input(k, address=None, route=()):
     channel, button = (6, k + 1) if k < 8 else (7, k - 7)
-    where = f"A{channel} button {button}"
+    where = f"P{channel + 11} button {button}"     # A6 = P17, A7 = P18
     name = f"Route {k + 1} ({where}" + (f", DCC {address})" if address else ")")
     return inp("route", address, None, route=route, name=name,
                analog={"mode": "at", "channel": channel, "threshold": LADDER[button - 1]})

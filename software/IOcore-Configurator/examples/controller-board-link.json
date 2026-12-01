@@ -4,7 +4,7 @@
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
     "name": "Controller",
-    "type": "nano",
+    "type": "iocore",
     "timing": false,
     "interlock": "auto",
     "delay": 3,
@@ -321,7 +321,7 @@
         "channel": 6,
         "threshold": 176
       },
-      "name": "Route 1 (A6 button 1, DCC 201)",
+      "name": "Route 1 (P17 button 1, DCC 201)",
       "index": 0
     },
     {
@@ -343,7 +343,7 @@
         "channel": 6,
         "threshold": 304
       },
-      "name": "Route 2 (A6 button 2, DCC 202)",
+      "name": "Route 2 (P17 button 2, DCC 202)",
       "index": 1
     },
     {
@@ -365,7 +365,7 @@
         "channel": 6,
         "threshold": 400
       },
-      "name": "Route 3 (A6 button 3, DCC 203)",
+      "name": "Route 3 (P17 button 3, DCC 203)",
       "index": 2
     },
     {
@@ -387,7 +387,7 @@
         "channel": 6,
         "threshold": 472
       },
-      "name": "Route 4 (A6 button 4, DCC 204)",
+      "name": "Route 4 (P17 button 4, DCC 204)",
       "index": 3
     },
     {
@@ -409,7 +409,7 @@
         "channel": 6,
         "threshold": 528
       },
-      "name": "Route 5 (A6 button 5, DCC 205)",
+      "name": "Route 5 (P17 button 5, DCC 205)",
       "index": 4
     },
     {
@@ -431,7 +431,7 @@
         "channel": 6,
         "threshold": 576
       },
-      "name": "Route 6 (A6 button 6, DCC 206)",
+      "name": "Route 6 (P17 button 6, DCC 206)",
       "index": 5
     },
     {
@@ -453,7 +453,7 @@
         "channel": 6,
         "threshold": 616
       },
-      "name": "Route 7 (A6 button 7, DCC 207)",
+      "name": "Route 7 (P17 button 7, DCC 207)",
       "index": 6
     },
     {
@@ -475,7 +475,7 @@
         "channel": 6,
         "threshold": 648
       },
-      "name": "Route 8 (A6 button 8, DCC 208)",
+      "name": "Route 8 (P17 button 8, DCC 208)",
       "index": 7
     },
     {
@@ -497,7 +497,7 @@
         "channel": 7,
         "threshold": 176
       },
-      "name": "Route 9 (A7 button 1, DCC 209)",
+      "name": "Route 9 (P18 button 1, DCC 209)",
       "index": 8
     },
     {
@@ -519,7 +519,7 @@
         "channel": 7,
         "threshold": 304
       },
-      "name": "Route 10 (A7 button 2, DCC 210)",
+      "name": "Route 10 (P18 button 2, DCC 210)",
       "index": 9
     },
     {
@@ -541,7 +541,7 @@
         "channel": 7,
         "threshold": 400
       },
-      "name": "Route 11 (A7 button 3, DCC 211)",
+      "name": "Route 11 (P18 button 3, DCC 211)",
       "index": 10
     },
     {
@@ -563,7 +563,7 @@
         "channel": 7,
         "threshold": 472
       },
-      "name": "Route 12 (A7 button 4, DCC 212)",
+      "name": "Route 12 (P18 button 4, DCC 212)",
       "index": 11
     },
     {
@@ -585,7 +585,7 @@
         "channel": 7,
         "threshold": 528
       },
-      "name": "Route 13 (A7 button 5, DCC 213)",
+      "name": "Route 13 (P18 button 5, DCC 213)",
       "index": 12
     },
     {
@@ -607,7 +607,7 @@
         "channel": 7,
         "threshold": 576
       },
-      "name": "Route 14 (A7 button 6, DCC 214)",
+      "name": "Route 14 (P18 button 6, DCC 214)",
       "index": 13
     },
     {
@@ -629,7 +629,7 @@
         "channel": 7,
         "threshold": 616
       },
-      "name": "Route 15 (A7 button 7, DCC 215)",
+      "name": "Route 15 (P18 button 7, DCC 215)",
       "index": 14
     },
     {
@@ -651,7 +651,7 @@
         "channel": 7,
         "threshold": 648
       },
-      "name": "Route 16 (A7 button 8, DCC 216)",
+      "name": "Route 16 (P18 button 8, DCC 216)",
       "index": 15
     }
   ]
