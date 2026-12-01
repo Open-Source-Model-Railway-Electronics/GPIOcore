@@ -95,7 +95,7 @@ When a board changes, export its top side again (KiCad 8; run from the GPIOcore 
 
 ```sh
 kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
-  --theme _builtin_default -o docs/wiring/boards/IO-Core.svg hardware/IO-Core/IO-Core.kicad_pcb
+  --theme _builtin_default -o docs/wiring/boards/IO-Core.svg hardware/IO-Core-Power/IO-Core-Power.kicad_pcb
 kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
   --theme _builtin_default -o docs/wiring/boards/Nx-Controller.svg hardware/Nx-Controller/Nx-Controller.kicad_pcb
 kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \

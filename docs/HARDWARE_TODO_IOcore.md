@@ -1,6 +1,6 @@
 # IO-Core hardware: action list
 
-Date: 2026-11-27 · Source: `hardware/IO-Core` (schematic and PCB of 27-11, ~23:25), netlist via `kicad-cli`,
+Date: 2026-11-27 · Source: `hardware/IO-Core` (now `IO-Core-Basic` / `IO-Core-Power`; schematic and PCB of 27-11, ~23:25), netlist via `kicad-cli`,
 parts looked up at LCSC. Goal: make the IO-Core usable as an NX-Master too, with a passive
 connector board (64 buttons) on the TTL headers.
 

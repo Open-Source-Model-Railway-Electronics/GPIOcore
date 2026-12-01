@@ -227,7 +227,7 @@ def shield_labels(pts):
 
 
 BOARDS = [
-    dict(name='IO-Core', title='IOcore board', pcb='hardware/IO-Core/IO-Core.kicad_pcb',
+    dict(name='IO-Core', title='IOcore board', pcb='hardware/IO-Core-Power/IO-Core-Power.kicad_pcb',
          points=iocore_points, labels=iocore_labels),
     dict(name='Nx-Controller', title='NX connector board', pcb='hardware/Nx-Controller/Nx-Controller.kicad_pcb',
          points=nx_points, labels=nx_labels),
