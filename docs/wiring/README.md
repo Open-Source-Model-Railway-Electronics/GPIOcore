@@ -57,7 +57,10 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
 ## Example wiring diagrams
 
 `examples/<example>.drawio.svg` is the complete wiring diagram of every example board file in
-`software/IOcore-Configurator/examples`, generated from the file itself:
+`software/IOcore-Configurator/examples`, generated from the file itself. Next to it, `examples/<example>.png` is
+the same diagram at twice the size: [examples.md](../examples.md) shows the PNG, because GitHub zooms a PNG much
+better than an SVG. The block signal examples are skipped: they are wired through the block PCB, and their
+diagrams follow when that board is ready.
 
 ```sh
 python docs/wiring/make_wiring.py            # all examples
@@ -68,7 +71,12 @@ python docs/wiring/make_wiring.py routes-demo  # one
 parts in a row below the board (power, DCC and the speaker above it) and routes every wire on its own lane and
 level, with jumps where two wires cross. Parts wired to other parts (turnouts on relay contacts, motors) stand
 in a column next to their relay module or driver. `export_svg.py` then turns each diagram into a `.drawio.svg`
-with draw.io's own renderer (`viewer-static.min.js` from the VS Code extension, in headless Edge).
+with draw.io's own renderer (`viewer-static.min.js` from the VS Code extension, in headless Edge), and takes a
+PNG of it. The diagram inside the SVG is stored compressed, the way draw.io does it, and the SVG has one element
+per line: GitHub cannot show a 300 kB file that is one single line.
+
+`make_board_overview.py` draws `docs/images/iocore-board.svg`: the board picture with a label for every terminal
+and header, used in the [board guide](../Board.md).
 
 The wiring rules are in `docs/examples.md`. In short: servos, frog relays, buttons, detectors, joystick and
 ladders on the TTL header; coils, lamps, signals and LED strips on the amplified outputs with their + on VCC (+);
@@ -78,8 +86,8 @@ of the next board. Edit by hand if you like, but a new run overwrites the file.
 ## Save as `.drawio.svg`
 
 Save diagrams as **`name.drawio.svg`**: GitHub shows it as a normal picture, and it stays editable in VS Code
-and draw.io. Turn compression off (**File → Properties → Compressed** off; on older versions
-**Extras → Compressed**), so the diagram inside the file is readable XML and diffs stay useful.
+and draw.io. Keep hand-drawn diagrams small: a big diagram on one line (or with an embedded board picture and
+compression off) can be too much for GitHub's file view.
 
 ## Regenerate
 

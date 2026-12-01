@@ -90,7 +90,7 @@ before you plug it in.
   power on 5V and GND. The sensor must pull the pin to GND when a train is there.
 - **Relay modules** (the common blue 5 V boards): IN1, IN2, … on the TTL pins, VCC on 5V, GND on GND. Most of
   these modules switch on when IN is LOW: tick **Relays switch on LOW** at the frog relays in the program.
-- **P17 / P18:** buttons, a resistor ladder or a joystick. They have their own 10 kΩ pull-up.
+- **P17 / P18:** buttons, a resistor ladder or a joystick. They have their own pull-up resistor on the board.
 
 ## Amplified outputs: lamps, coils, signals, LED strips
 

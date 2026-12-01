@@ -20,6 +20,9 @@ So: you press a button (trigger), input 1 sees it and toggles output 3 (input), 
 (output), and the turnout goes over (actuator). In the program you set up the middle two: the inputs and the
 outputs.
 
+**Where do the wires go?** That is in the [IOcore board guide](Board.md). Every example also has a complete
+wiring diagram: see [examples](examples.md).
+
 # About this manual
 
 First the basic controls of the program. Then the outputs: what the board can actually do. Then the inputs: how
@@ -171,6 +174,10 @@ These outputs are available:
 - **Double pulse**: for turnouts with coils (magnetic point motors).
 - **Double flashing**: two pins that blink in turn.
 
+**Where to connect them:** servos and relay modules on the pin header (TTL, 5V, GND); lamps, coils and
+signals on the amplified **OUT** terminals with their + on **VCC (+)**. See [the two kinds of
+outputs](Board.md#the-two-kinds-of-outputs).
+
 **Note 1.** Every flashing and pulse output has its own time.
 
 ![](./images/flashTime.png)
@@ -209,20 +216,22 @@ Connects more than one board to each other, so they work together. See *Advanced
 
 ## 4-aspect signal
 
-A signal with up to four lamps that needs no settings on the board. Which aspect it shows is set by your train
-program or by a route (*).
+A signal with up to four lamps. Which aspect it shows is set by your train program (with a DCC extended
+command) or by a route. A normal turnout command shows red (curved) or green (straight).
 
-At the top you choose the colours of the lamps. They are only used in the GUI, so you can see what you are doing.
+At the top you choose the colours of the lamps. They are only used in the program, so you can see what you are
+doing.
 
 Choose up to 4 pins. A lamp can also flash; you set the speed in blinks per second (Hz).
 
 The **Aspect numbers** button opens a small window. Choose for each lamp: on, off, flashing or flashing in counter
 phase. The window shows the DCC extended number for that aspect. Put that number in your train program or in a
-route (*).
+route.
 
 ![](./images/4-aspect-signal.png)
 
-(*) The 4-aspect signal only works with DCC extended commands or a route.
+**Wiring:** use a signal with a **common +** (common anode). The common wire goes to **VCC (+)**, each lamp to
+its own **OUT** terminal.
 
 ## Servo
 
@@ -255,7 +264,8 @@ position is saved at once.
 
 **With the config button and your throttle (no PC needed):**
 
-The config button is a push button from **D2** (the DCC input) to GND.
+The IOcore board has a **CONFIG** button. On a bare Nano the config button is a push button from **D2** (the DCC
+input) to GND.
 
 1. **Hold the config button for 2 seconds.** The LED on the board blinks: config mode.
 2. **Short press:** the next servo is selected and moves, so you see which one it is.
@@ -294,8 +304,12 @@ Below about 100 Hz a lamp flickers; 122 Hz is just above that, but a phone camer
 
 Plays MP3 files (a bell, an announcement, a whistle) with a **DFPlayer Mini** module.
 
-**Wiring:** DFPlayer RX ← **TX (D1)** of the board through a 1 kΩ resistor, VCC → 5 V, GND → GND, a small
-speaker on SPK1 / SPK2.
+**Wiring:**
+
+- **IOcore board:** the DFPlayer is already on the board. Connect a small 4–8 Ω speaker to the **SPK**
+  terminal.
+- **Arduino Nano:** DFPlayer RX ← **TX (D1)** of the Nano through a 1 kΩ resistor, VCC → 5 V, GND → GND, a small
+  speaker on SPK1 / SPK2 of the DFPlayer.
 
 **SD card:** a folder `MP3` with the files `0001.mp3`, `0002.mp3`, ... The number is the track number. Only MP3.
 
@@ -593,9 +607,10 @@ with D0 / D1 (see *TX link*) or through an optocoupler to a free pin, as a Senso
 |---|---|
 | The port is not in the list | Use a data USB cable (some cables only charge). Click ⟳. A CH340 clone may need the CH340 driver. |
 | "Port busy" / can't connect | Close other programs that use the port (Arduino IDE, serial monitor). |
-| Servos twitch or the Nano restarts | Give the servos their own 5 V supply and connect its GND to the GND of the board. |
+| Servos twitch or the Nano restarts | On a bare Nano: give the servos their own 5 V supply and connect its GND to the GND of the Nano. On the IOcore board: check that no servo is blocked. |
+| Nothing works on the IOcore board | Check the power on **POW** (12–18 V DC). USB alone powers only the microcontroller: servos, outputs and sound need POW. |
 | A coil turnout doesn't throw | Make the pulse longer (start at 200 ms); check the coil supply and the driver. |
-| No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`) and the 1 kΩ resistor. |
+| No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`), the speaker on **SPK**, and on a bare Nano the 1 kΩ resistor. |
 | A repeating route does not stop at once | That is on purpose: it finishes its round first. |
 | The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |

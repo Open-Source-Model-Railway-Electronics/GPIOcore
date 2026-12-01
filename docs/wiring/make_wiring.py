@@ -729,7 +729,9 @@ def render(name, d):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    names = [a for a in sys.argv[1:] if not a.startswith('--')] or sorted(f[:-5] for f in os.listdir(EXAMPLES) if f.endswith('.json'))
+    # block signals are wired through the block PCB: their diagrams follow when that board is done
+    names = [a for a in sys.argv[1:] if not a.startswith('--')] or sorted(
+        f[:-5] for f in os.listdir(EXAMPLES) if f.endswith('.json') and not f.startswith('block-signals'))
     for name in names:
         cfg = json.load(open(os.path.join(EXAMPLES, name + '.json'), encoding='utf-8'))
         d = build(name, cfg)

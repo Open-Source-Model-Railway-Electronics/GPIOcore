@@ -71,9 +71,30 @@ def export(src, js):
     svg = re.sub(r'<svg ', '<svg content="%s" ' % content, svg, count=1)
     # one element per line: GitHub fails (HTTP 503) on a 300 kB file that is one single line
     svg = re.sub(r'>(<(?:/?g|/?defs|/?switch|/?clipPath|path|rect|image|ellipse|text)[ >/])', r'>\n\1', svg)
+    # always white: in dark mode light-dark() would give a black page under black wires
+    svg = re.sub(r'light-dark\(([^,()]+(?:\([^()]*\))?),[^()]*(?:\([^()]*\))?[^()]*\)', r'\1', svg)
     dst = src[:-len('.drawio')] + '.drawio.svg'
     with open(dst, 'w', encoding='utf-8', newline='\n') as f:
         f.write(svg + '\n')
+    png(dst)
+    return dst
+
+
+def png(svg_file, scale=2):
+    """A sharp PNG next to the SVG (scale x the drawing size): GitHub zooms a PNG far better than an SVG."""
+    head = open(svg_file, encoding='utf-8').read(400000)
+    w, h = [int(float(v)) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', head).groups()]
+    dst = os.path.abspath(svg_file[:-len('.drawio.svg')] + '.png')   # Edge writes relative paths elsewhere
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, 'png.html')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write('<!doctype html><html><body style="margin:0;background:#fff">'
+                    '<img src="file:///%s" style="display:block;width:%dpx;height:%dpx"></body></html>'
+                    % (os.path.abspath(svg_file).replace('\\', '/'), w, h))
+        subprocess.run([EDGE, '--headless', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
+                        '--force-device-scale-factor=%g' % scale, '--window-size=%d,%d' % (w, h),
+                        '--virtual-time-budget=5000', '--screenshot=' + dst, 'file:///' + page.replace('\\', '/')],
+                       capture_output=True)
     return dst
 
 
