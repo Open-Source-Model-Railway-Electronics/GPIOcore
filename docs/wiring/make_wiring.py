@@ -624,11 +624,9 @@ def build(name, cfg):
                 d.wire(s, k, out_pad(rgbw[k]), OUTW)
     if 'motor' in rgbw:
         mt = rgbw['motor']
-        h = d.part('H-bridge DRV8874 (Pololu)', 'Motor driver (IN1 P%d, IN2 P%d)' % (mt['IN1'], mt['IN2']))
+        h = d.part('Motor driver DRV8871', 'Motor driver (IN1 P%d, IN2 P%d)' % (mt['IN1'], mt['IN2']))
         d.wire(h, 'IN1', ttl(mt['IN1']), SIG)
         d.wire(h, 'IN2', ttl(mt['IN2']), SIG)
-        d.wire(h, 'nSLEEP', v5(mt['IN1']), V5)
-        d.wire(h, 'PMODE', v5(mt['IN2']), V5)
         d.wire(h, 'GND (logic)', gnd(mt['IN1']), GND)
         d.wire(h, 'VM', vcc(1), VP)
         d.wire(h, 'GND', gnd(mt['IN2']), GND)
@@ -671,7 +669,7 @@ def build(name, cfg):
         d.wire(s, 'OUT', ttl(p), SIG)
         d.wire(s, 'GND', gnd(p), GND)
     if follow:
-        s = d.part('Joystick module', 'Joystick (X on A6, Y on A7)')
+        s = d.part('Joystick module', 'Joystick (X on P17, Y on P18)')
         if 6 in follow:
             d.wire(s, 'VRx', ttl(17), SIG)
         if 7 in follow:

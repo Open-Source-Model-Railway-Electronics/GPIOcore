@@ -917,6 +917,17 @@ def components():
         s.pin(n, 'R', 20 + 20 * i)
     out.append(s)
 
+    # DRV8871 motor driver board: two inputs, no sleep or mode pins
+    s = Shape('Motor driver DRV8871', 200, 100, 'IN1 / IN2 PWM: forward, reverse, both low = coast, both high = '
+              'brake. VM 6.5-45 V, current limit set on the board.')
+    s.body(20, 0, 180, 100)
+    s.text(100, 52, 'DRV8871', size=11, align='center', bold=True)
+    for i, n in enumerate(('IN1', 'IN2', 'GND')):
+        s.pin(n if n != 'GND' else 'GND (logic)', 'L', 20 + 20 * i, n)
+    for i, n in enumerate(('VM', 'GND', 'OUT1', 'OUT2')):
+        s.pin(n, 'R', 20 + 20 * i)
+    out.append(s)
+
     # DC motor
     s = Shape('DC motor', 140, 60)
     s.body(20, 0, 120, 60)
