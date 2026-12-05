@@ -307,7 +307,7 @@ Everything for one block on a small board, on an IDC header of the IO-Core Basic
 The connector board of the **NX controller**: an 8 × 8 matrix of buttons and LEDs for an entrance-exit (NX)
 control panel. It plugs straight onto the pin header of an IO-Core Basic with one 18-pin header: **ROW1–ROW8**
 on P8–P1, **COL1–COL2** on P18 / P17 and **COL3–COL8** on P14–P9. P15 / P16 stay free: they are the route memory
-(24LC256, close the EXTRA MEMORY jumpers). Button *n* is connector BTN*n*. The NX controller
+(24LC256, close the EXTRA MEMORY jumpers). Button *n* is the connector labelled BTN*n*. The NX controller
 software and its route editor are in `software/NX-Controller` and `software/NX-Editor`; the editor also runs
 online: <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>.
 

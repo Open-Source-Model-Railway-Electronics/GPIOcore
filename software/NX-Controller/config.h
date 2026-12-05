@@ -7,11 +7,12 @@ const uint8_t  STATUS_LED_PIN     = 13 ;     // off = idle, on = setting a route
 // A4 / A5 (P15 / P16): SDA / SCL, the I2C bus with the route EEPROM (24LC256)
 
 // Button matrix 8 x 8 with a diode per button (cathode to the row): button = row x 8 + column + 1 (1-64).
-// In the order of the NX connector board: ROW1-ROW8 and COL1-COL8, so button n is BTNn on the board.
+// Button n is the connector with the silkscreen label BTNn on the NX connector board. The labels run against
+// the column nets: label BTN1 sits at ROW1 / COL8, BTN8 at ROW1 / COL1. Hence COL8 first.
 const uint8_t  MATRIX_ROWS        = 8 ;
 const uint8_t  MATRIX_COLS        = 8 ;
 const uint8_t  ROW_PINS[ MATRIX_ROWS ] = { 10, 9, 8, 7, 6, 5, 4, 3 } ;              // ROW1-ROW8 = P8-P1, driven LOW
-const uint8_t  COL_PINS[ MATRIX_COLS ] = { A7, A6, A3, A2, A1, A0, 12, 11 } ;       // COL1-COL8 = P18, P17, P14-P9
+const uint8_t  COL_PINS[ MATRIX_COLS ] = { 11, 12, A0, A1, A2, A3, A6, A7 } ;       // COL8-COL1 = P9-P14, P17, P18
 // A6 / A7 are analog inputs only: they need a 10 kOhm pull-up to 5 V and are read with analogRead()
 
 // ── Buttons and routes (PROTOCOL.md section 4) ────────────────────────────────

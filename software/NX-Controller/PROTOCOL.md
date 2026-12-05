@@ -15,13 +15,14 @@ and two unasked messages are new.
 | D0 / D1 | – | USB to the editor; without the editor TX is the board link (9600 baud) |
 | D2 | – | DCC input (not used yet) |
 | D10 … D3 | P8 … P1 | matrix rows ROW1–ROW8, driven LOW one at a time |
-| A7, A6 | P18, P17 | matrix columns COL1–COL2: analog inputs only, **10 kΩ pull-up to 5 V** each |
-| A3 … A0, D12, D11 | P14 … P9 | matrix columns COL3–COL8, internal pull-up |
+| D11, D12, A0 … A3 | P9 … P14 | matrix columns COL8–COL3, internal pull-up |
+| A6, A7 | P17, P18 | matrix columns COL2–COL1: analog inputs only, **10 kΩ pull-up to 5 V** each |
 | A4 / A5 | P15 / P16 | I2C: SDA / SCL to the 24LC256 (A0–A2 to GND = address 0x50), 4k7 pull-ups |
 | D13 | – | LED: on = setting a route, fast blink (4 Hz) = route EEPROM / I2C error |
 
-**Buttons:** button *b* (1–64) sits at ROW (*b* − 1) / 8 + 1, COL (*b* − 1) % 8 + 1, as labelled on the NX
-connector board: button *b* is the connector BTN*b*. Every button has a diode in series, cathode towards the row:
+**Buttons:** button *b* (1–64) is the connector with the silkscreen label BTN*b* on the NX connector board: ROW
+(*b* − 1) / 8 + 1, COL 8 − (*b* − 1) % 8 (the labels run against the column nets: BTN1 is at COL8). In the KiCad
+design the footprint references still follow the nets (footprint BTN1 = COL1); only the label texts were moved. Every button has a diode in series, cathode towards the row:
 any number of buttons can be held without ghosting.
 
 **Scanning:** one row per millisecond (`buttonMatrix.cpp`): read the columns of the row that was driven
