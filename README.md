@@ -51,9 +51,11 @@ No board yet? Everything works offline and in the simulator.
 | **[Video plan](docs/videos/PLAN.md)** | The planned YouTube series and slide decks |
 | **[Protocol](docs/PROTOCOL.md)** · **[EEPROM](docs/EEPROM.md)** | For developers: the serial protocol and the memory map |
 
+![The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core](docs/images/boards-3d.png)
+
 | IO-Core Basic | Power-Core |
 |---|---|
-| ![IO-Core Basic](docs/images/io-core-basic-top.png) | ![Power-Core](docs/images/power-core-3d.png) |
+| ![IO-Core Basic](docs/images/io-core-basic-3d.png) | ![Power-Core](docs/images/power-core-3d.png) |
 | servos, relay modules, LEDs, buttons, sensors, sound | 16 amplified outputs: coils, bistable relays, lamps, LED strips |
 
 ## What you need

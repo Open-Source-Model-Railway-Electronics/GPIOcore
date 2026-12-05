@@ -13,6 +13,10 @@ Nano, and a few small boards you plug onto them:
 | Block signal board | An occupancy detector and a signal driver for one block, on an IDC cable | automatic block signals (being designed) |
 | Motor driver board | A DRV8871 H-bridge | analog trains, motors, a turntable (being designed) |
 
+![The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core](images/boards-3d.png)
+
+*From left to right: the NX connector board on an IO-Core Basic, an IO-Core Basic, and a Power-Core.*
+
 > **Status:** the IO-Core Basic, Power-Core, Core Power Shield and Button Addon are designed; the first boards are
 > still to be built and tested. The values on this page come from the design and the datasheets. Wiring diagrams
 > for every board are in [docs/wiring](wiring/README.md).
@@ -57,7 +61,9 @@ The program then only offers what the board can do (no servos or sound on a Powe
 
 ## IO-Core Basic
 
-![IO-Core Basic, top side](images/io-core-basic-top.png)
+| 3D view | Top side |
+|---|---|
+| ![IO-Core Basic, 3D view](images/io-core-basic-3d.png) | ![IO-Core Basic, top side](images/io-core-basic-top.png) |
 
 | Part | What it does |
 |---|---|
@@ -273,8 +279,11 @@ steps, 10 kΩ pull-up on the board), so the board knows from the voltage which b
 |---|---|
 | ![NX connector board, top](images/nx-controller-top.png) | ![NX connector board, bottom](images/nx-controller-bottom.png) |
 
+![The NX connector board on an IO-Core Basic](images/nx-controller-on-io-core-3d.png)
+
 The connector board of the **NX controller**: an 8 × 8 matrix of buttons and LEDs for an entrance-exit (NX)
-control panel. One 18-pin header goes to the IOcore board: **ROW1–ROW8** and **COL1–COL8**. The NX controller
+control panel. It plugs straight onto the pin header of an IO-Core Basic with one 18-pin header: **ROW1–ROW8**
+and **COL1–COL8**. The NX controller
 software and its route editor are in `software/NX-Controller` and `software/NX-Editor`; the editor also runs
 online: <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>.
 
