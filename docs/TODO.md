@@ -48,7 +48,8 @@ The items below date from 2026-12-01 and have not been checked against the finis
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
 - [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05.
 - [ ] Set the ladder values in the examples after R2105 / R2106 are decided.
-- [ ] **NX-Controller connector board** (`hardware/Nx-Controller`): the connectors are final; reroute the board.
+- [ ] **NX-Controller connector board** (`hardware/Nx-Controller`): the connectors are final; reroute the board and
+      finish the silkscreen texts.
 - [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05.
 - [ ] Optional: a small ULN2803 board for coil turnouts on IO-Core-Basic.
 
