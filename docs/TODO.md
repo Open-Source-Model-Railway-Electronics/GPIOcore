@@ -5,7 +5,13 @@ hardware is being redesigned: the prototype board is split into **IO-Core-Basic*
 
 ## Hardware
 
-### IO-Core-Basic (`hardware/IO-Core-Basic`)
+### IO-Core-Basic (`hardware/IO-Core`)
+
+Status 2026-12-05: the layout is finished except for the GND vias.
+
+- [ ] Place GND stitching vias between the GND zones on F.Cu and B.Cu, then refill the zones and run DRC.
+
+The items below date from 2026-12-01 and have not been checked against the finished layout:
 
 - [ ] Redesign from the prototype: remove the 16 amplified outputs (NPN + MOSFET stages, OUT / VCC (+) terminals,
       flyback diodes, VCC bulk capacitor if no longer needed).
@@ -40,8 +46,10 @@ hardware is being redesigned: the prototype board is split into **IO-Core-Basic*
       cathode), the relay for the stop section. Decide how a common-anode signal gets the right polarity (jumper
       with an XOR / inverter on the board, or something else).
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
-- [ ] **Button ladder board** (`hardware/resistorLadder`): finish it; set the ladder values in the examples after
-      R2105 / R2106 are decided.
+- [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05.
+- [ ] Set the ladder values in the examples after R2105 / R2106 are decided.
+- [ ] **NX-Controller connector board** (`hardware/Nx-Controller`): the connectors are final; reroute the board.
+- [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05.
 - [ ] Optional: a small ULN2803 board for coil turnouts on IO-Core-Basic.
 
 ## Firmware
