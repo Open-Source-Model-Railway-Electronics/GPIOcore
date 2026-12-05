@@ -1,0 +1,42 @@
+# Publishes the GitHub Pages site: a landing page (docs/site) with the NX-Editor at /nx-editor/.
+# Web Serial needs a secure (https) page, so the hosted editor can write routes to the board over USB.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'software/NX-Editor/**'
+      - 'docs/site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/nx-editor
+          cp -r docs/site/. _site/
+          cp -r software/NX-Editor/index.html software/NX-Editor/tests.html software/NX-Editor/js software/NX-Editor/examples _site/nx-editor/
+          rm -f _site/nx-editor/examples/*.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

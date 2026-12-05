@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOcore: open source model railway electronics</title>
+<style>
+  :root { --bg: #0f1216; --panel: #171b21; --line: #2a313b; --text: #e6e9ee; --muted: #9aa4b2; --accent: #3b82f6; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  p.lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 32px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  a.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px; color: var(--text); text-decoration: none; }
+  a.card:hover { border-color: var(--accent); }
+  a.card h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--accent); }
+  a.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>IOcore</h1>
+  <p class="lead">An open source DCC accessory decoder for model railways: servos, relays, coils, signals, LED strips,
+    buttons and routes, set up with a desktop program. Hardware, firmware and software are all open.</p>
+  <div class="cards">
+    <a class="card" href="nx-editor/">
+      <h2>NX-Editor &rarr;</h2>
+      <p>Draw a track plan for an NX control panel, let the editor find the routes, simulate them and write them to
+        the board over USB (Chrome or Edge).</p>
+    </a>
+    <a class="card" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore#readme">
+      <h2>Documentation &rarr;</h2>
+      <p>The boards, wiring diagrams, the IOcore Configurator manual and ready-made examples.</p>
+    </a>
+    <a class="card" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/blob/master/docs/Board.md">
+      <h2>Hardware &rarr;</h2>
+      <p>IO-Core Basic, Power-Core, Core Power Shield, Button Addon and the NX connector board.</p>
+    </a>
+    <a class="card" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases">
+      <h2>Downloads &rarr;</h2>
+      <p>The IOcore Configurator for Windows and the firmware.</p>
+    </a>
+  </div>
+  <footer>Part of <a href="https://github.com/Open-Source-Model-Railway-Electronics">Open Source Model Railway Electronics</a>.</footer>
+</main>
+</body>
+</html>
