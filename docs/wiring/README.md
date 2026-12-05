@@ -3,14 +3,20 @@
 A draw.io (diagrams.net) shape library for IOcore wiring diagrams: the boards as pictures with a connection
 point on every wiring pad, and the parts you connect to them (servo, relay modules, turnouts, signals, DFPlayer, motor driver, ...).
 
+Boards in the library: **IO-Core Basic**, **Power-Core**, **Core Power Shield (Nano)**, **IO-Core Button Addon**,
+**NX connector board**, and the old prototype **IOcore board** (its PCB is gone; the example diagrams below still
+use it, so it stays in the library from its last generated files).
+
 | File | What it is |
 |---|---|
 | `iocore-library.xml` | the draw.io library (boards + components) |
 | `boards/<board>.svg` | KiCad export of the board (input) |
 | `boards/<board>-clean.svg` | board picture: green board, white silkscreen, gold pads |
 | `boards/<board>-pins.csv` | every wiring point: name, position in mm from the top-left corner, and as a 0..1 fraction |
-| `test-servo.drawio` | small test: a servo wired to P1 of the IOcore board |
+| `test-servo.drawio` | small test: a servo wired to P1 of the IO-Core Basic |
 | `make_library.py` | regenerates everything above from the KiCad files |
+| `io-core-basic/<diagram>.drawio.svg` | wiring diagrams of the IO-Core Basic (servos, relays, LEDs, Button Addons) |
+| `make_basic_wiring.py` | regenerates the IO-Core Basic diagrams |
 
 ## Load the library in VS Code
 
@@ -54,6 +60,27 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
   have a common **+** and one wire per lamp: IOcore outputs switch to GND, so use common-anode signals. The
   distant signal shows Vr 0 = Y1 + Y2, Vr 1 = G1 + G2, Vr 2 = G1 + Y2.
 
+## IO-Core Basic wiring diagrams
+
+`io-core-basic/` has a wiring diagram per kind of part, with the IO-Core Basic and a 12 V supply on POW:
+
+| Diagram | What it shows |
+|---|---|
+| `servos-16` | 16 servos on P1-P16 (cable colours orange / red / brown) |
+| `relays-16` | two 8-channel relay modules on P1-P16 (H/L jumper and JD-VCC notes) |
+| `leds-8` | 8 LEDs from TTL to GND (the board has a 330 ohm resistor per port) |
+| `button-addons` | two Button Addons on P17 and P18, 8 push buttons each |
+
+```sh
+python docs/wiring/make_basic_wiring.py            # all four, as .drawio.svg + .png
+python docs/wiring/make_basic_wiring.py --no-svg   # plain .drawio files
+```
+
+The TTL header of the Basic is three vertical strips on the right edge (P1 at the bottom). Every wire leaves its
+pad to the right with a dot on the pad, gets its own vertical lane, and runs into its part; the parts stand in a
+column in header order, so the wires do not cross. The relay modules are drawn upside down (IN8 at the top) for
+the same reason. The Power-Core diagrams follow when its P18 / A7 connection is on the board.
+
 ## Example wiring diagrams
 
 `examples/<example>.drawio.svg` is the complete wiring diagram of every example board file in
@@ -94,12 +121,12 @@ compression off) can be too much for GitHub's file view.
 When a board changes, export its top side again (KiCad 8; run from the GPIOcore folder):
 
 ```sh
-kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
-  --theme _builtin_default -o docs/wiring/boards/IO-Core.svg hardware/IO-Core-Power/IO-Core-Power.kicad_pcb
-kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
-  --theme _builtin_default -o docs/wiring/boards/Nx-Controller.svg hardware/Nx-Controller/Nx-Controller.kicad_pcb
-kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 \
-  --theme _builtin_default -o docs/wiring/boards/IO-Core-Power-Shield.svg hardware/DCC_Power_Shield/IO-Core-Power-Shield.kicad_pcb
+E="kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 --theme _builtin_default"
+$E -o docs/wiring/boards/IO-Core-Basic.svg     hardware/IO-Core/IO-Core-Basic.kicad_pcb
+$E -o docs/wiring/boards/Power-Core.svg        hardware/Power-Core/Power-Core.kicad_pcb
+$E -o docs/wiring/boards/Core-Power-Shield.svg hardware/Core_Power_Shield/Core_Power_Shield.kicad_pcb
+$E -o docs/wiring/boards/Button-Addon.svg      "hardware/IO-Core Button Addon/IO-Core-Button-Addon.kicad_pcb"
+$E -o docs/wiring/boards/Nx-Controller.svg     hardware/Nx-Controller/Nx-Controller.kicad_pcb
 ```
 
 (On Windows `kicad-cli` is in `C:\Program Files\KiCad\8.0\bin\`.) Then run:
@@ -111,13 +138,16 @@ python docs/wiring/make_library.py
 `make_library.py` (Python 3, standard library only):
 
 1. reads each `.kicad_pcb`: the board outline (Edge.Cuts) and every pad with its net and pin function;
-2. picks the wiring pads per board (`iocore_points`, `nx_points`, `shield_points`) and names them from the net
-   names (P1–P16 outputs, P1–P18 TTL with 5V/GND, DCC, POW, ...), and writes `boards/<board>-pins.csv`;
+2. picks the wiring pads per board (`basic_points`, `power_points`, `shield_points`, `addon_points`, `nx_points`)
+   and names them from the net names (P1–P18 TTL with 5V/GND, IDC headers, P1–P16 OUT with VCC (+) traced from
+   MOSFET gate to port, DCC, POW, ...), and writes `boards/<board>-pins.csv`;
 3. recolours the KiCad SVG (it relies on the default theme colours, see `LAYER_COLOURS`), crops it to the
    board outline, adds the drill holes and the extra yellow labels, and writes `boards/<board>-clean.svg`;
 4. writes `iocore-library.xml`: each board as an image shape (6 px per mm) with a connection point per pad,
    and each component as a draw.io stencil with named connection points (see `components()`);
 5. writes `test-servo.drawio`.
+
+A board without a PCB (`pcb=None` in `BOARDS`) is taken from its existing `-clean.svg` and `-pins.csv`.
 
 `python make_library.py --preview DIR` also writes an SVG preview of every component into `DIR`.
 Existing diagrams keep their copy of a shape; drop the new shape in again to pick up changes.
