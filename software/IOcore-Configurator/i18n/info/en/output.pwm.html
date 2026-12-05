@@ -1,6 +1,8 @@
 <h3>PWM: brightness and fading</h3>
 <p>A PWM output dims a lamp or LED string on a PWM pin (D3, D5, D6, D9, D10, D11): <b>0</b> = off,
-<b>255</b> = full brightness. Use a transistor or MOSFET module for more than about 20 mA.</p>
+<b>255</b> = full brightness. Use a transistor or MOSFET module for more than about 20 mA. An LED strip or a
+12&ndash;16 V lamp goes on a <b>Power-Core</b> output (or a MOSFET module); an IO-Core Basic pin only lights a
+single LED.</p>
 <ul>
 <li><b>Duty cycle</b> — the brightness after power-up, until custom values, a route step or DCC extended set another one.</li>
 <li><b>Fade time</b> — how many seconds a full change from 0 to 255 takes; a half change takes half as long.

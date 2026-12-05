@@ -408,7 +408,9 @@ void fillPinCombo(QComboBox *combo, bool output)
         if ((pin == 20 || pin == 21) && !reserved.isEmpty())
             continue;                    // A6/A7 only appear where they can be used
         if (isPortBoard(boardOptions().type) && !boardPort(boardOptions().type, pin))
-            continue;                    // DCCnext / IOcore board: only its ports P1-P16 (P18)
+            continue;                    // DCCnext / IO-Core Basic / Power-Core: only its ports P1-P16 (P17, P18)
+        if (!output && !pinInputReason(pin).isEmpty())
+            continue;                    // Power-Core: P1-P16 are outputs only
         if (!reserved.isEmpty()) text += QStringLiteral("  (%1)").arg(reserved);
         else if (pin < 2)          text += QStringLiteral("  (%1)").arg(trGpio(QT_TRANSLATE_NOOP("Gpio", "serial pin")));
         else if (pin >= 20)        text += QStringLiteral("  (%1)").arg(trGpio(QT_TRANSLATE_NOOP("Gpio", "analog input only")));

@@ -704,6 +704,7 @@ void OutputEditor::applyLevel()
 {
     Ui::offerItems(m_type, [](int t) {
         return Ui::outputTypeLevel(quint8(t)) <= Ui::level()
+            && outputTypeOnBoard(boardOptions().type, quint8(t))                   // Power-Core: no servo, sound, light effect
             && !((t == SoundEffect || t == BoardLink) && boardOptions().dccNext)    // a DCCnext has no D1
             && !(t == BoardLink && boardOptions().serialPinsAsIO);                  // D0/D1 are pins: no link
     });

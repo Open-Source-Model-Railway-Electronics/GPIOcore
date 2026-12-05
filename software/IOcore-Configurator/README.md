@@ -1,6 +1,6 @@
 # IOcore Configurator (Qt)
 
-A desktop program to configure an IOcore board (Arduino Nano / Uno, or an ArCoMoRa DCCnext) for a model
+A desktop program to configure an IOcore decoder (IO-Core Basic, Power-Core, Arduino Nano or an ArCoMoRa DCCnext) for a model
 railway: outputs, inputs, routes, board settings, with a canvas to link inputs to outputs, pin
 conflict checking, a simulator that runs the real firmware, a live test on the real board and a phone remote
 for servos. The program is in English for now (the translations stay in `i18n/` for later).
@@ -59,9 +59,14 @@ message); the level is never lowered by itself and never changes the configurati
 
 ### Board types
 
-*Arduino Nano* (A6 / A7 as analog inputs), *DCCnext* and *IOcore board*. On a DCCnext and an IOcore board
-the program uses the board's own port names **P1–P16** everywhere (pin lists show "P1 (D3)") and only offers those ports; the IOcore board adds **P17 / P18** = A6 / A7. D2 (DCC) and D13 (config LED) are never offered; the config
-button (A7) only exists on the Nano. A file with a pin the board type does not have keeps it, with a warning.
+*Arduino Nano / Core Power Shield* (A6 / A7 as analog inputs), *DCCnext*, *IO-Core Basic* and *Power-Core*
+(board file keys `nano`, `dccnext`, `iocore-basic`, `power-core`). On a DCCnext and the IO-Core boards the program
+uses the board's own port names **P1–P16** everywhere (pin lists show "P1 (D3)") and only offers those ports; the
+IO-Core boards add **P17 / P18** = A6 / A7. D2 (DCC) and D13 (config LED) are never offered; the config button (A7)
+only exists on the Nano. A **Power-Core** offers no servos, sound or light effects, P1–P16 only as outputs, P17 not
+at all (current measurement) and P18 for buttons only. On an **IO-Core Basic**, coil and PWM outputs get a note
+that they need a power stage. A file with something the board cannot do keeps it, with a warning that lists every
+problem.
 
 ## Files (File menu)
 

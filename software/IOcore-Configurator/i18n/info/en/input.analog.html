@@ -1,5 +1,5 @@
 <h3>Analog inputs: a resistor ladder or a sensor</h3>
-<p>Instead of a button to GND, an analog pin (A0–A6) can measure a voltage: <b>0 = 0 V, 1023 = 5 V</b>.
+<p>Instead of a button to GND, an analog pin (A0–A7) can measure a voltage: <b>0 = 0 V, 1023 = 5 V</b>.
 The input counts as <i>pressed</i> while the value meets the condition, and then works exactly like a pressed
 button: toggle, absolute and routes all work.</p>
 <ul>
@@ -34,6 +34,8 @@ With a direction relay instead: <i>both halves</i> on one PWM output, plus an <i
 pin that switches the relay. A <b>fade time</b> on the PWM output gives a gentle start and stop.</p>
 <ul>
 <li>The threshold is stored in steps of 8. The board reads the pin every 50 ms and only reacts when two readings agree.</li>
-<li><b>A6</b> and <b>A7</b> exist on an Arduino Nano only.</li>
+<li><b>A6</b> and <b>A7</b> exist on an Arduino Nano and on an IO-Core Basic (P17 / P18), not on a DCCnext.</li>
+<li>On a <b>Power-Core</b> only <b>P18</b> (A7) is an input, and only for buttons: <i>at a value</i> (a resistor
+ladder) or digital. Below / above a value and follow are not offered there.</li>
 <li>In <b>Simulate</b>, click <i>value ▾</i> on the input to type a value for its pin: every input on that pin reacts.</li>
 </ul>

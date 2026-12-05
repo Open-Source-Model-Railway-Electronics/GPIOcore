@@ -1579,11 +1579,11 @@ private slots:
         emit oed->changed(0, c);
         maybeScreenshot(w, "dccnext-overlay.png");
 
-        // IOcore board: the DCCnext ports plus P17 / P18 (A6 / A7); Nano: D-names again. The Uno is not offered.
+        // IO-Core Basic: the DCCnext ports plus P17 / P18 (A6 / A7); Nano: D-names again. Every board type is offered.
         for (QComboBox *c : w.findChildren<QComboBox *>())
             if (c->itemText(c->findData(int(BoardDccNext))) == boardTypeName(BoardDccNext))
-                QVERIFY(c->findData(int(BoardUno)) < 0 && c->count() == BoardTypeCount - 1);
-        chooseBoardType(w, BoardIOcore);
+                QCOMPARE(c->count(), int(BoardTypeCount));
+        chooseBoardType(w, BoardIOcoreBasic);
         QVERIFY(items(inPin).contains(20) && items(inPin).contains(21) && !items(inPin).contains(13)
                 && !items(inPin).contains(2) && !items(inPin).contains(0));   // P17 / P18; reserved pins never
         QVERIFY(!items(pinA).contains(20) && !items(pinA).contains(21) && !items(pinA).contains(0));   // A6 / A7: inputs only
@@ -1592,6 +1592,121 @@ private slots:
         chooseBoardType(w, BoardNano);
         QVERIFY(items(inPin).contains(20) && items(inPin).contains(21));   // A6 and A7 (button on D2)
         QCOMPARE(Ui::outputSummaryPins(view->board().outputs[0]), QStringLiteral("D4"));
+    }
+
+    // Power-Core: the editors only offer what it can do; a configuration that breaks its rules is kept, marked
+    // red and announced once (choosing the board type, opening a file)
+    void powerCoreOffersOnlyWhatItCanDo()
+    {
+        MainWindow w;
+        w.resize(1320, 900);
+        w.show();
+        auto *oed = w.findChild<OutputEditor *>();
+        auto *ied = w.findChild<InputEditor *>();
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        auto items = [](QComboBox *c) { QList<int> d; for (int i = 0; i < c->count(); ++i) d << c->itemData(i).toInt(); return d; };
+        QComboBox *type  = comboWith(oed, outputTypeName(SingleSteady));
+        QComboBox *pinA  = comboWith(oed, trGpio("—  not used"));
+        QComboBox *fn    = comboWith(ied, QStringLiteral("Direct control"));
+        QComboBox *inPin = comboWith(ied, trGpio("—  not used"));
+        QComboBox *readAs = comboWith(ied, QStringLiteral("Digital"));
+        QVERIFY(type && pinA && fn && inPin && readAs);
+        {
+            Popups popups;
+            chooseBoardType(w, BoardPowerCore);              // the start screen (a steady output, a DCC input) fits
+            QTest::qWait(100);
+            QVERIFY(popups.texts.isEmpty());
+        }
+        QCOMPARE(int(view->board().board.type), int(BoardPowerCore));
+
+        // outputs: no servo, sound or light effect; P1-P16, never P17 / P18
+        for (quint8 t : { ServoType, SoundEffect, LightEffect })
+            QVERIFY(!offered(type).contains(t));
+        for (quint8 t : { SingleSteady, SinglePulse, SingleFlashing, DoublePulse, Pwm, FourToneSignal, BoardLink })
+            QVERIFY(offered(type).contains(t));
+        QList<int> ports { int(PinNA) };
+        for (int p = 3; p <= 12; ++p) ports << p;
+        for (int p = 14; p <= 19; ++p) ports << p;
+        QCOMPARE(items(pinA), ports);
+        // inputs: only P18, as a button or resistor-ladder buttons; no sensor
+        QCOMPARE(items(inPin), (QList<int>{ int(PinNA), 21 }));
+        QVERIFY(inPin->itemText(1).startsWith(QLatin1String("P18 (A7)")));
+        QVERIFY(!offered(fn).contains(3));                   // Sensor
+        QCOMPARE(offered(readAs), (QList<int>{ int(AnalogNone), int(AnalogAt) }));
+
+        // a servo already there stays, marked red with the reason
+        OutputConfig servo = view->board().outputs[0];
+        servo.type = ServoType; servo.data = { { 70, 110, 20, 0 } };
+        emit oed->changed(0, servo);
+        QCOMPARE(int(view->board().outputs[0].type), int(ServoType));
+        QVERIFY(view->outputConflictShown(0));
+        QVERIFY(visibleLabel(oed, QStringLiteral("cannot drive servos"), QStringLiteral("error")));
+        InputConfig in = view->board().inputs[0];
+        in.pin = 4;                                          // P2: an output on a Power-Core
+        emit ied->changed(0, in);
+        QVERIFY(view->inputConflictShown(0));
+        QVERIFY(visibleLabel(ied, QStringLiteral("P1-P16 of a Power-Core are outputs"), QStringLiteral("error")));
+        in.pin = 21;                                         // P18: fine
+        emit ied->changed(0, in);
+        QVERIFY(!view->inputConflictShown(0));
+
+        // back to IO-Core Basic: the servo is fine; choosing Power-Core again says what does not fit
+        chooseBoardType(w, BoardIOcoreBasic);
+        QVERIFY(!view->outputConflictShown(0));
+        QVERIFY(offered(type).contains(ServoType) && offered(fn).contains(3));
+        {
+            Popups popups;
+            chooseBoardType(w, BoardPowerCore);
+            QTRY_COMPARE(popups.texts.size(), 1);
+            QVERIFY(popups.texts[0].contains(QLatin1String("a Power-Core cannot do")));
+            QVERIFY(popups.texts[0].contains(QLatin1String("Out 1: A Power-Core cannot drive servos")));
+        }
+
+        // opening a Power-Core file with a sound output and a sensor: kept, with one warning
+        BoardConfig b;
+        b.board.type = BoardPowerCore;
+        b.outputs[2].type = SoundEffect; b.outputs[2].pinA = SoundPin; b.outputs[2].name = QStringLiteral("Bell");
+        b.inputs[1].type = Sensor; b.inputs[1].pin = 21;
+        QTemporaryDir dir;
+        {
+            Popups popups;
+            QVERIFY(w.loadFile(writeBoard(dir, "power.json", b)));
+            QTRY_VERIFY(!popups.texts.isEmpty());
+            const QString warning = popups.texts.filter(QStringLiteral("cannot do")).value(0);
+            QVERIFY(warning.contains(QLatin1String("Bell: A Power-Core has no sound")));
+            QVERIFY(warning.contains(QLatin1String("In 2: A Power-Core has no sensor inputs")));
+        }
+        QCOMPARE(int(view->board().outputs[2].type), int(SoundEffect));
+        QCOMPARE(int(view->board().inputs[1].type), int(Sensor));
+        QVERIFY(view->outputConflictShown(2) && view->inputConflictShown(1));
+        chooseBoardType(w, BoardNano);
+    }
+
+    // IO-Core Basic: a coil or a strip is allowed, with a note that it needs a power stage
+    void ioCoreBasicWarnsForCoilsAndStrips()
+    {
+        MainWindow w;
+        w.resize(1320, 900);
+        w.show();
+        auto *oed = w.findChild<OutputEditor *>();
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        chooseBoardType(w, BoardIOcoreBasic);
+        QComboBox *type = comboWith(oed, outputTypeName(SingleSteady));
+        QVERIFY(type);
+        for (quint8 t : { ServoType, SoundEffect, LightEffect, DoublePulse, Pwm })
+            QVERIFY(offered(type).contains(t));
+        QVERIFY(!visibleLabel(oed, QStringLiteral("power stage"), QStringLiteral("note")));
+        OutputConfig coil = view->board().outputs[0];
+        coil.type = DoublePulse; coil.pinA = 3; coil.pinB = 4; coil.setSwitchTime(25);
+        emit oed->changed(0, coil);
+        QVERIFY(visibleLabel(oed, QStringLiteral("too little for a coil"), QStringLiteral("note")));
+        QVERIFY(!view->outputConflictShown(0));             // a note, not an error
+        OutputConfig strip = coil;
+        strip.type = Pwm; strip.pinB = PinNA; strip.data = { { 255, 0, 0, 0 } };
+        emit oed->changed(0, strip);
+        QVERIFY(visibleLabel(oed, QStringLiteral("An LED strip or a 12-16 V lamp needs a power stage"), QStringLiteral("note")));
+        chooseBoardType(w, BoardNano);                       // a Nano: no note
+        QVERIFY(!visibleLabel(oed, QStringLiteral("power stage"), QStringLiteral("note")));
     }
 
     void simulateButtonsWorkOnThePin()

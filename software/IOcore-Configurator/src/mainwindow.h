@@ -75,7 +75,9 @@ private:
     void exportDialog();
     void importDialog();
     void openExampleDialog();
+    void configLoaded();                     // after loading a configuration: raiseLevelFor(), warnBoardProblems()
     void raiseLevelFor();                    // the configuration needs a higher level: raise it, say so
+    void warnBoardProblems();                // the board type cannot do some outputs / inputs (Power-Core): say so
     void testOutput(int index, int state);
 
     void selectOutput(int index);

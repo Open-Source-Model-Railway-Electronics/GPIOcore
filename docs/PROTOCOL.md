@@ -413,7 +413,7 @@ interlocking, SERVO_LIVE and `setPosition()`, A6/A7 as analog input, and protect
 
 **Pin 2 (DCC input), D13 (config LED) and A7 (config button)** must never be used as input or output. A `SET_INPUT_DATA` or `SET_OUTPUT_DATA` with
 pin 2 gets `NACK 5` (invalid pin) and is not saved. The same applies to D0/D1 as long as the
-decoder does not report bit0 in HELLO, and to A6/A7 as output or on a board other than the Nano.
+decoder does not report bit0 in HELLO, and to A6/A7 as output or on a DCCnext.
 
 ## 9. Board settings and name
 
@@ -421,8 +421,8 @@ decoder does not report bit0 in HELLO, and to A6/A7 as output or on a board othe
 host   -> C0                                        (GET_BOARD, no payload)
 device -> CF <len> <type> <flags> <delay> <name ...> (also SET_BOARD from host -> ACK)
 len    : 4 + name length (name 0..16 ASCII bytes, no terminator)
-type   : 0 = Arduino Uno (no longer offered: the GUI reads it as a Nano), 1 = Arduino Nano, 2 = DCCnext,
-         3 = IOcore board
+type   : 0 = Arduino Nano (also the Core Power Shield), 1 = DCCnext, 2 = IO-Core Basic, 3 = Power-Core
+         (firmware config.h boardTypes; board files: "nano", "dccnext", "iocore-basic", "power-core")
 flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23)
          bit1   = route step timing (per-step wait times stored)
          bit2-3 = route interlocking: 0 = off (all routes may run in parallel)
@@ -440,8 +440,9 @@ delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3
 - **Type.** Determines which pins exist. On the Nano, A6/A7 (pin index 20/21) are analog-only
   inputs without pull-up: the firmware reads them with `analogRead() < 512` as "pressed", and the button
   needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware only uses it
-  to check pins. Type 0 (Uno) is no longer offered: the GUI shows it as a Nano and the firmware applies the
-  Nano's pin rules to it.
+  to check pins (A6/A7 are refused on a DCCnext). The GUI also checks what the board can do: on a Power-Core,
+  P1–P16 are outputs only, P17 (A6) senses the over-current and P18 (A7) takes buttons only; it has no servos, sound
+  or light effects. An unknown type is read as a Nano.
 - **Recorder.** Removed on 2026-11-16 (it needed an external I2C EEPROM on A4/A5, ±4.6 KB flash and ±250 B RAM).
   A4/A5 are always normal pins.
 - **Switching timing on/off.** The decoder converts the stored routes (3 ↔ 5 B per step). If it does not fit

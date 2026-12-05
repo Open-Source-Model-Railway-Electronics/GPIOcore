@@ -837,7 +837,11 @@ void InputEditor::refresh()
 
 void InputEditor::applyLevel()
 {
-    Ui::offerItems(m_function, [](int fn) { return fn != FnSensor || Ui::level() >= Ui::Expert; });
+    const quint8 board = boardOptions().type;   // Power-Core: P18 takes buttons only
+    Ui::offerItems(m_function, [board](int fn) {
+        return fn != FnSensor || (Ui::level() >= Ui::Expert && inputOnBoard(board, Sensor, AnalogNone));
+    });
+    Ui::offerItems(m_readAs, [board](int mode) { return inputOnBoard(board, Momentary, quint8(mode)); });
 }
 
 void InputEditor::collect()

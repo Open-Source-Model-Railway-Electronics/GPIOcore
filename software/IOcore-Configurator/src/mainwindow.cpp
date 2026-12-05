@@ -138,8 +138,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         m_edit.outputs = empty.board.outputs;
         m_edit.inputs  = empty.board.inputs;
     }
-    Gpio::setBoardType(quint8(QSettings().value(QStringLiteral("board/type"), int(BoardNano)).toInt()));
-    m_edit.board.type = boardOptions().type;           // an old 'Uno' setting is a Nano
+    Gpio::setBoardType(boardTypeFromKey(QSettings().value(QStringLiteral("board/type")).toString()));
+    m_edit.board.type = boardOptions().type;
     m_shadow = m_edit;
     m_dev = m_edit;
 
@@ -218,7 +218,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             markFileDirty();             // the screen now shows the board, not the file
             m_shadow = m_edit;
             statusBar()->showMessage(tr("Board read"), 4000);
-            QTimer::singleShot(0, this, &MainWindow::raiseLevelFor);
+            QTimer::singleShot(0, this, &MainWindow::configLoaded);
         }
         updateActions();
         if (failures)
@@ -646,8 +646,8 @@ void MainWindow::setBoardType(int type)
 {
     Gpio::setBoardType(quint8(type));
     boardOptions().serialPinsAsIO = m_edit.board.serialPins;   // D0/D1 in the pin lists or not
-    m_edit.board.type = boardOptions().type;           // Uno = Nano
-    QSettings().setValue(QStringLiteral("board/type"), int(m_edit.board.type));
+    m_edit.board.type = boardOptions().type;           // unknown = Nano
+    QSettings().setValue(QStringLiteral("board/type"), boardTypeKey(m_edit.board.type));   // the key: values may change
     m_inEd->setTimingEnabled(m_edit.board.timing);
     updateInputEditorLimits();           // the step pool depends on the timing setting
     if (m_boardType)
@@ -742,15 +742,18 @@ void MainWindow::buildToolbar()
     tb->addSeparator();
 
     m_boardType = new QComboBox;
-    for (int t = BoardNano; t < BoardTypeCount; ++t)     // the Uno is not offered
+    for (int t = 0; t < BoardTypeCount; ++t)
         m_boardType->addItem(boardTypeName(quint8(t)), t);
     m_boardType->setCurrentIndex(m_boardType->findData(int(m_edit.board.type)));
-    m_boardType->setToolTip(tr("Which board this is: decides which pins exist"));
+    m_boardType->setToolTip(tr("Which board this is: decides which pins exist and what they can do"));
     connect(m_boardType, QOverload<int>::of(&QComboBox::activated), this, [this](int i) {
+        const quint8 old = m_edit.board.type;
         setBoardType(m_boardType->itemData(i).toInt());
         if (m_link->isReady() && m_link->caps().boardSettings)
             m_link->writeBoard(m_edit.board);
         markFileDirty();
+        if (m_edit.board.type != old)
+            warnBoardProblems();
     });
     tb->addWidget(new QLabel(tr(" Board ")));
     tb->addWidget(m_boardType);
@@ -1328,7 +1331,7 @@ void MainWindow::applyPresetNow(const QString &path, bool clearNames)
     userEdited();
     markFileDirty();
     statusBar()->showMessage(tr("Preset applied"), 4000);
-    raiseLevelFor();
+    configLoaded();
 }
 
 void MainWindow::testOutput(int index, int state)
@@ -1397,7 +1400,7 @@ bool MainWindow::loadFile(const QString &path)
     m_filePath = path;
     m_fileDirty = false;
     statusBar()->showMessage(tr("Loaded %1").arg(path), 6000);
-    raiseLevelFor();
+    configLoaded();
     return true;
 }
 
@@ -1723,8 +1726,27 @@ bool MainWindow::importParts(const QString &path, int sections, bool sameNumbers
                                  .arg(QFileInfo(path).fileName()), 8000);
     if (!taken.isEmpty())
         QMessageBox::information(this, windowTitle(), tr("Some pins were already in use:\n\n%1").arg(taken.join(QLatin1Char('\n'))));
-    raiseLevelFor();
+    configLoaded();
     return true;
+}
+
+// ── A configuration was loaded (file, preset, import, new board, read from the board) ──
+void MainWindow::configLoaded()
+{
+    raiseLevelFor();
+    warnBoardProblems();
+}
+
+// Outputs / inputs this board type cannot do (Power-Core): they are kept, the user hears about it once
+void MainWindow::warnBoardProblems()
+{
+    const QStringList problems = boardProblems(m_edit);
+    if (problems.isEmpty())
+        return;
+    QMessageBox::warning(this, windowTitle(),
+                         tr("This configuration does things a %1 cannot do:\n\n%2\n\nThey are kept, marked red: change "
+                            "them, or choose another board type.")
+                             .arg(boardTypeName(m_edit.board.type), problems.join(QLatin1Char('\n'))));
 }
 
 // ── User level raised by a configuration ────────────────────────────────────
@@ -1835,12 +1857,14 @@ bool MainWindow::outputHasConflict(int i) const
         if (active && p < NumPins && (Ui::pinClash(usage[p]) || (!fixedD1 && !pinReservedReason(p).isEmpty())))
             return true;
     }
-    return false;
+    return !outputBoardProblem(m_edit.board.type, c).isEmpty();   // Power-Core: no servo, sound, light effect
 }
 
 bool MainWindow::inputHasConflict(int i) const
 {
     const InputConfig &c = m_edit.inputs[i];
+    if (!inputBoardProblem(m_edit.board.type, c).isEmpty())          // Power-Core: P18 buttons only
+        return true;
     if (c.type == InputNotInUse || c.pin >= NumPins)
         return false;
     return Ui::pinClash(Ui::pinUsage(m_edit)[c.pin]) || !pinReservedReason(c.pin).isEmpty();
@@ -1974,6 +1998,9 @@ QStringList MainWindow::outputWarnings(int i) const
         if (m_edit.inputs[b].type == InputNotInUse || m_edit.inputs[b].pin == PinNA)
             w << tr("Detector %1 is not in use or has no pin: the board never sees that block occupied.")
                      .arg(Ui::inputDisplayName(m_edit.inputs[b], b));
+    const QString board = outputBoardProblem(m_edit.board.type, c);   // Power-Core: no servo, sound, light effect
+    if (!board.isEmpty())
+        w << board;
     if (c.type == SoundEffect && m_link->isOpen() && !m_simulating && m_link->caps().known && !m_link->caps().analogSound)
         w << tr("The firmware on this board has no sound effect output yet: update the firmware (Board > Flash firmware).");
     if (info.needsPwm || c.type == Pwm)
@@ -2012,6 +2039,9 @@ QStringList MainWindow::inputWarnings(int i) const
                                                           u.output ? Ui::outputDisplayName(m_edit.outputs[u.index], u.index)
                                                                    : Ui::inputDisplayName(m_edit.inputs[u.index], u.index));
     }
+    const QString board = inputBoardProblem(m_edit.board.type, c);    // Power-Core: P18 buttons only
+    if (!board.isEmpty() && (c.pin >= NumPins || pinReservedReason(c.pin).isEmpty()))   // P17: said above
+        w << board;
     if (c.isAnalog() && m_link->isOpen() && !m_simulating && m_link->caps().known && !m_link->caps().analogSound)
         w << tr("The firmware on this board cannot read analog inputs yet: update the firmware (Board > Flash firmware).");
     if (info.usesAddress && c.address == AddrNone && c.pin == PinNA)
@@ -2056,12 +2086,13 @@ static QString serialPinNote()
 QString MainWindow::outputNote(int i) const
 {
     const OutputConfig &c = m_edit.outputs[i];
+    const QString power = outputBoardNote(m_edit.board.type, c);   // IO-Core Basic: coils, strips need a power stage
     if (c.type == SoundEffect || c.type == BoardLink)   // TX (D1) by design, see the type help
-        return QString();
+        return power;
     for (int s = 0; s < outputTypeInfo(c).pinCount; ++s)
         if (c.pin(s) < 2 && !boardOptions().dccNext)          // a DCCnext has no D0/D1: a warning instead
-            return serialPinNote();
-    return QString();
+            return power.isEmpty() ? serialPinNote() : power + QLatin1Char('\n') + serialPinNote();
+    return power;
 }
 
 QString MainWindow::inputNote(int i) const
@@ -2594,7 +2625,7 @@ void MainWindow::editBoardSettings()
     auto *name = new QLineEdit(m_edit.board.name);
     name->setMaxLength(MaxBoardName);
     auto *type = new QComboBox;
-    for (int t = BoardNano; t < BoardTypeCount; ++t) type->addItem(boardTypeName(quint8(t)), t);
+    for (int t = 0; t < BoardTypeCount; ++t) type->addItem(boardTypeName(quint8(t)), t);
     type->setCurrentIndex(type->findData(int(m_edit.board.type)));
     auto *timing = new QCheckBox(tr("Own wait time per route step"));
     timing->setChecked(m_edit.board.timing);
@@ -2656,6 +2687,7 @@ void MainWindow::editBoardSettings()
         return;
 
     BoardSettings b = m_edit.board;
+    const quint8 oldType = b.type;
     b.name      = cleanBoardName(name->text());
     b.type      = quint8(type->currentData().toInt());
     b.timing    = timing->isChecked();
@@ -2679,6 +2711,8 @@ void MainWindow::editBoardSettings()
     }
     markFileDirty();
     setWindowTitle(b.name.isEmpty() ? tr("IOcore Configurator") : tr("%1 — IOcore Configurator").arg(b.name));
+    if (b.type != oldType)
+        warnBoardProblems();
 }
 
 void MainWindow::newOfflineBoard()
@@ -2722,7 +2756,7 @@ void MainWindow::newOfflineBoard()
     showInput(m_inEd->index());
     refreshAll();
     markFileDirty();
-    raiseLevelFor();
+    configLoaded();
 }
 
 void MainWindow::addBlock(bool output)

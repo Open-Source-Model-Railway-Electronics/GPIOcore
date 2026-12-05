@@ -53,7 +53,7 @@ inline bool isReservedPin( uint8_t pin ) { return pin == 2 || pin == CONFIG_LED_
 const int  OUTPUT_DATA_BYTES = 4 ;
 
 // ── Board settings (PROTOCOL.md section 10) ───────────────────────────────────
-enum boardTypes { BOARD_UNO, BOARD_NANO, BOARD_DCCNEXT, BOARD_IOCORE } ;
+enum boardTypes { BOARD_NANO, BOARD_DCCNEXT, BOARD_IOCORE_BASIC, BOARD_POWER_CORE } ;   // the GUI's BoardType
 
 const uint8_t  BOARD_SERIAL_PINS  = 0x01 ;  // flags bit0: D0/D1 are inputs / outputs without a PC (no board link)
 const uint8_t  BOARD_TIMING       = 0x02 ;  // flags bit1: per-step wait times stored

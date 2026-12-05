@@ -20,5 +20,8 @@ pins.</li>
 <li><b>Board link (TX)</b> — sends commands to other boards over TX (D1): each route step a DCC address with curved / straight or a value. Works only when no PC is connected.</li>
 <li><b>Not in use</b> — nothing connected.</li>
 </ul>
-<p><b>Important for coils:</b> an Arduino pin cannot drive a coil directly. Use a driver board (for example a
-ULN2803 or a MOSFET module) between the pin and the coil.</p>
+<p><b>Important for coils:</b> an Arduino pin cannot drive a coil directly. Use a Power-Core, or a driver board
+(for example a ULN2803 or a MOSFET module) between the pin and the coil. On an IO-Core Basic the program reminds
+you of this for pulse and PWM outputs.</p>
+<p><b>Power-Core:</b> servo, sound effect and light effect are not offered: its outputs are MOSFETs that switch to
+GND. Everything else is.</p>

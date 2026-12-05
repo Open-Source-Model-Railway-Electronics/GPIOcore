@@ -630,7 +630,8 @@ QJsonObject BoardConfig::toJson() const
     root["version"] = 2;
     root["about"]   = QStringLiteral(
         "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). "
-        "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (Nano, analog input only), null = not used; pin 2 is the DCC input. "
+        "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. "
+        "Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. "
         "An analog input has 'analog': {mode below / above / at, channel 0-7 = A0-A7, threshold 0-1016} instead of a pin. "
         "A toggle / absolute input may have 'values': [off / curved, on / straight], each {value, raw} like a route step. "
         "Output data[4] depends on the type, see PROTOCOL.md section 2.1 (PWM: data[0] brightness, data[1] fade time in s). Input address: DCC accessory address or null. "
@@ -672,18 +673,31 @@ bool BoardConfig::fromJson(const QJsonObject &root, BoardConfig &out, QString *e
 }
 
 // ── Board settings ──────────────────────────────────────────────────────────
-static const char *const kBoardKeys[BoardTypeCount] = { "uno", "nano", "dccnext", "iocore" };
+static const char *const kBoardKeys[BoardTypeCount] = { "nano", "dccnext", "iocore-basic", "power-core" };
 static const char *const kInterlockKeys[3] = { "off", "on", "auto" };
 
 QString boardTypeName(quint8 type)
 {
     switch (type)
     {
-    case BoardNano:            return trGpio(QT_TRANSLATE_NOOP("Gpio", "Arduino Nano"));
+    case BoardNano:            return trGpio(QT_TRANSLATE_NOOP("Gpio", "Arduino Nano / Core Power Shield"));
     case BoardDccNext:         return trGpio(QT_TRANSLATE_NOOP("Gpio", "DCCnext"));
-    case BoardIOcore:          return trGpio(QT_TRANSLATE_NOOP("Gpio", "IOcore board"));
+    case BoardIOcoreBasic:     return trGpio(QT_TRANSLATE_NOOP("Gpio", "IO-Core Basic"));
+    case BoardPowerCore:       return trGpio(QT_TRANSLATE_NOOP("Gpio", "Power-Core"));
     }
     return QStringLiteral("?");
+}
+
+QString boardTypeKey(quint8 type)
+{
+    return QString::fromLatin1(kBoardKeys[type < BoardTypeCount ? type : BoardNano]);
+}
+
+quint8 boardTypeFromKey(const QString &key)
+{
+    for (quint8 i = 0; i < BoardTypeCount; ++i)
+        if (key == QLatin1String(kBoardKeys[i])) return i;
+    return BoardNano;
 }
 
 QString cleanBoardName(const QString &name)
@@ -699,7 +713,7 @@ QJsonObject BoardSettings::toJson() const
 {
     QJsonObject o;
     o["name"]      = name;
-    o["type"]      = QString::fromLatin1(kBoardKeys[type < BoardTypeCount ? type : BoardNano]);
+    o["type"]      = boardTypeKey(type);
     o["timing"]    = timing;
     o["interlock"] = QString::fromLatin1(kInterlockKeys[interlock < 3 ? interlock : InterlockAuto]);
     o["delay"]     = int(delay);
@@ -718,10 +732,7 @@ BoardSettings BoardSettings::fromJson(const QJsonObject &o)
 {
     BoardSettings b;
     b.name = cleanBoardName(o["name"].toString());
-    const QString t = o["type"].toString();
-    for (quint8 i = 0; i < BoardTypeCount; ++i)
-        if (t == QLatin1String(kBoardKeys[i])) b.type = i;
-    if (b.type == BoardUno) b.type = BoardNano;      // "uno" in an old file
+    b.type     = boardTypeFromKey(o["type"].toString());
     b.timing   = o["timing"].toBool(false);
     const QString il = o["interlock"].toString();
     for (quint8 i = 0; i < 3; ++i)
@@ -747,7 +758,7 @@ bool decodeBoard(const QByteArray &p, BoardSettings &b)
 {
     if (p.size() < 3)
         return false;
-    b.type      = quint8(p.at(0)) < BoardTypeCount && p.at(0) != BoardUno ? quint8(p.at(0)) : quint8(BoardNano);
+    b.type      = quint8(p.at(0)) < BoardTypeCount ? quint8(p.at(0)) : quint8(BoardNano);
     b.serialPins = p.at(1) & 0x01;                   // D0/D1 as pins (was 'recorder on' long ago)
     b.timing    = p.at(1) & 0x02;
     b.interlock = quint8((p.at(1) >> 2) & 0x03);
@@ -782,14 +793,14 @@ int dccNextPort(quint8 pin)
 
 int boardPort(quint8 boardType, quint8 pin)
 {
-    if (boardType == BoardIOcore && (pin == 20 || pin == 21))
+    if ((boardType == BoardIOcoreBasic || boardType == BoardPowerCore) && (pin == 20 || pin == 21))
         return pin - 3;                                   // port 17-18 = A6-A7
     return isPortBoard(boardType) ? dccNextPort(pin) : 0;
 }
 
 bool isPortBoard(quint8 boardType)
 {
-    return boardType == BoardDccNext || boardType == BoardIOcore;
+    return boardType == BoardDccNext || boardType == BoardIOcoreBasic || boardType == BoardPowerCore;
 }
 
 QString pinName(quint8 pin)
@@ -829,14 +840,15 @@ QString pinReservedReason(quint8 pin)
 {
     const BoardOptions &b = boardOptions();
     if (isPortBoard(b.type) && pin != 2 && pin < NumPins && !boardPort(b.type, pin))
-        return trGpio(QT_TRANSLATE_NOOP("Gpio", "not a port of this board"));   // only P1-P16 (P18) are on its terminals
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "not a port of this board"));   // only P1-P16 (P17, P18) are on its terminals
     switch (pin)
     {
     case 0:  return b.serialPinsUsable ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "Serial RX (GUI link)"));
     case 1:  return b.serialPinsUsable ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "Serial TX (GUI link)"));
     case 2:  return trGpio(QT_TRANSLATE_NOOP("Gpio", "DCC input"));
     case 13: return trGpio(QT_TRANSLATE_NOOP("Gpio", "config LED"));
-    case 20:
+    case 20: if (b.type == BoardPowerCore) return trGpio(QT_TRANSLATE_NOOP("Gpio", "over-current sensing of the Power-Core"));
+             [[fallthrough]];
     case 21: return b.type != BoardDccNext ? QString() : trGpio(QT_TRANSLATE_NOOP("Gpio", "not on a DCCnext"));
     }
     return QString();
@@ -847,6 +859,14 @@ QString pinOutputReason(quint8 pin)
     return (pin == 20 || pin == 21) ? trGpio(QT_TRANSLATE_NOOP("Gpio", "analog input only")) : QString();
 }
 
+QString pinInputReason(quint8 pin)
+{
+    const int port = boardPort(boardOptions().type, pin);
+    if (boardOptions().type == BoardPowerCore && port >= 1 && port <= 16)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "a MOSFET output of the Power-Core, not an input"));
+    return QString();
+}
+
 bool isServoTimerPin(quint8 pin)
 {
     return pin == 9 || pin == 10;
@@ -854,7 +874,7 @@ bool isServoTimerPin(quint8 pin)
 
 void setBoardType(quint8 type)
 {
-    boardOptions().type    = type < BoardTypeCount && type != BoardUno ? type : quint8(BoardNano);
+    boardOptions().type    = type < BoardTypeCount ? type : quint8(BoardNano);
     boardOptions().dccNext = (type == BoardDccNext);
 }
 
@@ -862,9 +882,92 @@ QString pinNote(quint8 pin)
 {
     if (pin < 2 && boardOptions().serialPinsUsable)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "shared with serial: only active when no GUI is connected"));
-    if (pin == 20 || pin == 21)
+    if ((pin == 20 || pin == 21) && boardOptions().type != BoardIOcoreBasic && boardOptions().type != BoardPowerCore)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "analog input without pull-up: add a 10 kOhm resistor to 5 V"));
+    return QString();   // IO-Core Basic / Power-Core: P17 / P18 have their pull-up on the board
+}
+
+// ── What a board can do ─────────────────────────────────────────────────────
+bool outputTypeOnBoard(quint8 boardType, quint8 outputType)
+{
+    if (boardType == BoardPowerCore)          // MOSFETs to GND: no servo signal, no DFPlayer, no light effects
+        return outputType != ServoType && outputType != SoundEffect && outputType != LightEffect;
+    return true;
+}
+
+bool inputOnBoard(quint8 boardType, quint8 inputType, quint8 analogMode)
+{
+    if (boardType == BoardPowerCore)          // P18 only: a button, or resistor-ladder buttons
+        return inputType != Sensor && (analogMode == AnalogNone || analogMode == AnalogAt);
+    return true;
+}
+
+QString outputBoardProblem(quint8 boardType, const OutputConfig &c)
+{
+    if (c.type == OutputNotInUse || outputTypeOnBoard(boardType, c.type))
+        return QString();
+    switch (c.type)
+    {
+    case ServoType:
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core cannot drive servos: its outputs are MOSFETs that switch to GND."));
+    case SoundEffect:
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no sound (DFPlayer)."));
+    default:
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no light effects: use steady, flashing or PWM."));
+    }
+}
+
+QString inputBoardProblem(quint8 boardType, const InputConfig &c)
+{
+    if (c.type == InputNotInUse || boardType != BoardPowerCore)
+        return QString();
+    const int port = boardPort(boardType, c.pin);
+    if (port >= 1 && port <= 16)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "P1-P16 of a Power-Core are outputs: an input cannot use %1. "
+                                                "Buttons go on P18.")).arg(pinNameOn(boardType, c.pin));
+    if (port == 17)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "P17 of a Power-Core senses the over-current: an input cannot use it."));
+    if (c.type == Sensor)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no sensor inputs: P18 takes buttons only."));
+    if (!inputOnBoard(boardType, c.type, c.analog))
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "P18 of a Power-Core takes buttons only: read it as a button or as a "
+                                                "resistor ladder (analog, at a value)."));
     return QString();
+}
+
+QString outputBoardNote(quint8 boardType, const OutputConfig &c)
+{
+    if (boardType != BoardIOcoreBasic)
+        return QString();
+    if (c.type == SinglePulse || c.type == DoublePulse)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "IO-Core Basic: a pin gives 5 V through 330 Ohm, far too little for a "
+                                                "coil. Put a power stage between the pin and the coil: a Power-Core, a "
+                                                "ULN2803 board or a MOSFET module."));
+    if (c.type == Pwm)
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "IO-Core Basic: a pin gives 5 V through 330 Ohm, enough for a single "
+                                                "LED. An LED strip or a 12-16 V lamp needs a power stage: a Power-Core "
+                                                "or a MOSFET module."));
+    return QString();
+}
+
+QStringList boardProblems(const BoardConfig &b)
+{
+    QStringList list;
+    for (int i = 0; i < NumOutputs; ++i)
+    {
+        const QString why = outputBoardProblem(b.board.type, b.outputs[i]);
+        const QString name = b.outputs[i].name.trimmed();
+        if (!why.isEmpty())
+            list << QStringLiteral("%1: %2").arg(name.isEmpty() ? QCoreApplication::translate("QObject", "Out %1").arg(i + 1) : name, why);
+    }
+    for (int i = 0; i < NumInputs; ++i)
+    {
+        const QString why = inputBoardProblem(b.board.type, b.inputs[i]);
+        const QString name = b.inputs[i].name.trimmed();
+        if (!why.isEmpty())
+            list << QStringLiteral("%1: %2").arg(name.isEmpty() ? QCoreApplication::translate("QObject", "In %1").arg(i + 1) : name, why);
+    }
+    return list;
 }
 
 } // namespace Gpio

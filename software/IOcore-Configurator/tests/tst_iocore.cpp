@@ -27,7 +27,7 @@ static BoardConfig sampleBoard()
 {
     BoardConfig b;                                   // everything not in use
     b.board.name = QStringLiteral("Station");
-    b.board.type = BoardIOcore;
+    b.board.type = BoardIOcoreBasic;
     b.board.timing = true;
     b.outputs[0].type = ServoType; b.outputs[0].pinA = 3; b.outputs[0].name = QStringLiteral("Turnout");
     b.outputs[0].data = { { 70, 110, 20, 0 } };
@@ -528,23 +528,27 @@ private slots:
             QVERIFY2(!pinReservedReason(p).isEmpty(), qPrintable(pinName(p)));
         for (quint8 p = 3; p <= 19; ++p)
             QCOMPARE(pinReservedReason(p).isEmpty(), p != 13);
-        // IOcore board: the DCCnext ports P1-P16 plus P17 / P18 = A6 / A7
-        setBoardType(BoardIOcore);
+        // IO-Core Basic: the DCCnext ports P1-P16 plus P17 / P18 = A6 / A7 (pull-ups on the board)
+        setBoardType(BoardIOcoreBasic);
         QCOMPARE(pinName(3), QStringLiteral("P1"));
         QCOMPARE(pinLabel(21), QStringLiteral("P18 (A7)"));
         QCOMPARE(pinName(20), QStringLiteral("P17"));
         QVERIFY(pinReservedReason(20).isEmpty() && pinReservedReason(21).isEmpty() && pinReservedReason(12).isEmpty());
         QVERIFY(!pinReservedReason(0).isEmpty() && !pinReservedReason(13).isEmpty());
-        // Uno (type 0, old files and boards): no longer offered, it is a Nano
-        setBoardType(BoardUno);
+        QVERIFY(pinInputReason(3).isEmpty() && pinNote(21).isEmpty());
+        // Power-Core: the same ports; P17 senses the over-current, P1-P16 are outputs only
+        setBoardType(BoardPowerCore);
+        QCOMPARE(pinLabel(20), QStringLiteral("P17 (A6)"));
+        QVERIFY(!pinReservedReason(20).isEmpty() && pinReservedReason(21).isEmpty());
+        for (quint8 p : { 3, 12, 14, 19 })
+            QVERIFY(pinReservedReason(p).isEmpty() && pinOutputReason(p).isEmpty() && !pinInputReason(p).isEmpty());
+        QVERIFY(pinInputReason(21).isEmpty() && !pinOutputReason(21).isEmpty());   // P18: an input only
+        // an unknown type (a newer board) is a Nano
+        setBoardType(BoardTypeCount);
         QCOMPARE(int(boardOptions().type), int(BoardNano));
-        QVERIFY(pinReservedReason(20).isEmpty());
-        BoardSettings uno;
-        QVERIFY(decodeBoard(QByteArray("\x00\x08\x03", 3), uno));
-        QCOMPARE(int(uno.type), int(BoardNano));
-        QJsonObject j = BoardSettings().toJson();
-        j["type"] = QStringLiteral("uno");
-        QCOMPARE(int(BoardSettings::fromJson(j).type), int(BoardNano));
+        BoardSettings unknown;
+        QVERIFY(decodeBoard(QByteArray("\x09\x08\x03", 3), unknown));
+        QCOMPARE(int(unknown.type), int(BoardNano));
         // Nano: A6 and A7 analog inputs (the config button is on D2)
         setBoardType(BoardNano);
         QVERIFY(pinReservedReason(20).isEmpty());
@@ -552,12 +556,151 @@ private slots:
         QCOMPARE(pinName(14), QStringLiteral("A0"));
     }
 
+    // Board types: the keys in board files, the values on the wire (= the firmware's boardTypes)
+    void boardTypeKeysAndValues()
+    {
+        const char *const keys[BoardTypeCount] = { "nano", "dccnext", "iocore-basic", "power-core" };
+        for (quint8 t = 0; t < BoardTypeCount; ++t)
+        {
+            QCOMPARE(boardTypeKey(t), QLatin1String(keys[t]));
+            QCOMPARE(int(boardTypeFromKey(QLatin1String(keys[t]))), int(t));
+            BoardSettings b;
+            b.type = t;
+            QCOMPARE(int(quint8(encodeBoard(b).at(0))), int(t));
+            QCOMPARE(b.toJson()["type"].toString(), QLatin1String(keys[t]));
+            QCOMPARE(int(BoardSettings::fromJson(b.toJson()).type), int(t));
+            QVERIFY(boardTypeName(t) != QStringLiteral("?"));
+        }
+        QCOMPARE(int(BoardNano), 0);
+        QCOMPARE(int(BoardDccNext), 1);
+        QCOMPARE(int(BoardIOcoreBasic), 2);
+        QCOMPARE(int(BoardPowerCore), 3);
+        for (const char *gone : { "iocore", "uno", "", "power" })   // no old keys: a Nano
+            QCOMPARE(int(boardTypeFromKey(QLatin1String(gone))), int(BoardNano));
+        QVERIFY(boardTypeName(BoardNano).contains(QLatin1String("Core Power Shield")));
+    }
+
+    // Power-Core: P1-P16 MOSFET outputs, P17 over-current sensing, P18 buttons only; no servo, sound, light effects
+    void powerCoreRules()
+    {
+        for (quint8 t = 0; t < OutputTypeCount; ++t)
+        {
+            const bool no = t == ServoType || t == SoundEffect || t == LightEffect;
+            QCOMPARE(outputTypeOnBoard(BoardPowerCore, t), !no);
+            for (quint8 board : { BoardNano, BoardDccNext, BoardIOcoreBasic })
+                QVERIFY(outputTypeOnBoard(board, t));
+        }
+        QVERIFY(!inputOnBoard(BoardPowerCore, Sensor, AnalogNone));
+        QVERIFY(inputOnBoard(BoardPowerCore, Momentary, AnalogNone) && inputOnBoard(BoardPowerCore, Route, AnalogAt));
+        for (quint8 mode : { AnalogBelow, AnalogAbove, AnalogFollow })
+        {
+            QVERIFY(!inputOnBoard(BoardPowerCore, Latching, mode));
+            QVERIFY(inputOnBoard(BoardIOcoreBasic, Latching, mode));
+        }
+
+        BoardConfig b;
+        b.board.type = BoardPowerCore;
+        setBoardType(BoardPowerCore);
+        auto out = [&](int i, quint8 type, quint8 pin) { b.outputs[i].type = type; b.outputs[i].pinA = pin; };
+        out(0, DoublePulse, 3); b.outputs[0].pinB = 4; b.outputs[0].relayC = 5;   // coil turnout with a frog relay
+        out(1, Pwm, 6);                                      // a dimmed LED strip
+        out(2, SingleFlashing, 7);
+        out(3, FourToneSignal, 8);
+        out(4, ServoType, 9); b.outputs[4].name = QStringLiteral("Turnout");
+        out(5, SoundEffect, SoundPin);
+        out(6, LightEffect, 10); b.outputs[6].setLightEffect(LightFire);
+        for (int i : { 0, 1, 2, 3 })
+            QVERIFY2(outputBoardProblem(BoardPowerCore, b.outputs[i]).isEmpty(), qPrintable(QString::number(i)));
+        for (int i : { 4, 5, 6 })
+        {
+            QVERIFY(!outputBoardProblem(BoardPowerCore, b.outputs[i]).isEmpty());
+            QVERIFY(outputBoardProblem(BoardIOcoreBasic, b.outputs[i]).isEmpty());
+        }
+        QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[4]).contains(QLatin1String("servo")));
+        QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[5]).contains(QLatin1String("sound")));
+        QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[6]).contains(QLatin1String("light effects")));
+
+        auto in = [&](int i, quint8 type, quint8 pin, quint8 analog = AnalogNone) {
+            b.inputs[i].type = type; b.inputs[i].pin = pin; b.inputs[i].analog = analog; b.inputs[i].address = quint16(10 + i); };
+        in(0, Momentary, 21);                                // a button on P18
+        in(1, Route, 21, AnalogAt);                          // resistor-ladder buttons on P18
+        in(2, Latching, PinNA);                              // DCC only
+        in(3, Latching, 3);                                  // P1: an output
+        in(4, Momentary, 20);                                // P17: over-current sensing
+        in(5, Sensor, 21);                                   // a detector
+        in(6, Latching, 21, AnalogBelow);                    // a light sensor
+        in(7, Latching, 21, AnalogFollow);                   // a joystick
+        in(8, Route, 14, AnalogAt);                          // a ladder on P11 (A0): an output
+        for (int i : { 0, 1, 2 })
+            QVERIFY2(inputBoardProblem(BoardPowerCore, b.inputs[i]).isEmpty(), qPrintable(QString::number(i)));
+        for (int i : { 3, 4, 5, 6, 7, 8 })
+        {
+            QVERIFY2(!inputBoardProblem(BoardPowerCore, b.inputs[i]).isEmpty(), qPrintable(QString::number(i)));
+            QVERIFY(inputBoardProblem(BoardIOcoreBasic, b.inputs[i]).isEmpty());
+        }
+        QVERIFY(inputBoardProblem(BoardPowerCore, b.inputs[3]).contains(QLatin1String("P1")));
+        QVERIFY(inputBoardProblem(BoardPowerCore, b.inputs[8]).contains(QLatin1String("P11")));
+
+        // the warning after loading: one line per output / input, the user's name if set
+        const QStringList problems = boardProblems(b);
+        QCOMPARE(problems.size(), 3 + 6);
+        QVERIFY(problems[0].startsWith(QLatin1String("Turnout: ")));
+        QVERIFY(problems[1].startsWith(QLatin1String("Out 6: ")));
+        QVERIFY(problems[3].startsWith(QLatin1String("In 4: ")));
+        b.board.type = BoardIOcoreBasic;                     // all of it fits on a Basic board
+        QVERIFY(boardProblems(b).isEmpty());
+        setBoardType(BoardNano);
+    }
+
+    // IO-Core Basic: everything is allowed; coils and strips get a note (a power stage is needed)
+    void ioCoreBasicPowerNotes()
+    {
+        OutputConfig c;
+        for (quint8 t = 0; t < OutputTypeCount; ++t)
+        {
+            c.type = t;
+            const bool power = t == SinglePulse || t == DoublePulse || t == Pwm;
+            QCOMPARE(!outputBoardNote(BoardIOcoreBasic, c).isEmpty(), power);
+            QVERIFY(outputBoardProblem(BoardIOcoreBasic, c).isEmpty());
+            for (quint8 board : { BoardNano, BoardDccNext, BoardPowerCore })
+                QVERIFY(outputBoardNote(board, c).isEmpty());
+        }
+        c.type = DoublePulse;
+        QVERIFY(outputBoardNote(BoardIOcoreBasic, c).contains(QLatin1String("coil")));
+        c.type = Pwm;
+        QVERIFY(outputBoardNote(BoardIOcoreBasic, c).contains(QLatin1String("LED strip")));
+    }
+
+    // The firmware keeps the board type and uses the same values: A6 / A7 are refused on a DCCnext (1) only
+    void boardTypeReachesTheFirmware()
+    {
+        Rig r; makeRig(r);
+        BoardSettings b;
+        BoardSettings got;
+        QObject::connect(r.link, &DeviceLink::boardReceived, r.link, [&got](const BoardSettings &x) { got = x; });
+        InputConfig ladder;
+        ladder.type = Momentary; ladder.pin = 21; ladder.analog = AnalogAt; ladder.threshold = 512; ladder.address = 5;
+        for (quint8 t : { BoardDccNext, BoardPowerCore, BoardIOcoreBasic, BoardNano })
+        {
+            b.type = t;
+            r.errors = 0;
+            r.link->writeBoard(b);
+            r.link->readBoard();
+            waitFinished(r);
+            QCOMPARE(int(got.type), int(t));
+            QCOMPARE(int(r.sim->board().type), int(t));
+            r.link->writeInput(0, ladder);
+            waitFinished(r);
+            QCOMPARE(r.errors > 0, t == BoardDccNext);   // NACK invalid pin: A7 is not on a DCCnext
+        }
+    }
+
     // ── Partial export / import ─────────────────────────────────────────────
     void exportOnlyInUseItems()
     {
         const BoardConfig b = sampleBoard();
         const BoardConfig outs = exportPart(b, PartOutputs);
-        QCOMPARE(int(outs.board.type), int(BoardIOcore));   // the type always: it gives the pins their meaning
+        QCOMPARE(int(outs.board.type), int(BoardIOcoreBasic));   // the type always: it gives the pins their meaning
         QVERIFY(outs.board.name.isEmpty() && !outs.board.timing);
         QVERIFY(outs.outputs[0] == b.outputs[0] && outs.outputs[0].name == QStringLiteral("Turnout"));
         QCOMPARE(outs.outputs[2].lampColors, b.outputs[2].lampColors);
@@ -2201,6 +2344,8 @@ private slots:
                     QVERIFY2(b.outputs[s.output].type != OutputNotInUse, qPrintable(file + ": a step to an empty output"));
             }
             QVERIFY2(totalRouteSteps(b) <= routeStepPool(b.board.timing), qPrintable(file));
+            QVERIFY2(boardProblems(b).isEmpty(), qPrintable(file + ": " + boardProblems(b).join(QStringLiteral("; "))));
+            QVERIFY2(b.board.type == BoardIOcoreBasic || b.board.type == BoardPowerCore, qPrintable(file));
         }
         setBoardType(BoardNano);
     }
@@ -2259,7 +2404,7 @@ private slots:
         {   // day / night: Morning (DCC 101) fades the red channel up
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
-            loadExample(sim, example("day-night-rgbw-sound.json"));
+            loadExample(sim, example("day-night-rgbw.json"));
             sim.dccAccessory(101, 1);
             QTRY_VERIFY(sim.pin(3).pwm > 0);
         }

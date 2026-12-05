@@ -6,7 +6,12 @@ No resistor needed: the board switches on its own internal "pull-up" resistor.</
 <ul>
 <li>Do <b>not</b> connect a button to 5 V or 12 V: that can damage the Arduino.</li>
 <li><b>D2</b> (DCC input and config button), <b>D13</b> (config LED) and <b>D0 / D1</b> (the serial line) cannot be used.</li>
-<li><b>A6</b> (Arduino Nano only) is an analog-only input without a pull-up: add a 10 k&Omega; resistor from the pin to 5 V.</li>
+<li><b>A6</b> and <b>A7</b> on a Nano are analog-only inputs without a pull-up: add a 10 k&Omega; resistor from the
+pin to 5 V. On an IO-Core Basic they are <b>P17</b> and <b>P18</b>, with the pull-up already on the board. A DCCnext
+has neither.</li>
+<li><b>Power-Core:</b> P1&ndash;P16 are outputs only and P17 senses the over-current, so a button can only go on
+<b>P18</b>: one button, or several on a resistor ladder (<b>Read as</b> &rarr; <i>at a value</i>). Sensors cannot be
+connected to a Power-Core.</li>
 <li>Pins already used show <b>red</b>. Choosing one takes it from the other input or output, which becomes
 <i>not in use</i>.</li>
 </ul>

@@ -257,8 +257,15 @@ QByteArray encodeInput(int index, const InputConfig &c);
 bool       decodeInput(const QByteArray &payload, int &index, InputConfig &c);
 
 // ── Board settings (GET_BOARD 0xC0 / SET_BOARD 0xCF) ────────────────────────
-enum BoardType : quint8 { BoardUno, BoardNano,   // BoardUno (0): no longer offered, read as a Nano
-                           BoardDccNext, BoardIOcore, BoardTypeCount };
+// Board type: GET_BOARD / SET_BOARD byte 0, the same values as boardTypes in the firmware's config.h
+enum BoardType : quint8
+{
+    BoardNano,          // Arduino Nano, also on the Core Power Shield (a Nano on a carrier board)
+    BoardDccNext,       // ArCoMoRa DCCnext: ports P1-P16
+    BoardIOcoreBasic,   // IO-Core Basic: P1-P16 TTL pins (330 Ohm in series), P17 / P18 analog inputs
+    BoardPowerCore,     // Power-Core: P1-P16 MOSFET outputs (low side), P17 over-current sensing, P18 buttons only
+    BoardTypeCount
+};
 enum Interlock : quint8 { InterlockOff, InterlockOn, InterlockAuto };
 constexpr int MaxBoardName = 16;
 
@@ -285,6 +292,8 @@ struct BoardSettings
     static BoardSettings fromJson(const QJsonObject &o);
 };
 QString    boardTypeName(quint8 type);
+QString    boardTypeKey(quint8 type);                 // board files: "nano", "dccnext", "iocore-basic", "power-core"
+quint8     boardTypeFromKey(const QString &key);      // unknown key: BoardNano
 QString    cleanBoardName(const QString &name);       // ASCII, no path characters, max 16
 QByteArray encodeBoard(const BoardSettings &b);       // payload without the length byte
 bool       decodeBoard(const QByteArray &payload, BoardSettings &b);
@@ -300,29 +309,42 @@ struct BoardConfig
     static bool fromJson(const QJsonObject &o, BoardConfig &out, QString *error);
 };
 
-// ── Board / pins (Arduino Uno / Nano, or DCCnext) ──────────────────────────
+// ── Board / pins (Arduino Nano, DCCnext, IO-Core Basic, Power-Core) ────────
 struct BoardOptions
 {
-    quint8 type           = BoardNano;   // never BoardUno
+    quint8 type           = BoardNano;
     bool dccNext          = false;   // ArCoMoRa DCCnext: ports 1-10 = D3-D12, 11-16 = A0-A5, no D13
     bool serialPinsUsable = true;    // decoder releases D0/D1 after its boot window
     bool serialPinsAsIO   = false;   // board setting: D0/D1 offered as pins (no board link)
 };
 BoardOptions &boardOptions();
-void          setBoardType(quint8 type);   // also sets dccNext; Uno (or unknown) = Nano
+void          setBoardType(quint8 type);   // also sets dccNext; unknown = Nano
 
 QString arduinoPinName(quint8 pin);     // "D5", "A0", "—": the Arduino name on every board
-QString pinName(quint8 pin);            // what the user sees: "P1" for a DCCnext port, otherwise arduinoPinName
+QString pinName(quint8 pin);            // what the user sees: "P1" for a port of a port board, otherwise arduinoPinName
 QString pinNameOn(quint8 boardType, quint8 pin);   // pinName for that board type
-QString pinLabel(quint8 pin);           // pin lists: "P1 (D3)" on a DCCnext, otherwise pinName
+QString pinLabel(quint8 pin);           // pin lists: "P1 (D3)" on a port board, otherwise pinName
 int     dccNextPort(quint8 pin);        // 1..16, or 0 when the pin is not a DCCnext port
-int     boardPort(quint8 boardType, quint8 pin);   // the P number on a DCCnext (1-16) or IOcore board (1-18), else 0
-bool    isPortBoard(quint8 boardType);  // DCCnext or IOcore board: only its ports P1.. are offered
+int     boardPort(quint8 boardType, quint8 pin);   // the P number: DCCnext 1-16, IO-Core Basic / Power-Core 1-18, else 0
+bool    isPortBoard(quint8 boardType);  // DCCnext, IO-Core Basic, Power-Core: only its ports P1.. are offered
 bool    isPwmPin(quint8 pin);           // same list as isPwmPin() in output.cpp
-QStringList pwmPinNames(bool withServoTimer = true);   // "D3", "D5", ... (P1, P3, ... on a DCCnext)
+QStringList pwmPinNames(bool withServoTimer = true);   // "D3", "D5", ... (P1, P3, ... on a port board)
 QString pinReservedReason(quint8 pin);  // non-empty: the pin cannot be used (conflict)
 QString pinNote(quint8 pin);            // non-empty: usable, but with a caveat (D0/D1)
 QString pinOutputReason(quint8 pin);    // non-empty: the pin cannot be an output (A6/A7)
+QString pinInputReason(quint8 pin);     // non-empty: the pin cannot be an input (Power-Core P1-P16)
 bool    isServoTimerPin(quint8 pin);    // D9/D10: no PWM while a servo exists (Servo library, timer 1)
+
+// ── What a board can do ─────────────────────────────────────────────────────
+// Power-Core: P1-P16 are low-side MOSFET outputs (outputs only), P17 (A6) senses the over-current, P18 (A7)
+// takes buttons only (a button, or resistor-ladder buttons). No servos, no sound, no light effects.
+// IO-Core Basic: everything, but its pins give 5 V through 330 Ohm: coils, lamps and strips need a power stage.
+bool    outputTypeOnBoard(quint8 boardType, quint8 outputType);    // false: not offered on this board
+bool    inputOnBoard(quint8 boardType, quint8 inputType, quint8 analogMode);
+QString outputBoardProblem(quint8 boardType, const OutputConfig &c);   // non-empty: this board cannot do it, why
+QString inputBoardProblem(quint8 boardType, const InputConfig &c);
+QString outputBoardNote(quint8 boardType, const OutputConfig &c);  // non-empty: possible with a power stage (Basic)
+// Every output / input this board cannot do, "Out 3: ..." (the user's name if set): the warning after loading
+QStringList boardProblems(const BoardConfig &b);
 
 } // namespace Gpio
