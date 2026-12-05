@@ -217,7 +217,7 @@ copy with **Save as**, remove everything else, and export that.
 - **Board type**: Arduino Nano / Core Power Shield, DCCnext, **IO-Core Basic** or **Power-Core**. It decides which
   pins you can choose and what they can do. On the IOcore boards and a DCCnext the pins are called P1, P2, … like
   on the board (P17 = A6, P18 = A7). On a **Power-Core** P1–P16 are outputs only, P17 is not free (it measures the
-  output current) and P18 takes buttons only; there are no servos, no sound and no light effects. When you open a
+  output current) and P18 takes buttons only; there are no servos, no sound, no light effects and no block signals. When you open a
   file with something the board cannot do, the program lists it.
 - **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*, 0.3 s by
   default). On = every step has its own wait time, but the board has room for fewer steps.

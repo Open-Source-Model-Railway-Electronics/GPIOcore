@@ -890,8 +890,9 @@ QString pinNote(quint8 pin)
 // ── What a board can do ─────────────────────────────────────────────────────
 bool outputTypeOnBoard(quint8 boardType, quint8 outputType)
 {
-    if (boardType == BoardPowerCore)          // MOSFETs to GND: no servo signal, no DFPlayer, no light effects
-        return outputType != ServoType && outputType != SoundEffect && outputType != LightEffect;
+    if (boardType == BoardPowerCore)          // MOSFETs to GND: no servo signal, no DFPlayer, no light effects;
+        return outputType != ServoType && outputType != SoundEffect && outputType != LightEffect   // no detector
+            && outputType != BlockSignal;                                                          // inputs either
     return true;
 }
 
@@ -912,6 +913,9 @@ QString outputBoardProblem(quint8 boardType, const OutputConfig &c)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core cannot drive servos: its outputs are MOSFETs that switch to GND."));
     case SoundEffect:
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no sound (DFPlayer)."));
+    case BlockSignal:
+        return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no block signals: it has no inputs for block "
+                                                "detectors. Use a signal set by routes or DCC."));
     default:
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no light effects: use steady, flashing or PWM."));
     }

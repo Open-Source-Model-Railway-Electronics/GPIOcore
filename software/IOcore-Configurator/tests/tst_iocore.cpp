@@ -580,12 +580,13 @@ private slots:
         QVERIFY(boardTypeName(BoardNano).contains(QLatin1String("Core Power Shield")));
     }
 
-    // Power-Core: P1-P16 MOSFET outputs, P17 over-current sensing, P18 buttons only; no servo, sound, light effects
+    // Power-Core: P1-P16 MOSFET outputs, P17 over-current sensing, P18 buttons only; no servo, sound, light effects,
+    // block signals
     void powerCoreRules()
     {
         for (quint8 t = 0; t < OutputTypeCount; ++t)
         {
-            const bool no = t == ServoType || t == SoundEffect || t == LightEffect;
+            const bool no = t == ServoType || t == SoundEffect || t == LightEffect || t == BlockSignal;
             QCOMPARE(outputTypeOnBoard(BoardPowerCore, t), !no);
             for (quint8 board : { BoardNano, BoardDccNext, BoardIOcoreBasic })
                 QVERIFY(outputTypeOnBoard(board, t));
@@ -609,9 +610,10 @@ private slots:
         out(4, ServoType, 9); b.outputs[4].name = QStringLiteral("Turnout");
         out(5, SoundEffect, SoundPin);
         out(6, LightEffect, 10); b.outputs[6].setLightEffect(LightFire);
+        out(7, BlockSignal, 11);
         for (int i : { 0, 1, 2, 3 })
             QVERIFY2(outputBoardProblem(BoardPowerCore, b.outputs[i]).isEmpty(), qPrintable(QString::number(i)));
-        for (int i : { 4, 5, 6 })
+        for (int i : { 4, 5, 6, 7 })
         {
             QVERIFY(!outputBoardProblem(BoardPowerCore, b.outputs[i]).isEmpty());
             QVERIFY(outputBoardProblem(BoardIOcoreBasic, b.outputs[i]).isEmpty());
@@ -619,6 +621,7 @@ private slots:
         QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[4]).contains(QLatin1String("servo")));
         QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[5]).contains(QLatin1String("sound")));
         QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[6]).contains(QLatin1String("light effects")));
+        QVERIFY(outputBoardProblem(BoardPowerCore, b.outputs[7]).contains(QLatin1String("block signals")));
 
         auto in = [&](int i, quint8 type, quint8 pin, quint8 analog = AnalogNone) {
             b.inputs[i].type = type; b.inputs[i].pin = pin; b.inputs[i].analog = analog; b.inputs[i].address = quint16(10 + i); };
@@ -643,10 +646,11 @@ private slots:
 
         // the warning after loading: one line per output / input, the user's name if set
         const QStringList problems = boardProblems(b);
-        QCOMPARE(problems.size(), 3 + 6);
+        QCOMPARE(problems.size(), 4 + 6);
         QVERIFY(problems[0].startsWith(QLatin1String("Turnout: ")));
         QVERIFY(problems[1].startsWith(QLatin1String("Out 6: ")));
-        QVERIFY(problems[3].startsWith(QLatin1String("In 4: ")));
+        QVERIFY(problems[3].startsWith(QLatin1String("Out 8: ")));
+        QVERIFY(problems[4].startsWith(QLatin1String("In 4: ")));
         b.board.type = BoardIOcoreBasic;                     // all of it fits on a Basic board
         QVERIFY(boardProblems(b).isEmpty());
         setBoardType(BoardNano);

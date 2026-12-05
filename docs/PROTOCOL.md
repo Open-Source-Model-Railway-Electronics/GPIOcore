@@ -442,8 +442,8 @@ delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3
   inputs without pull-up: the firmware reads them with `analogRead() < 512` as "pressed", and the button
   needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware uses it
   to check pins (A6/A7 are refused on a DCCnext) and, on a Power-Core, for the over-current guard (below). The GUI also checks what the board can do: on a Power-Core,
-  P1–P16 are outputs only, P17 (A6) senses the over-current and P18 (A7) takes buttons only; it has no servos, sound
-  or light effects. An unknown type is read as a Nano.
+  P1–P16 are outputs only, P17 (A6) senses the over-current and P18 (A7) takes buttons only; it has no servos, sound,
+  light effects or block signals. An unknown type is read as a Nano.
 - **Over-current (Power-Core).** A6 reads the current of all 16 outputs together (0.1 Ω shunt, 100 Ω / 10 µF
   filter; 49 mA per count). Every millisecond: above **3.5 A** all outputs go off at once, above **3 A** after
   **75 ms**. They come back after **5 s**: steady outputs and frog relays get their stored state again, blinking,
