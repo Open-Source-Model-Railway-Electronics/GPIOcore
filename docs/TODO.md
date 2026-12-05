@@ -28,7 +28,7 @@ Still open from 2026-12-01:
 Status 2026-12-05: **finished**, with the P18 header (J2101) for a Button Addon and the current measurement on
 P17 (A6).
 
-- [ ] BOM and CPL: export with the JLCPCB plugin (the release has Gerbers only, made by kicad-cli).
+- [x] Production files with the JLCPCB plugin: Gerbers, BOM, CPL (2026-12-05).
 
 - [x] Firmware: over-current guard on A6 (3.5 A at once, 3 A after 75 ms, on again after 5 s; `config.h` `CURRENT_*`).
 - [ ] Shunts: 4 × 0R1 in 1206 carry ~0.23 W each at 3 A (0.31 W at 3.5 A): choose ½ W or 1 W current-sense parts.
@@ -48,13 +48,12 @@ P17 (A6).
       Basic: occupancy detector (EL814 + bridge), a ULN2003 for common-anode signals, a servo connector, two relays
       for the stop section.
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
-- [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05. The release has
-      Gerbers only: export BOM and CPL with the JLCPCB plugin for assembly.
+- [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05. All through-hole: BOM
+      and CPL are empty by design.
 - [ ] Set the ladder values in the examples after R2105 / R2106 are decided. The NX-Editor export also assumes a
       4k7 pull-up; the Button Addon has 10k (plus 47k on the board).
 - [x] **NX-Controller connector board** (`hardware/Nx-Controller`): finished 2026-12-05. Button *n* is the
       connector labelled BTN*n*.
-- [ ] NX connector board: remove the dangling track stub on COL5 (DRC warning).
 - [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05. All through-hole: the CPL is
       empty by design.
 - [ ] Optional: a small ULN2803 board for coil turnouts on IO-Core-Basic.

@@ -162,7 +162,7 @@
 		(path "/c6704cc4-ae5b-46e7-8345-188fdb66f9f5")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -460,7 +460,7 @@
 		(path "/4d138d7c-6aae-4cdd-826d-fbf8fc63c882")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -718,7 +718,7 @@
 		(path "/d65a6ada-9d30-490a-aba9-43cc1d579518")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -893,7 +893,7 @@
 		(path "/803824b0-372d-4d01-bf1c-d26f2686a23e")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -1081,7 +1081,7 @@
 		(path "/d6fbb015-6f7f-4620-9422-3190918afa7f")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -1339,7 +1339,7 @@
 		(path "/84ded5f6-96fd-49dc-893d-0744a267ae83")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -1615,7 +1615,7 @@
 		(path "/751c15ff-a38d-452a-9b40-d6686165403d")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.94 0)
 			(end 1.89 0)
@@ -1904,7 +1904,7 @@
 		(path "/bbf9391d-21f8-4a82-bcee-46fe7789ae12")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -2162,7 +2162,7 @@
 		(path "/52964cfc-f0c4-4561-861a-eda7c95d5015")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -2337,7 +2337,7 @@
 		(path "/6763b758-0439-4416-a991-0481837d49ae")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -2613,7 +2613,7 @@
 		(path "/07cb78f1-ec30-4828-92dc-66e6601a0783")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -2788,7 +2788,7 @@
 		(path "/d9ead671-ef26-4491-929b-e9a6a89585a3")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -2976,7 +2976,7 @@
 		(path "/0d4d140e-b761-4afd-ae3d-4b76da4a4e85")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -3247,7 +3247,7 @@
 		(path "/39c0122b-3c87-4701-bace-21135bb044a1")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -3505,7 +3505,7 @@
 		(path "/a2c5b1f9-e244-49ba-a0e8-8c61d565e4c5")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -3680,7 +3680,7 @@
 		(path "/f407bb32-f7f5-4a78-900c-94b2aa3176de")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -3969,7 +3969,7 @@
 		(path "/bb04a6ca-a92b-40a9-a530-cdba51801b07")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -4227,7 +4227,7 @@
 		(path "/bdb28161-7974-4239-92a3-ac9c11eb2c66")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -4402,7 +4402,7 @@
 		(path "/13904ab4-e916-4830-84f3-cb089a037223")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.621 -0.92)
 			(end 1.879 -0.92)
@@ -4618,7 +4618,7 @@
 		(path "/b825fe91-7468-4282-bbc6-331142563597")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -4806,7 +4806,7 @@
 		(path "/8962bed2-18ad-44de-8447-d996ee03df86")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -5064,7 +5064,7 @@
 		(path "/62642cdc-4b45-41fe-860a-9f1178ab2227")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -5353,7 +5353,7 @@
 		(path "/857e0cc0-2acf-4c8e-958c-cbc97d22ac0c")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -5721,7 +5721,7 @@
 		(path "/eced7ab0-f336-4bf9-970f-aadd6a571531")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -6010,7 +6010,7 @@
 		(path "/060402c5-ab9b-4098-a8ee-3dd07a297bdf")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -6268,7 +6268,7 @@
 		(path "/b789d2ef-77c6-4fc7-916e-efc9245ebfe4")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -6544,7 +6544,7 @@
 		(path "/27b2b2cc-f94b-4d7e-81a0-8059e054a702")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -6823,7 +6823,7 @@
 		(path "/c89eafdb-0c13-46c2-adf4-42b2d9597504")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -7112,7 +7112,7 @@
 		(path "/6897616a-4d38-40d4-b89f-6a566ef566bb")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -7370,7 +7370,7 @@
 		(path "/6b3dc8a2-bd09-4143-8688-f5783b7ddd5f")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.63 1.27)
 			(end 0.63 -1.27)
@@ -7545,7 +7545,7 @@
 		(path "/16cd9d5f-955f-4000-8bcb-72b2410ed9b2")
 		(sheetname "Root")
 		(sheetfile "IO-Core-Button-Addon.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)

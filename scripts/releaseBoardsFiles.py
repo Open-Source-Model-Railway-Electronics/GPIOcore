@@ -14,7 +14,8 @@ Per board (a folder in hardware/ with a .kicad_pcb):
    hardware/<board>/jlcpcb/production_files/: GERBER-<name>.zip, BOM-<name>.csv and CPL-<name>.csv (the newest
    set). If they are older than the .kicad_pcb (more than STALE_SLACK_S: the plugin saves the board just after
    its export), the board is skipped: export again, or pass --stale-ok.
-   Without plugin files the Gerbers and drill files are made with kicad-cli (no BOM / CPL then).
+   Without plugin files the Gerbers and drill files are made with kicad-cli (no BOM / CPL then), unless
+   release/hardware/<pcb name>/ already holds a plugin export (a BOM): that is kept, never replaced by Gerbers only.
 3. Replaces release/hardware/<pcb name>/ with them. The rest of release/ is left alone; a run over all boards
    also removes release/hardware/<name>/ of boards that are no longer in hardware/ (renamed or removed).
 4. Removes jlcpcb/gerber/ and jlcpcb/production_files/ from the board folder. jlcpcb/project.db stays: it holds
@@ -115,6 +116,14 @@ def release_board(pcb, cli, stale_ok):
     if freed:
         print(f"[INFO] {label}: cache and logs removed ({freed / 1e6:.1f} MB)")
     files = plugin_files(pcb)
+    target = OUT_DIR / pcb.stem
+    if not files and list(target.glob("BOM-*.csv")):    # an earlier plugin export: never replace it by Gerbers only
+        if not stale_ok and min(f.stat().st_mtime for f in target.iterdir()) < pcb.stat().st_mtime - STALE_SLACK_S:
+            print(f"[FAIL] {label}: release/hardware/{pcb.stem}/ is older than {pcb.name} and there is no new "
+                  f"JLCPCB export: export again. Nothing changed for this board.")
+            return False
+        print(f"[OK] {label}: release/hardware/{pcb.stem}/ is up to date (JLCPCB export), kept")
+        return True
     if files and not stale_ok and min(f.stat().st_mtime for f in files) < pcb.stat().st_mtime - STALE_SLACK_S:
         print(f"[FAIL] {label}: the JLCPCB files are older than {pcb.name}: export them again "
               f"(or pass --stale-ok). Nothing changed for this board.")
@@ -136,7 +145,6 @@ def release_board(pcb, cli, stale_ok):
             except RuntimeError as e:
                 print(f"[FAIL] {label}: {e}")
                 return False
-        target = OUT_DIR / pcb.stem
         shutil.rmtree(target, ignore_errors=True)
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copytree(stage, target)
@@ -146,6 +154,9 @@ def release_board(pcb, cli, stale_ok):
 
 
 def main():
+    unknown = [a for a in sys.argv[1:] if a.startswith("-") and a not in ("--list", "--stale-ok")]
+    if unknown:                                         # --help included: show the usage, do nothing
+        sys.exit(__doc__)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     known = boards()
     if "--list" in sys.argv:

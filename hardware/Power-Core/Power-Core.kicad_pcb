@@ -301,7 +301,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/f063cd1a-4b36-4dc5-9ce8-b8f9bdb71590/3a07820c-e14a-445f-bde4-5f947e703ae8")
 		(sheetname "Mosfets1")
 		(sheetfile "MosfetsA.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.3 -2.6)
 			(end 0 -2)
@@ -966,7 +966,7 @@
 		(path "/e54a5306-d8a9-4407-bf5c-e8c3485c5b77/e9f92811-9bd9-4e0a-82e2-68f30031195b")
 		(sheetname "atmega")
 		(sheetfile "atmega.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -2703,7 +2703,7 @@
 		(path "/69075966-c5e8-4eb0-a29f-a3b95b2ae9b2/c4fc9ea4-5206-49a9-9b0c-f74d16c20bcc")
 		(sheetname "bluetooth")
 		(sheetfile "bluetooth.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -10.09 14.03)
 			(end -1.46 14.03)
@@ -4358,7 +4358,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/4130d7a4-a835-4082-9abf-0e6565513baf/26e51a16-62b3-4a84-8e51-63c65d61da80")
 		(sheetname "Mosfets4")
 		(sheetfile "MosfetsB.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.95 -4.75)
 			(end -0.95 -4.75)
@@ -7346,7 +7346,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/c7fc5a36-86e6-4fc3-90b4-82fca4a46037/26e51a16-62b3-4a84-8e51-63c65d61da80")
 		(sheetname "Mosfets8")
 		(sheetfile "MosfetsB.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.95 -4.75)
 			(end -0.95 -4.75)
@@ -8287,7 +8287,7 @@
 		(path "/e54a5306-d8a9-4407-bf5c-e8c3485c5b77/3a371ade-25a8-484c-970d-f8184886aab3")
 		(sheetname "atmega")
 		(sheetfile "atmega.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
 			(end 0 -1.33)
@@ -8439,7 +8439,7 @@
 			(uuid "56c38035-dc8a-4ed9-b01e-53d22100af0b")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 2.54 360)
+			(at 0 2.54 0)
 			(layer "F.Fab")
 			(uuid "ab8490e7-687a-4967-ad16-911a309d6999")
 			(effects
@@ -11219,7 +11219,7 @@
 		(path "/0c27c8b7-3734-4129-8cd0-d3d033ef2608/80c24d65-074a-4378-9cce-b34b11091ccc")
 		(sheetname "D_bridge")
 		(sheetfile "D_bridge.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -15466,7 +15466,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/b9a48490-7a5b-4ffc-8bd7-7e1c2a385816/3a07820c-e14a-445f-bde4-5f947e703ae8")
 		(sheetname "Mosfets5")
 		(sheetfile "MosfetsA.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.3 -2.6)
 			(end 0 -2)
@@ -18489,7 +18489,7 @@
 		(path "/672a1611-cd4b-4524-a35e-446c8a1769d7/894ac10d-ce8f-4518-9ad9-ed1d9db4e121")
 		(sheetname "Link")
 		(sheetfile "Link.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -22054,7 +22054,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/fa466731-54b9-4286-a30b-c8c14bd4981a/3a07820c-e14a-445f-bde4-5f947e703ae8")
 		(sheetname "Mosfets3")
 		(sheetfile "MosfetsA.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.3 -2.6)
 			(end 0 -2)
@@ -26604,7 +26604,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/d8b9ea59-b26c-4884-895a-744c2e86477a/26e51a16-62b3-4a84-8e51-63c65d61da80")
 		(sheetname "Mosfets2")
 		(sheetfile "MosfetsB.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.95 -4.75)
 			(end -0.95 -4.75)
@@ -31336,7 +31336,7 @@
 		(path "/672a1611-cd4b-4524-a35e-446c8a1769d7/49d53fb3-292e-4574-8486-5a5032e504d8")
 		(sheetname "Link")
 		(sheetfile "Link.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -31825,7 +31825,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/18f1b898-025a-45f1-9e96-ed53f7a259d0/3a07820c-e14a-445f-bde4-5f947e703ae8")
 		(sheetname "Mosfets7")
 		(sheetfile "MosfetsA.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 0.3 -2.6)
 			(end 0 -2)
@@ -38903,7 +38903,7 @@
 		(path "/1efd0b4f-2acb-4126-88e4-4e4c50af21d3/ea7d5546-ae15-4d14-9afb-3421cabb73ec")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.05 4.8)
 			(end -1.65 4.8)
@@ -40844,7 +40844,7 @@
 		(path "/46c8924c-2920-47b1-b4fe-79b865326f34/e33a5d7d-143e-410a-b3fe-0b2d7db96184/26e51a16-62b3-4a84-8e51-63c65d61da80")
 		(sheetname "Mosfets6")
 		(sheetfile "MosfetsB.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.95 -4.75)
 			(end -0.95 -4.75)
