@@ -1,7 +1,8 @@
 # IOcore Manual
 
 IOcore consists of two pieces of software: the **firmware** that runs on the decoder, and the **program** (the
-configurator) that runs on your PC. The firmware runs on an IOcore board, an Arduino Nano or a DCCnext.
+configurator) that runs on your PC. The firmware runs on an IOcore board (IO-Core Basic or Power-Core), an Arduino Nano (also on the Core Power
+Shield) or a DCCnext.
 
 With it one board can do almost anything on your model railway: from one lamp to servos and complete routes. There
 are light effects, signals, sound, routes, and an automatic block system that can be functional or just for show.
@@ -63,7 +64,7 @@ Your own files go to `Documents\IOcore`: board files in `boards`, sounds for the
    *Connected*.
 4. **The first time**, or when the program says the firmware is too old: **Board → Flash firmware…** puts the
    newest firmware on the board. See [Updating the firmware](#updating-the-firmware).
-5. Open **Board settings…** and choose the **board type** (IOcore board, Arduino Nano or DCCnext) and a
+5. Open **Board settings…** and choose the **board type** (IO-Core Basic, Power-Core, Arduino Nano or DCCnext) and a
    **name** for the board.
 
 No board yet? Everything works offline, and **Simulate** shows what a board would do.
@@ -213,9 +214,11 @@ copy with **Save as**, remove everything else, and export that.
 
 - **Name**: up to 16 letters, stored on the board. The program finds the file of a board by this name, so give
   every board its own name.
-- **Board type**: IOcore board, Arduino Nano or DCCnext. It decides which pins you can choose. On an IOcore board
-  and a DCCnext the pins are called P1, P2, … like on the board (IOcore board: P17 = A6, P18 = A7). The IOcore
-  Basic and Power boards are both *IOcore board*.
+- **Board type**: Arduino Nano / Core Power Shield, DCCnext, **IO-Core Basic** or **Power-Core**. It decides which
+  pins you can choose and what they can do. On the IOcore boards and a DCCnext the pins are called P1, P2, … like
+  on the board (P17 = A6, P18 = A7). On a **Power-Core** P1–P16 are outputs only, P17 is not free (it measures the
+  output current) and P18 takes buttons only; there are no servos, no sound and no light effects. When you open a
+  file with something the board cannot do, the program lists it.
 - **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*, 0.3 s by
   default). On = every step has its own wait time, but the board has room for fewer steps.
 - **Route interlocking**: what happens when a route starts while another one is still running. *Off* = both run.
@@ -265,9 +268,9 @@ The most important chapter: the outputs, the things your board can do. A board h
 
 ![](./images/outputs_explained_1.png)
 
-**Where to connect them:** servos and relay modules on the pin header (TTL, 5V, GND); LEDs on TTL (IOcore Basic)
-or on the amplified **OUT** terminals (IOcore Power, with their + on **VCC (+)**); coils, lamps and strips on the
-OUT terminals of IOcore Power. See [the board guide](Board.md#which-board-do-i-need).
+**Where to connect them:** servos, relay modules and LEDs on the pin header of the IO-Core Basic (TTL, 5V, GND);
+coils, bistable relays, lamps and LED strips on the amplified **OUT** terminals of the Power-Core, with their + on
+**VCC (+)**. See [the board guide](Board.md#which-board-do-i-need).
 
 ## Choosing pins
 
@@ -278,7 +281,7 @@ OUT terminals of IOcore Power. See [the board guide](Board.md#which-board-do-i-n
   use, P7 and P8 (D9, D10) cannot dim.
 - **P17 / P18 (A6 / A7)** are inputs only.
 - A pin of the microcontroller gives only a little current (max. 20 mA): enough for an LED or a servo signal.
-  For relays, coils and lamps you need a relay module, IOcore Power or another driver.
+  For relays, coils and lamps you need a relay module, a Power-Core or another driver.
 
 ## Basic outputs
 
@@ -353,8 +356,8 @@ phase. The window shows the DCC extended number for that aspect: lamp A = 1, B =
 
 ![](./images/4-aspect-signal.png)
 
-**Wiring:** on IOcore Power, a signal with a **common +**: the common wire on VCC (+), each lamp on its own OUT.
-On IOcore Basic, a signal with a **common −** on GND and each lamp on its own TTL pin, or a signal with a common +
+**Wiring:** on the Power-Core, a signal with a **common +**: the common wire on VCC (+), each lamp on its own OUT.
+On the IO-Core Basic, a signal with a **common −** on GND and each lamp on its own TTL pin, or a signal with a common +
 through the block signal board.
 
 ## Servo
@@ -429,8 +432,8 @@ Plays MP3 files (a bell, an announcement, a whistle) with a **DFPlayer Mini** MP
 
 **Wiring:**
 
-- **IOcore board:** the DFPlayer is already on the board. Connect a small 4–8 Ω speaker to the **SPK**
-  terminal.
+- **IO-Core Basic and Core Power Shield:** the DFPlayer is already on the board. Connect a small 4–8 Ω speaker to
+  the **SPEAKER** terminal. The Power-Core has no sound.
 - **Arduino Nano:** DFPlayer RX ← **TX (D1)** of the Nano through a 1 kΩ resistor, VCC → 5 V, GND → GND, a small
   speaker on SPK1 / SPK2 of the DFPlayer.
 
@@ -823,10 +826,10 @@ Custom values of an input take two steps of the route memory.
 | The program says the firmware is too old | **Board → Flash firmware…** puts the newest version on the board. |
 | After a firmware update the board is empty | A new firmware can reset the settings. Open your board file and click **Write all**. |
 | Nothing works on the IOcore board | Check the power on **POW** (12–18 V DC). USB alone powers only the microcontroller: servos, outputs and sound need POW. |
-| Servos twitch or the board restarts | On a bare Nano: give the servos their own 5 V supply and connect its GND to the GND of the Nano. On the IOcore board: check that no servo is blocked. |
+| Servos twitch or the board restarts | On a bare Nano: give the servos their own 5 V supply and connect its GND to the GND of the Nano. On the IO-Core Basic: check that no servo is blocked. |
 | A coil turnout doesn't throw | Make the pulse longer (start at 250 ms); check the coil supply and the wiring on VCC (+) and OUT. |
 | A relay module switches the wrong way round | Frog relays: tick **Relays switch on LOW**. A plain relay: set the module's H / L jumper to **H**. |
-| LEDs on IOcore Basic are dim or the board restarts | Too many LEDs on at the same time: see the [board guide](Board.md#io-core-basic-leds-and-add-on-boards). |
+| LEDs on the IO-Core Basic are dim or the board restarts | Too many LEDs on at the same time: see the [board guide](Board.md#the-pin-header). |
 | No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`), the speaker on **SPK**, and on a bare Nano the 1 kΩ resistor. |
 | A repeating route does not stop at once | That is on purpose: it finishes its round first. |
 | A second route does nothing | Route interlocking is *On* or *Automatic* and another route is still running. |
@@ -850,7 +853,7 @@ Custom values of an input take two steps of the route memory.
 | **Electrofrog / unifrog** | live-frog turnouts that need two or one relay for the frog |
 | **Firmware** | the program that runs on the board |
 | **Interlocking** | only one route at a time (or one turnout route at a time) |
-| **OUT / VCC (+)** | the amplified output terminals of IOcore Power and their + |
+| **OUT / VCC (+)** | the amplified output terminals of the Power-Core and their + |
 | **Preset** | a ready-made configuration you can apply in one click |
 | **PWM** | switching very fast to make a lamp dim or a motor slower |
 | **Route** | a list of steps the board does one after another |
