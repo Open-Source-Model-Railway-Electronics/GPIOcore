@@ -1,10 +1,10 @@
 {
   "format": "IOcore-config",
   "version": 2,
-  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
     "name": "Signals 4-lamp",
-    "type": "iocore",
+    "type": "power-core",
     "timing": false,
     "interlock": "auto",
     "delay": 3,

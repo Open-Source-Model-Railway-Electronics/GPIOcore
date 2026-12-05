@@ -35,7 +35,7 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 3. **Board → Flash firmware…** puts IOcore on it.
 4. **File → Open example…** and pick one, for example a servo decoder or a level crossing.
 5. Click **Simulate** and press the buttons on the inputs. Happy? **Connect** and **Write all**.
-6. Wire it up. Every example has a wiring diagram: see [Examples](docs/examples.md).
+6. Wire it up: [Examples](docs/examples.md) says which wiring diagrams an example needs.
 
 No board yet? Everything works offline and in the simulator.
 
@@ -45,7 +45,7 @@ No board yet? Everything works offline and in the simulator.
 |---|---|
 | **[IOcore boards](docs/Board.md)** | IO-Core Basic, Power-Core, Core Power Shield, Button Addon, NX board: which one you need, what to connect where, power, safety |
 | **[Manual](docs/Manual.md)** | The program, all outputs and inputs, routes, board link, block signals |
-| **[Examples](docs/examples.md)** | 23 ready-made examples with wiring diagrams, and step-by-step recipes |
+| **[Examples](docs/examples.md)** | 23 ready-made examples for the IO-Core Basic and the Power-Core, and step-by-step recipes |
 | **[Wiring diagrams](docs/wiring/README.md)** | Wiring diagrams for every board, and the draw.io library to draw your own |
 | **[NX-Editor](https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/)** | Draw an NX control panel and its routes, online, and write them to the board over USB |
 | **[Video plan](docs/videos/PLAN.md)** | The planned YouTube series and slide decks |

@@ -1,10 +1,10 @@
 {
   "format": "IOcore-config",
   "version": 2,
-  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
     "name": "Day night",
-    "type": "iocore",
+    "type": "power-core",
     "timing": true,
     "interlock": "on",
     "delay": 3,
@@ -88,8 +88,8 @@
       "index": 3
     },
     {
-      "type": "soundEffect",
-      "pinA": 1,
+      "type": "notInUse",
+      "pinA": null,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -103,7 +103,6 @@
         0,
         0
       ],
-      "name": "Sound (DFPlayer)",
       "index": 4
     },
     {
@@ -309,15 +308,9 @@
     {
       "type": "route",
       "address": 101,
-      "pin": 4,
+      "pin": null,
       "output": 0,
       "route": [
-        {
-          "output": 4,
-          "value": 1,
-          "raw": true,
-          "delay": 0
-        },
         {
           "output": 0,
           "value": 90,
@@ -367,21 +360,15 @@
           "delay": 0
         }
       ],
-      "name": "Morning (DCC 101, switch P2)",
+      "name": "Morning (DCC 101)",
       "index": 0
     },
     {
       "type": "route",
       "address": 102,
-      "pin": 7,
+      "pin": null,
       "output": 0,
       "route": [
-        {
-          "output": 4,
-          "value": 2,
-          "raw": true,
-          "delay": 0
-        },
         {
           "output": 0,
           "value": 100,
@@ -407,21 +394,15 @@
           "delay": 0
         }
       ],
-      "name": "Day (DCC 102, switch P5)",
+      "name": "Day (DCC 102)",
       "index": 1
     },
     {
       "type": "route",
       "address": 103,
-      "pin": 8,
+      "pin": null,
       "output": 0,
       "route": [
-        {
-          "output": 4,
-          "value": 3,
-          "raw": true,
-          "delay": 0
-        },
         {
           "output": 0,
           "value": 255,
@@ -471,21 +452,15 @@
           "delay": 0
         }
       ],
-      "name": "Evening (DCC 103, switch P6)",
+      "name": "Evening (DCC 103)",
       "index": 2
     },
     {
       "type": "route",
       "address": 104,
-      "pin": 10,
+      "pin": null,
       "output": 0,
       "route": [
-        {
-          "output": 4,
-          "value": 4,
-          "raw": true,
-          "delay": 0
-        },
         {
           "output": 0,
           "value": 0,
@@ -511,16 +486,15 @@
           "delay": 0
         }
       ],
-      "name": "Night (DCC 104, switch P8)",
+      "name": "Night (DCC 104)",
       "index": 3
     },
     {
-      "type": "latching",
-      "address": 105,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
-      "output": 4,
+      "output": 0,
       "route": [],
-      "name": "Sound: DCC 105 extended = track (0 = stop)",
       "index": 4
     },
     {

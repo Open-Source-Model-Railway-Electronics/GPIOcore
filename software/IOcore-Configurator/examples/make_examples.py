@@ -12,6 +12,7 @@ PINS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19]   # P1-P16 = D3
 D1 = 1                                                             # TX: board link and DFPlayer
 ABOUT = ("IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). "
          "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. "
+         "Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. "
          "See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.")
 
 RED, YELLOW, GREEN, WHITE = "#ef4444", "#facc15", "#22c55e", "#f8fafc"
@@ -22,10 +23,10 @@ COLORS = (GREEN, YELLOW, WHITE, RED)
 
 
 def out(type_="notInUse", a=None, b=None, c=None, d=None, ra=None, rb=None, rc=None, data=(0, 0, 0, 0), name="",
-        state=0, lamps=None, effect=None):
+        state=0, lamps=None, effect=None, invert_frog=True):
     o = {"type": type_, "pinA": a, "pinB": b, "pinC": c, "pinD": d,
          "relayA": ra, "relayB": rb, "relayC": rc, "state": state, "data": list(data)}
-    if ra is not None or rb is not None or rc is not None:
+    if (ra is not None or rb is not None or rc is not None) and invert_frog:
         o["invertFrog"] = True      # the common blue relay modules switch on LOW
     if lamps:
         o["lampColors"] = list(lamps)
@@ -54,7 +55,10 @@ def step(output, value, raw=False, delay=3, address=None):
     return s
 
 
-def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_="iocore"):
+BASIC, POWER = "iocore-basic", "power-core"     # board types: IO-Core Basic, Power-Core
+
+
+def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_=BASIC):
     assert len(name) <= 16 and len(outputs) <= 16 and len(inputs) <= 16, name
     outputs = outputs + [out() for _ in range(16 - len(outputs))]
     inputs = inputs + [inp() for _ in range(16 - len(inputs))]
@@ -81,7 +85,7 @@ def dcc_inputs(n, first=1, what="Turnout"):
 # Files of earlier versions that are replaced by the ones below
 for old in ("ahob-level-crossing.json", "aki-level-crossing.json", "servo-decoder-electrofrog.json",
             "servo-decoder-unifrog.json", "switch-decoder-16.json", "inputs-routes-8.json",
-            "inputs-resistor-ladder-8.json"):
+            "inputs-resistor-ladder-8.json", "day-night-rgbw-sound.json"):
     (OUT / old).unlink(missing_ok=True)
 
 # ── Decoders: one output per DCC address, addresses 1, 2, 3, ... ────────────────────────────────────────────
@@ -105,27 +109,30 @@ save("servo-decoder-5-electrofrog.json", board("Servos electro",
      [out("servo", PINS[k], ra=PINS[5 + 2 * k], rb=PINS[6 + 2 * k], data=SERVO, name=f"Turnout {k + 1}")
       for k in range(5)], dcc_inputs(5)))
 
-# 8 coil turnouts (two coils, short pulse)
+# Power-Core: 8 coil turnouts (two coils, short pulse), one per terminal. The same file drives 8 bistable relays,
+# for example as polarity reversers for stall motors.
 save("coil-decoder-8.json", board("Coils 8",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(8)],
-     dcc_inputs(8)))
+     dcc_inputs(8), type_=POWER))
 
-# 8 stall motors (MTB MP1 and the like): one pin high, the other low
+# IO-Core Basic: 8 stall motors (MTB MP1 and the like) on two relay channels each: one pin high, the other low
 save("mp1-decoder-8.json", board("MP1 8",
      [out("doubleSteady", PINS[2 * k], PINS[2 * k + 1], name=f"Turnout {k + 1} (MP1)") for k in range(8)],
      dcc_inputs(8)))
 
-# 4 coil turnouts on P1-P8 (coil A, coil B), electrofrog relays A and B on P9-P16 (an 8-channel module)
+# Power-Core: 4 coil turnouts on P1-P8 (coil A, coil B), electrofrog relays A and B on P9-P16: 12 V relays on the
+# outputs (coil on VCC (+) and OUT), which switch on when the output is on
 save("coil-decoder-4-electrofrog.json", board("Coils electro",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], ra=PINS[8 + 2 * k], rb=PINS[9 + 2 * k], data=COIL,
-          name=f"Turnout {k + 1}") for k in range(4)], dcc_inputs(4)))
+          name=f"Turnout {k + 1}", invert_frog=False) for k in range(4)], dcc_inputs(4), type_=POWER))
 
-# 5 coil turnouts on P1-P10, unifrog relays on P11-P15 (an 8-channel module, 5 used); P16 not in use
+# Power-Core: 5 coil turnouts on P1-P10, unifrog relays (12 V) on P11-P15; P16 not in use
 save("coil-decoder-5-unifrog.json", board("Coils unifrog",
-     [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], rc=PINS[10 + k], data=COIL, name=f"Turnout {k + 1}")
-      for k in range(5)], dcc_inputs(5)))
+     [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], rc=PINS[10 + k], data=COIL, name=f"Turnout {k + 1}",
+          invert_frog=False) for k in range(5)], dcc_inputs(5), type_=POWER))
 
-# ── Light signals: a normal turnout command gives red (curved) or green (straight), DCC extended any aspect ──
+# ── Light signals on the Power-Core (common +): a turnout command gives red (curved) or green (straight), DCC
+# extended any aspect ──
 def signal_pins(pins, used):
     """The next pins on the lamps that are used ("ABD": A, B and D), the others not in use."""
     it = iter(pins)
@@ -139,41 +146,35 @@ def signals(n, used, label):
                         lamps=COLORS, name=f"Signal {k + 1}"))
     ins = [inp("latching", k + 1, None, k, values=(LAMP_D, LAMP_A), name=f"Signal {k + 1} (DCC {k + 1})")
            for k in range(n)]
-    return board(label, outs, ins)
+    return board(label, outs, ins, type_=POWER)
 
 
 save("signals-8x2-lamps.json", signals(8, "AD", "Signals 2-lamp"))       # A green, D red
 save("signals-5x3-lamps.json", signals(5, "ABD", "Signals 3-lamp"))      # A green, B yellow, D red
 save("signals-4x4-lamps.json", signals(4, "ABCD", "Signals 4-lamp"))     # A green, B yellow, C white, D red
 
-# ── Day and night with RGBW and sound ────────────────────────────────────────────────────────────────────────
+# ── Day and night with an RGBW strip on the Power-Core (PWM on P1, P3, P4, P7); DCC 101-104 ──────────────────
 # Colours after the black-body colour of daylight: dawn ~1500 K (pink-red), morning ~3000 K (warm gold),
 # day ~6000 K (white, the W channel), sunset ~1800 K (orange-red), night = dim moonlight blue.
 FADE = 30                                           # s for a full change 0 -> 255 (data[1])
-R, G, B, W, SND = range(5)
+R, G, B, W = range(4)
 
 
 def rgbw(r, g, b, w, wait=0):
     return [step(R, r, True, 0), step(G, g, True, 0), step(B, b, True, 0), step(W, w, True, wait)]
 
 
-def sound(track):
-    return [step(SND, track, True, 0)]
-
-
 WAIT = FADE * 10                                    # 0.1 s units: wait for the fade before the next colour
 dayparts = [
-    ("Morning", 101, 4, sound(1) + rgbw(90, 20, 30, 0, WAIT) + rgbw(255, 160, 70, 60)),
-    ("Day",     102, 7, sound(2) + rgbw(100, 110, 120, 255)),
-    ("Evening", 103, 8, sound(3) + rgbw(255, 100, 10, 30, WAIT) + rgbw(60, 10, 40, 0)),
-    ("Night",   104, 10, sound(4) + rgbw(0, 8, 40, 0)),
+    ("Morning", 101, rgbw(90, 20, 30, 0, WAIT) + rgbw(255, 160, 70, 60)),
+    ("Day",     102, rgbw(100, 110, 120, 255)),
+    ("Evening", 103, rgbw(255, 100, 10, 30, WAIT) + rgbw(60, 10, 40, 0)),
+    ("Night",   104, rgbw(0, 8, 40, 0)),
 ]
 outs = [out("pwm", 3, data=(0, FADE, 0, 0), name="Red"), out("pwm", 5, data=(0, FADE, 0, 0), name="Green"),
-        out("pwm", 6, data=(0, FADE, 0, 0), name="Blue"), out("pwm", 9, data=(0, FADE, 0, 0), name="White"),
-        out("soundEffect", D1, name="Sound (DFPlayer)")]
-ins = [inp("route", a, p, route=s, name=f"{n} (DCC {a}, switch P{PINS.index(p) + 1})") for n, a, p, s in dayparts]
-ins.append(inp("latching", 105, None, SND, name="Sound: DCC 105 extended = track (0 = stop)"))
-save("day-night-rgbw-sound.json", board("Day night", outs, ins, timing=True, interlock="on"))
+        out("pwm", 6, data=(0, FADE, 0, 0), name="Blue"), out("pwm", 9, data=(0, FADE, 0, 0), name="White")]
+ins = [inp("route", a, None, route=s, name=f"{n} (DCC {a})") for n, a, s in dayparts]
+save("day-night-rgbw.json", board("Day night", outs, ins, timing=True, interlock="on", type_=POWER))
 
 # ── Level crossings: one DCC address, straight = close, curved = open ───────────────────────────────────────
 BARRIER = (20, 110, 40, 0)        # curved = barrier down (20), straight = up (110), slow
@@ -303,12 +304,12 @@ for k in range(4):
              out("servo", PINS[2 * k + 1], data=(90, 135, ARM, follows), name=f"Distant arm {k + 1}")]
 save("block-signals-semaphore.json", board("Semaphores", outs, detectors(PINS[8:12])))
 
-# ── A bit of everything: turnouts, a signal, a lamp and a crane, with two routes ───────────────────────────
+# ── A bit of everything on the IO-Core Basic: servo turnouts, a signal, a lamp and a crane, with two routes ─
 save("routes-demo.json", board("Routes demo",
      [out("servo", 3, ra=5, rb=6, data=(70, 110, 20, 0), name="Turnout 1 (electrofrog)"),    # relays P3-P5:
       out("servo", 4, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),         # one 4-channel module
-      out("doublePulse", 8, 9, data=COIL, name="Turnout 3 (coils)"),
-      out("doublePulse", 10, 11, data=COIL, name="Turnout 4 (coils)"),
+      out("servo", 8, data=SERVO, name="Turnout 3"),
+      out("servo", 10, data=SERVO, name="Turnout 4"),
       out("fourToneSignal", 14, None, None, 15, data=(LAMP_D, 10, 0, 0), lamps=COLORS, name="Entry signal"),
       out("singleSteady", 12, name="Platform lamp"),
       out("servo", 18, data=(30, 150, 10, 0), name="Crane")],

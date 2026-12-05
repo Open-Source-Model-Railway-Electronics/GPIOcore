@@ -4,7 +4,7 @@ A draw.io (diagrams.net) shape library for IOcore wiring diagrams: the boards as
 point on every wiring pad, and the parts you connect to them (servo, relay modules, turnouts, signals, DFPlayer, motor driver, ...).
 
 Boards in the library: **IO-Core Basic**, **Power-Core**, **Core Power Shield (Nano)**, **IO-Core Button Addon**,
-**NX connector board**, and the old prototype **IOcore board** (its PCB is gone; the example diagrams below still
+**NX connector board**, and the old prototype **IOcore board** (its PCB is gone; the old example diagrams below
 use it, so it stays in the library from its last generated files).
 
 | File | What it is |
@@ -108,11 +108,13 @@ wires cross with a jump. No servos, no sound and no P17 on the Power-Core: P17 (
 
 ## Example wiring diagrams
 
-`examples/<example>.drawio.svg` is the complete wiring diagram of every example board file in
+> **Out of date:** these diagrams are drawn on the old prototype board, from the example files as they were
+> before the split into IO-Core Basic and Power-Core. They are no longer linked from [examples.md](../examples.md),
+> which points to the board diagrams above. `make_wiring.py` is to be moved to the new boards.
+
+`examples/<example>.drawio.svg` is the complete wiring diagram of an example board file in
 `software/IOcore-Configurator/examples`, generated from the file itself. Next to it, `examples/<example>.png` is
-the same diagram at twice the size: [examples.md](../examples.md) shows the PNG, because GitHub zooms a PNG much
-better than an SVG. The block signal examples are skipped: they are wired through the block PCB, and their
-diagrams follow when that board is ready.
+the same diagram at twice the size, because GitHub zooms a PNG much better than an SVG.
 
 ```sh
 python docs/wiring/make_wiring.py            # all examples
