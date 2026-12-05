@@ -1,7 +1,8 @@
 # IOcore: what is still open
 
-Status 2026-12-01. The software is complete and tested in the simulator (74 firmware and 52 program tests). The
-hardware is being redesigned: the prototype board is split into **IO-Core-Basic** and **IO-Core-Power**.
+Status 2026-12-05. The software is complete and tested in the simulator. The boards are designed: **IO-Core
+Basic** (servos, LEDs, sound, IDC headers for satellite boards) and **Power-Core** (16 MOSFET outputs), plus the Core
+Power Shield and the Button Addon. Next: build and test the first boards.
 
 ## Hardware
 
@@ -11,26 +12,23 @@ Status 2026-12-05: the layout is finished except for the GND vias.
 
 - [ ] Place GND stitching vias between the GND zones on F.Cu and B.Cu, then refill the zones and run DRC.
 
-The items below date from 2026-12-01 and have not been checked against the finished layout:
+- [x] Redesigned from the prototype: no amplified outputs, one 1×18 strip per header row, 3 IDC headers.
 
-- [ ] Redesign from the prototype: remove the 16 amplified outputs (NPN + MOSFET stages, OUT / VCC (+) terminals,
-      flyback diodes, VCC bulk capacitor if no longer needed).
-- [ ] Pin headers (TTL, 5V, GND) as they are now, plus loose screw terminals.
-- [ ] Next revision of the headers: one 1×18 strip per row instead of 4 + 4 + 4 + 4 + 2; move J2901–J2903 0.051 mm
-      to the right so the whole row is on 2.54 mm pitch.
+Still open from 2026-12-01:
+
 - [ ] R2105 / R2106 (A6 / A7 pull-ups) back to 10k: they became 47k together with the base resistors.
 - [ ] Mounting holes: if the board must fit the dccNext enclosures, use their hole pattern (72.5 × 68 mm,
       13.5 / 3.8 mm from the top-left corner) and keep the terminals out of the way.
 - [ ] Screw terminal part numbers: C880572 (on J301, J1101, J2501) is a pluggable header, not a screw terminal;
       J3007 / J3101 have no part number. Candidate: DORABO DB125-3.5-2P (C466970).
 
-### IO-Core-Power (`hardware/IO-Core-Power`)
+### Power-Core (`hardware/Power-Core`)
 
-- [ ] Drop the NPN inverters: pin → series resistor → MOSFET gate, with a pull-down on the gate (about 100k) so
-      every OUT is off while the board starts. The 4k7 pull-up on the port pin must go then.
-- [ ] Same items as Basic: R2105 / R2106, headers, terminal part numbers, mounting holes.
-- [ ] Open the project and decide what to do with the unsaved changes in `_autosave-IO-Core-Power.kicad_pcb`
-      (also in Basic): KiCad offers to restore them.
+Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and the current measurement on P17
+(A6).
+
+- [ ] Firmware: use the current measurement on A6 (overcurrent: switch the outputs off).
+- [ ] Same open items as the Basic where they apply: terminal part numbers, input voltage.
 
 ### Both boards (from the [hardware action list](HARDWARE_TODO_IOcore.md))
 
@@ -42,12 +40,12 @@ The items below date from 2026-12-01 and have not been checked against the finis
 
 ### Add-on boards
 
-- [ ] **Block signal board** (`hardware/blockPcb`): occupancy detector, an L293 per signal (common anode and common
-      cathode), the relay for the stop section. Decide how a common-anode signal gets the right polarity (jumper
-      with an XOR / inverter on the board, or something else).
+- [ ] **Block signal board** (`hardware/blockPcb`), on an IDC header of the IO-Core Basic: occupancy detector
+      (EL814 + bridge), a ULN2003 for common-anode signals, two relays for the stop section.
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
 - [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05.
-- [ ] Set the ladder values in the examples after R2105 / R2106 are decided.
+- [ ] Set the ladder values in the examples after R2105 / R2106 are decided. The NX-Editor export also assumes a
+      4k7 pull-up; the Button Addon has 10k (plus 47k on the board).
 - [ ] **NX-Controller connector board** (`hardware/Nx-Controller`): the connectors are final; reroute the board and
       finish the silkscreen texts.
 - [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05.
@@ -62,18 +60,18 @@ The items below date from 2026-12-01 and have not been checked against the finis
 
 ## Program (GUI)
 
-- [ ] Help texts (`software/IOcore-Configurator/i18n/info/en/*.html`) still describe the Nano: `output.link` (TX →
-      RX with a common GND), `input.pin` (A6 without a pull-up), `output.pins` (D names), `app.start`,
-      `board.config` (button on D2), `board.bluetooth` (Nano wiring only). Add the IOcore board everywhere.
-- [ ] Idea: board types *IOcore Basic* and *IOcore Power*, so the program can warn when a coil or a strip is set up
-      on a Basic board.
+- [x] Board types *IO-Core Basic* and *Power-Core* in the program, with what each board can do (2026-12-05).
+- [ ] Help texts still partly describe the Nano: `output.link` (TX → RX with a common GND), `board.config` (button
+      on D2), `board.bluetooth` (Nano wiring only).
+- [ ] NX-Editor: an English interface.
 - [ ] Translations: later (English only for now).
 
 ## Documentation
 
 - [ ] Wiring diagrams of the block signal examples, when the block signal board is ready.
-- [ ] Board picture and wiring diagrams of IO-Core-Basic, when it is designed (the library and the diagrams now
-      show IO-Core-Power).
+- [x] Board pictures and wiring diagrams of IO-Core Basic and Power-Core (2026-12-05).
+- [ ] The example wiring diagrams (`docs/wiring/examples`) still show the prototype board: redraw them on the IO-Core
+      Basic and the Power-Core.
 - [ ] An example file and a diagram for the analog shuttle train (recipe 21).
 - [ ] `EEPROM.md`: the route pool table still says 2 / 4 bytes per step; the text says 3 / 5 bytes (layout 3).
 - [ ] Rename the GitHub repository GPIOcore → IOcore, then update the links.
