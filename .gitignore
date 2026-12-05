@@ -32,3 +32,19 @@ installer/output/
 
 # Personal build notes
 /docs/MIJN-BOUWNOTITIES.md
+
+# KiCad: lock files, plugin logs/settings, 3D exports and generated production output (JLCPCB plugin);
+# Gerbers for ordering go in a GitHub release
+*.lck
+_autosave-*
+*-backups/
+hardware/**/*.log
+hardware/**/place_footprints.ini
+hardware/**/*.step
+hardware/**/jlcpcb/
+fp-info-cache
+*.kicad_prl
+
+# KiCad 3D viewer and editor settings
+opengl_ddraw.ini
+.vscode/

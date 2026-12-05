@@ -1,0 +1,897 @@
+{
+  "board": {
+    "3dviewports": [],
+    "design_settings": {
+      "defaults": {
+        "apply_defaults_to_fp_fields": false,
+        "apply_defaults_to_fp_shapes": false,
+        "apply_defaults_to_fp_text": false,
+        "board_outline_line_width": 0.1,
+        "copper_line_width": 0.2,
+        "copper_text_italic": false,
+        "copper_text_size_h": 1.5,
+        "copper_text_size_v": 1.5,
+        "copper_text_thickness": 0.3,
+        "copper_text_upright": false,
+        "courtyard_line_width": 0.05,
+        "dimension_precision": 4,
+        "dimension_units": 3,
+        "dimensions": {
+          "arrow_length": 1270000,
+          "extension_offset": 500000,
+          "keep_text_aligned": true,
+          "suppress_zeroes": false,
+          "text_position": 0,
+          "units_format": 1
+        },
+        "fab_line_width": 0.1,
+        "fab_text_italic": false,
+        "fab_text_size_h": 1.0,
+        "fab_text_size_v": 1.0,
+        "fab_text_thickness": 0.15,
+        "fab_text_upright": false,
+        "other_line_width": 0.15,
+        "other_text_italic": false,
+        "other_text_size_h": 1.0,
+        "other_text_size_v": 1.0,
+        "other_text_thickness": 0.15,
+        "other_text_upright": false,
+        "pads": {
+          "drill": 0.762,
+          "height": 1.524,
+          "width": 1.524
+        },
+        "silk_line_width": 0.15,
+        "silk_text_italic": false,
+        "silk_text_size_h": 0.5,
+        "silk_text_size_v": 0.5,
+        "silk_text_thickness": 0.075,
+        "silk_text_upright": false,
+        "zones": {
+          "min_clearance": 0.5
+        }
+      },
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.0,
+          "via_gap": 0.0,
+          "width": 0.0
+        }
+      ],
+      "drc_exclusions": [],
+      "meta": {
+        "version": 2
+      },
+      "rule_severities": {
+        "annular_width": "error",
+        "clearance": "error",
+        "connection_width": "warning",
+        "copper_edge_clearance": "error",
+        "copper_sliver": "warning",
+        "courtyards_overlap": "ignore",
+        "diff_pair_gap_out_of_range": "error",
+        "diff_pair_uncoupled_length_too_long": "error",
+        "drill_out_of_range": "error",
+        "duplicate_footprints": "ignore",
+        "extra_footprint": "ignore",
+        "footprint": "error",
+        "footprint_symbol_mismatch": "ignore",
+        "footprint_type_mismatch": "error",
+        "hole_clearance": "error",
+        "hole_near_hole": "error",
+        "holes_co_located": "warning",
+        "invalid_outline": "error",
+        "isolated_copper": "warning",
+        "item_on_disabled_layer": "error",
+        "items_not_allowed": "error",
+        "length_out_of_range": "error",
+        "lib_footprint_issues": "ignore",
+        "lib_footprint_mismatch": "ignore",
+        "malformed_courtyard": "error",
+        "microvia_drill_out_of_range": "error",
+        "missing_courtyard": "ignore",
+        "missing_footprint": "warning",
+        "net_conflict": "warning",
+        "npth_inside_courtyard": "ignore",
+        "padstack": "error",
+        "pth_inside_courtyard": "ignore",
+        "shorting_items": "error",
+        "silk_edge_clearance": "ignore",
+        "silk_over_copper": "ignore",
+        "silk_overlap": "ignore",
+        "skew_out_of_range": "error",
+        "solder_mask_bridge": "error",
+        "starved_thermal": "error",
+        "text_height": "ignore",
+        "text_thickness": "ignore",
+        "through_hole_pad_without_hole": "error",
+        "too_many_vias": "error",
+        "track_dangling": "warning",
+        "track_width": "error",
+        "tracks_crossing": "error",
+        "unconnected_items": "error",
+        "unresolved_variable": "error",
+        "via_dangling": "warning",
+        "zones_intersect": "error"
+      },
+      "rules": {
+        "max_error": 0.005,
+        "min_clearance": 0.14,
+        "min_connection": 0.0,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.5,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1,
+        "min_resolved_spokes": 1,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.08,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.14,
+        "min_via_annular_width": 0.05,
+        "min_via_diameter": 0.4,
+        "solder_mask_to_copper_clearance": 0.0,
+        "use_height_for_length_calcs": true
+      },
+      "teardrop_options": [
+        {
+          "td_onpadsmd": true,
+          "td_onroundshapesonly": false,
+          "td_ontrackend": false,
+          "td_onviapad": true
+        }
+      ],
+      "teardrop_parameters": [
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_round_shape",
+          "td_width_to_size_filter_ratio": 0.9
+        },
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_rect_shape",
+          "td_width_to_size_filter_ratio": 0.9
+        },
+        {
+          "td_allow_use_two_tracks": true,
+          "td_curve_segcount": 0,
+          "td_height_ratio": 1.0,
+          "td_length_ratio": 0.5,
+          "td_maxheight": 2.0,
+          "td_maxlen": 1.0,
+          "td_on_pad_in_zone": false,
+          "td_target_name": "td_track_end",
+          "td_width_to_size_filter_ratio": 0.9
+        }
+      ],
+      "track_widths": [
+        0.0,
+        0.14,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ],
+      "tuning_pattern_settings": {
+        "diff_pair_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 1.0
+        },
+        "diff_pair_skew_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 0.6
+        },
+        "single_track_defaults": {
+          "corner_radius_percentage": 80,
+          "corner_style": 1,
+          "max_amplitude": 1.0,
+          "min_amplitude": 0.2,
+          "single_sided": false,
+          "spacing": 0.6
+        }
+      },
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        },
+        {
+          "diameter": 0.5,
+          "drill": 0.3
+        }
+      ],
+      "zones_allow_external_fillets": false
+    },
+    "ipc2581": {
+      "dist": "",
+      "distpn": "",
+      "internal_id": "",
+      "mfg": "",
+      "mpn": ""
+    },
+    "layer_presets": [],
+    "viewports": []
+  },
+  "boards": [],
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "erc": {
+    "erc_exclusions": [],
+    "meta": {
+      "version": 0
+    },
+    "pin_map": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        1,
+        2,
+        0,
+        0,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    ],
+    "rule_severities": {
+      "bus_definition_conflict": "error",
+      "bus_entry_needed": "error",
+      "bus_to_bus_conflict": "error",
+      "bus_to_net_conflict": "error",
+      "conflicting_netclasses": "error",
+      "different_unit_footprint": "error",
+      "different_unit_net": "error",
+      "duplicate_reference": "error",
+      "duplicate_sheet_names": "error",
+      "endpoint_off_grid": "warning",
+      "extra_units": "error",
+      "global_label_dangling": "warning",
+      "hier_label_mismatch": "error",
+      "label_dangling": "error",
+      "lib_symbol_issues": "warning",
+      "missing_bidi_pin": "warning",
+      "missing_input_pin": "warning",
+      "missing_power_pin": "error",
+      "missing_unit": "warning",
+      "multiple_net_names": "warning",
+      "net_not_bus_member": "warning",
+      "no_connect_connected": "warning",
+      "no_connect_dangling": "warning",
+      "pin_not_connected": "error",
+      "pin_not_driven": "error",
+      "pin_to_pin": "warning",
+      "power_pin_not_driven": "error",
+      "similar_labels": "warning",
+      "simulation_model_issue": "ignore",
+      "unannotated": "error",
+      "unit_value_mismatch": "error",
+      "unresolved_variable": "error",
+      "wire_dangling": "error"
+    }
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "Nx-Controller.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 3
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": []
+  },
+  "pcbnew": {
+    "last_paths": {
+      "gencad": "",
+      "idf": "",
+      "netlist": "",
+      "plot": "",
+      "pos_files": "",
+      "specctra_dsn": "",
+      "step": "Nx-Controller.step",
+      "svg": "",
+      "vrml": ""
+    },
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "annotate_start_num": 0,
+    "bom_export_filename": "",
+    "bom_fmt_presets": [],
+    "bom_fmt_settings": {
+      "field_delimiter": ",",
+      "keep_line_breaks": false,
+      "keep_tabs": false,
+      "name": "CSV",
+      "ref_delimiter": ",",
+      "ref_range_delimiter": "",
+      "string_delimiter": "\""
+    },
+    "bom_presets": [],
+    "bom_settings": {
+      "exclude_dnp": false,
+      "fields_ordered": [
+        {
+          "group_by": false,
+          "label": "Reference",
+          "name": "Reference",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "Value",
+          "name": "Value",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Datasheet",
+          "name": "Datasheet",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Footprint",
+          "name": "Footprint",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Qty",
+          "name": "${QUANTITY}",
+          "show": true
+        },
+        {
+          "group_by": true,
+          "label": "DNP",
+          "name": "${DNP}",
+          "show": true
+        },
+        {
+          "group_by": false,
+          "label": "#",
+          "name": "${ITEM_NUMBER}",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "JLCPCB Part#",
+          "name": "JLCPCB Part#",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Device",
+          "name": "Sim.Device",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Pins",
+          "name": "Sim.Pins",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Description",
+          "name": "Description",
+          "show": false
+        }
+      ],
+      "filter_string": "",
+      "group_symbols": true,
+      "name": "",
+      "sort_asc": true,
+      "sort_field": "Reference"
+    },
+    "connection_grid_size": 50.0,
+    "drawing": {
+      "dashed_lines_dash_length_ratio": 12.0,
+      "dashed_lines_gap_length_ratio": 3.0,
+      "default_line_thickness": 6.0,
+      "default_text_size": 50.0,
+      "field_names": [],
+      "intersheets_ref_own_page": false,
+      "intersheets_ref_prefix": "",
+      "intersheets_ref_short": false,
+      "intersheets_ref_show": false,
+      "intersheets_ref_suffix": "",
+      "junction_size_choice": 3,
+      "label_size_ratio": 0.375,
+      "operating_point_overlay_i_precision": 3,
+      "operating_point_overlay_i_range": "~A",
+      "operating_point_overlay_v_precision": 3,
+      "operating_point_overlay_v_range": "~V",
+      "overbar_offset_ratio": 1.23,
+      "pin_symbol_size": 25.0,
+      "text_offset_ratio": 0.15
+    },
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "meta": {
+      "version": 1
+    },
+    "net_format_name": "",
+    "page_layout_descr_file": "",
+    "plot_directory": "",
+    "spice_current_sheet_as_root": false,
+    "spice_external_command": "spice \"%I\"",
+    "spice_model_current_sheet_as_root": true,
+    "spice_save_all_currents": false,
+    "spice_save_all_dissipations": false,
+    "spice_save_all_voltages": false,
+    "subpart_first_id": 65,
+    "subpart_id_separator": 0
+  },
+  "sheets": [
+    [
+      "fcf65231-0f2e-48a9-b322-e67ec82a46d6",
+      "Root"
+    ],
+    [
+      "6cb0d6a5-59e1-4225-b4cb-90fd424fe0ee",
+      "BTN1"
+    ],
+    [
+      "46366023-81a6-4e87-9a69-30b7453cd21e",
+      "BTN2"
+    ],
+    [
+      "90311533-ee50-4ba1-86a0-d949e5c8e66a",
+      "BTN3"
+    ],
+    [
+      "25ae12cb-25f8-461e-a0f9-3dc3a6d33ab3",
+      "BTN4"
+    ],
+    [
+      "7ba0f9c4-bc48-4c28-a5b9-0c2161236618",
+      "BTN5"
+    ],
+    [
+      "939b801e-0b04-418e-8900-449807f3b761",
+      "BTN6"
+    ],
+    [
+      "09c718d4-62f8-4151-a57b-04e91e35e927",
+      "BTN7"
+    ],
+    [
+      "56008880-731e-4a6a-be1d-4a10957920b0",
+      "BTN8"
+    ],
+    [
+      "9b507557-f785-4b18-84d1-e987d92b2312",
+      "BTN9"
+    ],
+    [
+      "921ccee7-c051-4648-a004-5ff671dfb2cd",
+      "BTN10"
+    ],
+    [
+      "a5c44a3f-b635-44f2-a97e-e286c64a50d7",
+      "BTN11"
+    ],
+    [
+      "7699d5c8-a936-4a14-92c7-dceeb1db3cb8",
+      "BTN12"
+    ],
+    [
+      "dc8a2913-8c85-4a15-b06e-ebe362d4c2c1",
+      "BTN13"
+    ],
+    [
+      "2ea0cbad-3302-4097-9ae7-7d1b4232a5c3",
+      "BTN14"
+    ],
+    [
+      "f26cce27-d83b-42a6-ba5b-99fbfc053ff8",
+      "BTN15"
+    ],
+    [
+      "f6f0dbf8-76ac-4d60-b406-070579923bd1",
+      "BTN16"
+    ],
+    [
+      "1519fac9-9a33-4f30-8a03-53a5e67b2d24",
+      "BTN17"
+    ],
+    [
+      "9705ee7f-e989-4fc9-9ba6-fe0f0f8504a4",
+      "BTN18"
+    ],
+    [
+      "72ce0259-b166-4804-9bb7-e5dc7c1ecee4",
+      "BTN19"
+    ],
+    [
+      "e39be056-301c-4d82-80e2-457583bcf31e",
+      "BTN20"
+    ],
+    [
+      "e40e9ee1-896d-4a7b-9b19-a4af73473924",
+      "BTN21"
+    ],
+    [
+      "81635e18-790d-48a7-a936-6926c4adcb20",
+      "BTN22"
+    ],
+    [
+      "b0336ca0-44d3-43f4-8c7e-289ced7ed790",
+      "BTN23"
+    ],
+    [
+      "6a18e100-3b0e-42f4-88d8-71de2fa3a876",
+      "BTN24"
+    ],
+    [
+      "ab81ab05-4810-4d4b-8690-2d2a2ed1290f",
+      "BTN25"
+    ],
+    [
+      "eb85117c-846a-4000-9ceb-49dcd5182f0d",
+      "BTN26"
+    ],
+    [
+      "fd83f8d6-8fa7-4aad-a842-5ed287c6d2c8",
+      "BTN27"
+    ],
+    [
+      "507a67ce-1f99-42d2-9335-335b79c9c818",
+      "BTN28"
+    ],
+    [
+      "8b7aa9b0-a222-49d4-a845-744d053ddc13",
+      "BTN29"
+    ],
+    [
+      "2a127fc7-3d6c-455f-9432-bb1878b44812",
+      "BTN30"
+    ],
+    [
+      "e1dc8b33-25c9-4c14-95d2-f6297bab8197",
+      "BTN31"
+    ],
+    [
+      "a5a17a0f-7941-4dab-9914-1da6e2938671",
+      "BTN32"
+    ],
+    [
+      "1fd537b4-2ca4-4be3-86da-5a8bd87c1b66",
+      "BTN33"
+    ],
+    [
+      "7d5b1cfe-c030-4697-a3c1-35813f455b0c",
+      "BTN34"
+    ],
+    [
+      "3e354848-0158-4323-8388-49d7cadcb6d7",
+      "BTN35"
+    ],
+    [
+      "5b6cb5fa-8ec2-4135-8d5c-c92e9efc7a6f",
+      "BTN36"
+    ],
+    [
+      "32f7582d-69f2-4d8d-9333-cea717ac6a9a",
+      "BTN37"
+    ],
+    [
+      "0ff40a48-0b0d-45df-9221-dabcd40926fd",
+      "BTN38"
+    ],
+    [
+      "b0987398-7819-4459-a6b3-dddbd992f07b",
+      "BTN39"
+    ],
+    [
+      "dbda7e6f-6d40-4131-a277-0a7929c7f0c8",
+      "BTN40"
+    ],
+    [
+      "2bd6176c-70dc-4bc0-a159-bc1bd21c067a",
+      "BTN41"
+    ],
+    [
+      "cf2ff5b0-0a33-42b8-9357-d4b2d35df60e",
+      "BTN42"
+    ],
+    [
+      "900403e2-8783-47b3-b3c2-347e9eb3d394",
+      "BTN43"
+    ],
+    [
+      "edcf5d29-4255-417b-9ae5-fdd937600c91",
+      "BTN44"
+    ],
+    [
+      "42f48d93-6f4d-4e9d-9bc0-7a1b4cb693c1",
+      "BTN45"
+    ],
+    [
+      "9074f5ab-a641-4d58-91de-ec8fdf0a7952",
+      "BTN46"
+    ],
+    [
+      "5e06d4ce-db1d-47b8-9709-f445f1054c1e",
+      "BTN47"
+    ],
+    [
+      "73526654-297c-4688-9d53-9e3b5e48964f",
+      "BTN48"
+    ],
+    [
+      "2efd8de3-2c1a-494a-8644-edca19d7f4aa",
+      "BTN49"
+    ],
+    [
+      "066e1cc8-6935-4c11-a9a7-2e20cf6c70b3",
+      "BTN50"
+    ],
+    [
+      "4c377f96-6f55-43e7-92b4-c5e7008e182b",
+      "BTN51"
+    ],
+    [
+      "75acc3df-7281-4b29-a7c3-ba25c003ce38",
+      "BTN52"
+    ],
+    [
+      "c50f59e7-27ed-4f31-9544-894b64497c6b",
+      "BTN53"
+    ],
+    [
+      "8471ccd3-e53b-4cbb-96e5-9406162075ed",
+      "BTN54"
+    ],
+    [
+      "8bb9df6b-8d79-4034-bc93-4edc76dc65e8",
+      "BTN55"
+    ],
+    [
+      "e4b6acfb-42ba-4f89-a9e9-0749e2e797f6",
+      "BTN56"
+    ],
+    [
+      "f0fda50a-56a7-4c8b-ad7c-6ccd030fa913",
+      "BTN57"
+    ],
+    [
+      "85c1aa04-74e6-47ed-8221-11da5f079a8a",
+      "BTN58"
+    ],
+    [
+      "5bfaa42a-ac21-4ca7-a3ea-6bbb91891e2e",
+      "BTN59"
+    ],
+    [
+      "310d5d73-dc95-444e-9700-27c9145fecbd",
+      "BTN60"
+    ],
+    [
+      "8569824d-206c-4109-bdf5-351b34cb990f",
+      "BTN61"
+    ],
+    [
+      "9e329a64-b625-47e2-8f79-7476c1b4beda",
+      "BTN62"
+    ],
+    [
+      "4c5a2be5-ac6a-4196-b540-969d60b76759",
+      "BTN63"
+    ],
+    [
+      "b334d43d-8db0-42c4-95db-28a1ce572c6c",
+      "BTN64"
+    ]
+  ],
+  "text_variables": {}
+}

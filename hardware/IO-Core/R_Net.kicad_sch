@@ -1,0 +1,823 @@
+(kicad_sch
+	(version 20231120)
+	(generator "eeschema")
+	(generator_version "8.0")
+	(uuid "69723e70-85af-4877-b7ea-a798f91b8aed")
+	(paper "A4")
+	(lib_symbols
+		(symbol "power:+5V"
+			(power)
+			(pin_numbers hide)
+			(pin_names
+				(offset 0) hide)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "+5V"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "+5V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "resistors_0603:R_330R_0603"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 1.27 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "330R"
+				(at 2.54 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "custom_kicad_lib_sk:R_0603_smalltext"
+				(at 2.54 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at -2.54 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "JLCPCB Part#" "C23138"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_330R_0603_0_1"
+				(rectangle
+					(start -0.762 1.778)
+					(end 0.762 -1.778)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_330R_0603_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 0.762)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 0.762)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "resistors_0603:R_47k_0603"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 1.27 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "47k"
+				(at 2.54 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "custom_kicad_lib_sk:R_0603_smalltext"
+				(at 2.54 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at -2.54 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "JLCPCB Part#" "C25819"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_47k_0603_0_1"
+				(rectangle
+					(start -0.762 1.778)
+					(end 0.762 -1.778)
+					(stroke
+						(width 0.2032)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_47k_0603_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 0.762)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 0.762)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+	)
+	(junction
+		(at 128.27 45.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e590cf44-a3b3-40f8-baf4-84be53bbf124")
+	)
+	(wire
+		(pts
+			(xy 128.27 31.75) (xy 128.27 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1189b933-0c56-41be-afc2-52e7e3305d92")
+	)
+	(wire
+		(pts
+			(xy 148.59 45.72) (xy 143.51 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58ec5985-5b6d-46b1-a7fc-c0bf30a3a1ca")
+	)
+	(wire
+		(pts
+			(xy 128.27 45.72) (xy 138.43 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82753e8a-ec4f-4b8b-b0dd-6a9e0d81f60d")
+	)
+	(wire
+		(pts
+			(xy 128.27 41.91) (xy 128.27 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b11fed8-422c-4d78-b58e-ec907704f7f8")
+	)
+	(wire
+		(pts
+			(xy 121.92 45.72) (xy 128.27 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d9be6ba3-51f6-4095-ae8a-e03b1faac85d")
+	)
+	(hierarchical_label "out"
+		(shape bidirectional)
+		(at 148.59 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "12fcbb92-c996-4668-8b2f-a6e63e2a498c")
+	)
+	(hierarchical_label "in"
+		(shape bidirectional)
+		(at 121.92 45.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "344a66c8-ce66-4035-8688-5c4be021a68d")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 128.27 31.75 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "47b30700-8f1c-4d00-a644-bd35e95f1f7e")
+		(property "Reference" "#PWR01601"
+			(at 128.27 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 128.27 26.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 128.27 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 128.27 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 128.27 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "688f09ec-6245-4d38-b344-9ee8b52026be")
+		)
+		(instances
+			(project "IO-Core-Basic"
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/08d810b6-a6e0-4569-91b1-97a3b2631e31"
+					(reference "#PWR01601")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/0f0edb68-0729-4ed8-bb8b-880f2cf0d83b"
+					(reference "#PWR02101")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/3c823dbd-9431-4b28-a0a5-04da4f8e248b"
+					(reference "#PWR0803")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43ea5855-3ab7-43a7-b5e9-800b7a35e55c"
+					(reference "#PWR02201")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43f57530-4aa6-4552-821e-cdcc95235e96"
+					(reference "#PWR01101")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/4a0cfaa7-4005-4de2-8fef-5bb86f0a2496"
+					(reference "#PWR01901")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/54c88542-0aa7-4c6b-81f1-8f473cb3d07a"
+					(reference "#PWR02403")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a012d54-3b34-4afa-a0eb-37a44f7ece7e"
+					(reference "#PWR02701")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a71a123-9619-4715-ae3d-2d2c0957dd0b"
+					(reference "#PWR01801")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b47086d3-22b3-4e79-b07c-6fe4ca98831f"
+					(reference "#PWR01102")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b7689c3e-d5e1-4d58-9b00-020c4e4ac8e3"
+					(reference "#PWR01401")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b804a442-9243-42ff-9312-1c270fb63073"
+					(reference "#PWR02301")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/cd74548a-80da-4f68-9df4-6809bc3e84bd"
+					(reference "#PWR02801")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/eaac6859-8fdd-4b9a-a919-93d255be1c32"
+					(reference "#PWR02001")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/f1aee8b4-3227-4add-b21d-fd90a36b5939"
+					(reference "#PWR0901")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/fb7d3def-e2cf-4472-b685-550d13003eab"
+					(reference "#PWR01301")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "resistors_0603:R_47k_0603")
+		(at 128.27 39.37 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5f385c7b-7db1-4b46-ad19-bf857af06641")
+		(property "Reference" "R1601"
+			(at 129.54 36.83 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47k"
+			(at 129.54 44.45 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "custom_kicad_lib_sk:R_0603_smalltext"
+			(at 130.81 36.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 125.73 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 128.27 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "JLCPCB Part#" "C25819"
+			(at 128.27 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5f1b2c00-ba5d-416d-9f57-836dab951a39")
+		)
+		(pin "2"
+			(uuid "9c428c5f-05e3-416d-9ac6-2ace30b91349")
+		)
+		(instances
+			(project "IO-Core-Basic"
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/08d810b6-a6e0-4569-91b1-97a3b2631e31"
+					(reference "R1601")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/0f0edb68-0729-4ed8-bb8b-880f2cf0d83b"
+					(reference "R2101")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/3c823dbd-9431-4b28-a0a5-04da4f8e248b"
+					(reference "R801")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43ea5855-3ab7-43a7-b5e9-800b7a35e55c"
+					(reference "R2201")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43f57530-4aa6-4552-821e-cdcc95235e96"
+					(reference "R1101")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/4a0cfaa7-4005-4de2-8fef-5bb86f0a2496"
+					(reference "R1901")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/54c88542-0aa7-4c6b-81f1-8f473cb3d07a"
+					(reference "R2403")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a012d54-3b34-4afa-a0eb-37a44f7ece7e"
+					(reference "R2701")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a71a123-9619-4715-ae3d-2d2c0957dd0b"
+					(reference "R1801")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b47086d3-22b3-4e79-b07c-6fe4ca98831f"
+					(reference "R1001")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b7689c3e-d5e1-4d58-9b00-020c4e4ac8e3"
+					(reference "R1401")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b804a442-9243-42ff-9312-1c270fb63073"
+					(reference "R2301")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/cd74548a-80da-4f68-9df4-6809bc3e84bd"
+					(reference "R2801")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/eaac6859-8fdd-4b9a-a919-93d255be1c32"
+					(reference "R2001")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/f1aee8b4-3227-4add-b21d-fd90a36b5939"
+					(reference "R904")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/fb7d3def-e2cf-4472-b685-550d13003eab"
+					(reference "R1301")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "resistors_0603:R_330R_0603")
+		(at 140.97 45.72 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ae8bb091-5ac0-4f83-a5bc-933fc9c6cf4c")
+		(property "Reference" "R1602"
+			(at 133.35 44.45 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "330R"
+			(at 146.05 44.45 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "custom_kicad_lib_sk:R_0603_smalltext"
+			(at 138.43 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 140.97 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 140.97 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "JLCPCB Part#" "C23138"
+			(at 140.97 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1fd2a6ed-5610-4f3e-980e-e47883b960c9")
+		)
+		(pin "2"
+			(uuid "f4e59ae5-3382-4e83-85b2-ad7caa3fc6d7")
+		)
+		(instances
+			(project "IO-Core-Basic"
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/08d810b6-a6e0-4569-91b1-97a3b2631e31"
+					(reference "R1602")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/0f0edb68-0729-4ed8-bb8b-880f2cf0d83b"
+					(reference "R2102")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/3c823dbd-9431-4b28-a0a5-04da4f8e248b"
+					(reference "R802")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43ea5855-3ab7-43a7-b5e9-800b7a35e55c"
+					(reference "R2202")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/43f57530-4aa6-4552-821e-cdcc95235e96"
+					(reference "R1105")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/4a0cfaa7-4005-4de2-8fef-5bb86f0a2496"
+					(reference "R1902")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/54c88542-0aa7-4c6b-81f1-8f473cb3d07a"
+					(reference "R2404")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a012d54-3b34-4afa-a0eb-37a44f7ece7e"
+					(reference "R2702")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/7a71a123-9619-4715-ae3d-2d2c0957dd0b"
+					(reference "R1802")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b47086d3-22b3-4e79-b07c-6fe4ca98831f"
+					(reference "R1002")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b7689c3e-d5e1-4d58-9b00-020c4e4ac8e3"
+					(reference "R1402")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/b804a442-9243-42ff-9312-1c270fb63073"
+					(reference "R2302")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/cd74548a-80da-4f68-9df4-6809bc3e84bd"
+					(reference "R2802")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/eaac6859-8fdd-4b9a-a919-93d255be1c32"
+					(reference "R2002")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/f1aee8b4-3227-4add-b21d-fd90a36b5939"
+					(reference "R905")
+					(unit 1)
+				)
+				(path "/b6ccf16f-5cc5-4d5a-97fc-20f76ee5c73e/46c8924c-2920-47b1-b4fe-79b865326f34/fb7d3def-e2cf-4472-b685-550d13003eab"
+					(reference "R1302")
+					(unit 1)
+				)
+			)
+		)
+	)
+)
