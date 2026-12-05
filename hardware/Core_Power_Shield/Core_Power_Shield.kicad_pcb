@@ -698,7 +698,7 @@
 		(path "/864ca930-4e1a-4943-ae4b-e19b2a0ae868/4d0e2464-8853-4bc4-8789-3ce9395c51a6")
 		(sheetname "power")
 		(sheetfile "power.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -2.56 -1.31)
 			(end -2.56 8.11)
@@ -1017,7 +1017,7 @@
 		(path "/f12750c0-6c76-4a45-a173-27c24c1e92f5/c9078b9a-3cf4-402a-9784-f28219e765be")
 		(sheetname "DFPlayer")
 		(sheetfile "DFPlayer.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -2.56 -1.31)
 			(end -2.56 8.11)
@@ -1336,7 +1336,7 @@
 		(path "/7e70202a-e90f-47a3-b823-6270ae2b9da7/f018a4e1-49e8-449c-9b5e-ac188e90f54a")
 		(sheetname "bluetooth")
 		(sheetfile "bluetooth.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 5.73 -0.92)
 			(end 1.89 -0.92)
@@ -1609,7 +1609,7 @@
 		(path "/f12750c0-6c76-4a45-a173-27c24c1e92f5/46905462-efc8-4cdc-88ea-6bf1c16c54a4")
 		(sheetname "DFPlayer")
 		(sheetfile "DFPlayer.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 10.41 10.41)
 			(end -10.41 10.41)
@@ -2012,7 +2012,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/367b2eef-4a76-45c6-9b0d-272094f896a9")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 6.68 0)
 			(end 5.73 0)
@@ -2288,7 +2288,7 @@
 		(path "/864ca930-4e1a-4943-ae4b-e19b2a0ae868/e685fa2f-b328-4465-82be-fcf6fe992ac5")
 		(sheetname "power")
 		(sheetfile "power.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 1.33 -3.23)
 			(end 1.33 3.23)
@@ -3817,7 +3817,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/25f21c04-4d5f-421c-94e2-86525070bed3")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 6.06 8.11)
 			(end 6.06 -1.31)
@@ -4162,7 +4162,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/748e62b8-d138-468b-b1b0-4cd3ada5c147")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 0.99 0)
 			(end 2.17 0)
@@ -4523,7 +4523,7 @@
 		(path "/bbe6b2a3-f5d4-4925-8c3c-56186e13d6c2/277c5f70-a9b7-4f3e-82e3-b1d58d520ee6")
 		(sheetname "arduino")
 		(sheetfile "arduino.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 1.27 36.83)
 			(end -1.4 36.83)
@@ -5204,7 +5204,7 @@
 		(path "/bbe6b2a3-f5d4-4925-8c3c-56186e13d6c2/44fe0822-d5d9-452b-8958-02353f9be864")
 		(sheetname "arduino")
 		(sheetfile "arduino.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -0.25 1.5)
 			(end -0.25 3)
@@ -5577,7 +5577,7 @@
 		(path "/7e70202a-e90f-47a3-b823-6270ae2b9da7/85970620-adc4-4d64-8b34-e28336947972")
 		(sheetname "bluetooth")
 		(sheetfile "bluetooth.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 1.33 1.27)
 			(end 1.33 14.03)
@@ -5889,7 +5889,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/a7d2800a-3e21-45c2-8577-daf0befaf8a5")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 0.94 0)
 			(end 1.89 0)
@@ -6165,7 +6165,7 @@
 		(path "/864ca930-4e1a-4943-ae4b-e19b2a0ae868/1604650f-0478-4484-bf7c-0c1299a7e3b2")
 		(sheetname "power")
 		(sheetfile "power.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -1 1.2)
 			(end -1 4.4)
@@ -6407,7 +6407,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/1b4dee38-dd2e-4d94-b362-54f1b0e4abae")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 1.16 -1.33)
 			(end 1.16 8.95)
@@ -6737,7 +6737,7 @@
 		(path "/864ca930-4e1a-4943-ae4b-e19b2a0ae868/18174397-38c3-45cb-98b0-dfac62447b4c")
 		(sheetname "power")
 		(sheetfile "power.kicad_sch")
-		(attr smd)
+		(attr smd exclude_from_pos_files)
 		(fp_rect
 			(start -6.5 -4.5)
 			(end 11 7.5)
@@ -6914,7 +6914,7 @@
 		(path "/f12750c0-6c76-4a45-a173-27c24c1e92f5/477a68e3-7f53-4e9e-924e-b8fa2d9bc1c3")
 		(sheetname "DFPlayer")
 		(sheetfile "DFPlayer.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 1.89 0.92)
 			(end 5.73 0.92)
@@ -7190,7 +7190,7 @@
 		(path "/872f2964-4068-4f06-b55b-eb279442de71/da97d721-a516-4131-b7e9-a30e5a29671b")
 		(sheetname "DCC")
 		(sheetfile "DCC.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start 0.94 0)
 			(end 1.89 0)

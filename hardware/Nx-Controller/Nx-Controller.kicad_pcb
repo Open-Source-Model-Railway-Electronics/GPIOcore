@@ -199,8 +199,8 @@
 	(net 78 "/ROW6")
 	(net 79 "/ROW7")
 	(net 80 "/ROW8")
-	(net 81 "unconnected-(J1-Pin_4-Pad4)")
-	(net 82 "unconnected-(J1-Pin_3-Pad3)")
+	(net 81 "unconnected-(J1-Pin_16-Pad16)")
+	(net 82 "unconnected-(J1-Pin_15-Pad15)")
 	(net 83 "unconnected-(J2-Pin_3-Pad3)")
 	(net 84 "unconnected-(J2-Pin_4-Pad4)")
 	(net 85 "unconnected-(J2-Pin_8-Pad8)")
@@ -216,7 +216,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN60"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "a5f5dfb2-9dcb-40c7-9736-b9fbbcc951f1")
 			(effects
@@ -843,7 +843,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN42"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "bd8662cc-fbb8-4ca5-9bf5-36b8e332c242")
 			(effects
@@ -1145,7 +1145,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN40"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "68f3a800-b464-4dad-84c7-f62e372668dd")
 			(effects
@@ -2422,7 +2422,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN14"
-			(at -0.224 -2.929 -90)
+			(at -20.686 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "4ed72b7d-1c14-4d24-a3e2-12bb6b876608")
 			(effects
@@ -2724,7 +2724,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN43"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "1481f966-a325-4abf-8f19-4050c846a1b8")
 			(effects
@@ -3676,7 +3676,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN15"
-			(at -0.224 -2.929 -90)
+			(at -34.686 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "6293fbc2-689e-415e-bf83-4f5bd1ff080d")
 			(effects
@@ -4303,7 +4303,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN49"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "c84c1295-5bd9-414f-8ea9-67e2f594b762")
 			(effects
@@ -5905,7 +5905,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN35"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "407697c3-ad63-47f4-b0ba-7998b789a18d")
 			(effects
@@ -6532,7 +6532,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN23"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "5ac367c2-885d-4d52-9dac-41325d7dbf72")
 			(effects
@@ -7159,7 +7159,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN52"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "2f292417-6155-4c8c-9d11-57e3a8c2ac7a")
 			(effects
@@ -7461,7 +7461,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN11"
-			(at -0.224 -2.929 -90)
+			(at 21.314 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "97eb6739-2766-49d1-b862-d77edb87879f")
 			(effects
@@ -8088,7 +8088,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN36"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "fcaf1f39-d5f5-4a22-8298-f276cadea2c7")
 			(effects
@@ -8390,7 +8390,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN2"
-			(at -0.224 -2.929 -90)
+			(at 35.2 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "c0bea6da-edfd-47fa-a73e-3340896a6bde")
 			(effects
@@ -8692,7 +8692,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN8"
-			(at -0.224 -2.929 -90)
+			(at -48.8 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "c7fa8479-1ea5-4a60-9ab9-31060c899874")
 			(effects
@@ -8994,7 +8994,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN41"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "d4b31f51-9f34-43e8-aade-1c8031b9826c")
 			(effects
@@ -9621,7 +9621,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN4"
-			(at -0.224 -2.929 -90)
+			(at 7.2 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "af11d221-92cb-47a2-848e-cabba0402a0e")
 			(effects
@@ -10898,7 +10898,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN28"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "f4dbe326-3b3b-43b7-958d-e22b1bce7609")
 			(effects
@@ -11850,7 +11850,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN30"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "3f5c4096-9e6a-4e93-8633-3b91313b0731")
 			(effects
@@ -12152,7 +12152,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN10"
-			(at -0.224 -2.929 -90)
+			(at 35.314 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "fcf011ea-cb29-478b-8d1c-f4e1f7858d46")
 			(effects
@@ -12779,7 +12779,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN31"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "2f2d6032-3af4-440a-801d-96bc360c4f74")
 			(effects
@@ -14381,7 +14381,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN18"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "d32157fc-f415-436b-ba3e-85a7fef00008")
 			(effects
@@ -15333,7 +15333,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN12"
-			(at -0.224 -2.929 -90)
+			(at 7.314 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "fa31e80d-8327-4b4f-a13c-7574dcc1686a")
 			(effects
@@ -15635,7 +15635,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN59"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "157733b9-4d2c-4f3c-b60e-6ce7b7f019ff")
 			(effects
@@ -16587,7 +16587,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN34"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "c9a69e5c-9943-46ac-8c1d-7236a41c3cd9")
 			(effects
@@ -17539,7 +17539,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN48"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "a7c50699-3044-4818-9fb4-8a5898185f82")
 			(effects
@@ -17841,7 +17841,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN44"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "d3435f84-b2ed-4854-817b-8c11cb50eb3f")
 			(effects
@@ -19118,7 +19118,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN3"
-			(at -0.224 -2.929 -90)
+			(at 21.2 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "067e8d61-1fb4-42b9-b3ca-8ae88f822ce4")
 			(effects
@@ -19420,7 +19420,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN62"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "bda7161d-7f5f-4e1c-b91a-819ef2eb873c")
 			(effects
@@ -21347,7 +21347,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN63"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "caaaf761-6623-4b33-a172-59d1757e06a6")
 			(effects
@@ -21649,7 +21649,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN37"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "03fc6fdd-173f-4f26-8d4d-81ef95f6394d")
 			(effects
@@ -22276,7 +22276,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN51"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "9cb06efb-b37d-4aa4-8f9b-664b20621de8")
 			(effects
@@ -22903,7 +22903,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN24"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "699bdbf5-066d-4c2f-a2fb-2934de55a0e7")
 			(effects
@@ -24505,7 +24505,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN7"
-			(at -0.224 -2.929 -90)
+			(at -34.8 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "5d5b1ef3-7c9c-4f2e-bc1d-49d4509e1418")
 			(effects
@@ -25457,7 +25457,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN64"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "9dd6eed5-b3b7-4537-842c-152d4752aed1")
 			(effects
@@ -25759,7 +25759,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN25"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "75d7306e-803a-43fb-a661-44b34924c214")
 			(effects
@@ -26386,7 +26386,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN26"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "508645b6-5599-441c-b452-69f23f73eb48")
 			(effects
@@ -26688,7 +26688,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN19"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "7dc72c05-bbe6-4b25-aab4-05ae6e72aecb")
 			(effects
@@ -26990,7 +26990,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN58"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "a188cb79-f6a2-4b06-a9b7-098e58de12b8")
 			(effects
@@ -27292,7 +27292,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN50"
-			(at -0.224 -2.929 -90)
+			(at 34.806 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "9e4d6e25-583a-49f0-bee8-e46abd9e7eac")
 			(effects
@@ -28244,7 +28244,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN13"
-			(at -0.224 -2.929 -90)
+			(at -6.686 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "16b56327-4b93-4e64-b009-38ed000dfed0")
 			(effects
@@ -28546,7 +28546,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN56"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "7b1ce9ca-5dba-470f-ab7c-cd5ad8f5dd99")
 			(effects
@@ -29173,7 +29173,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN1"
-			(at -0.224 -2.929 -90)
+			(at 49.2 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "1fbfda41-bdad-44e0-b541-7a2a3919abbb")
 			(effects
@@ -29800,7 +29800,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN29"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "3bc97d62-f9db-45f3-8f57-8cf45a231c03")
 			(effects
@@ -30102,7 +30102,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN22"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "ac6245b7-e478-4c63-916c-76c89b0b1aa1")
 			(effects
@@ -30404,7 +30404,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN45"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "01a16a17-2185-4695-a258-9f0f4ccd8691")
 			(effects
@@ -30706,7 +30706,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN17"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "81ed3e60-5b81-4004-b50d-e3b1ff98422e")
 			(effects
@@ -31333,7 +31333,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN21"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "ca07b874-f250-4c7e-98c0-5c73d7333ef6")
 			(effects
@@ -31635,7 +31635,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN47"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "653b4701-8b10-4d6b-bcab-cdeb1574ca14")
 			(effects
@@ -32262,7 +32262,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN53"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "73860caa-0a13-421f-bb03-81433033bf29")
 			(effects
@@ -32564,7 +32564,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN32"
-			(at -0.224 -2.929 -90)
+			(at -49.194 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "e28585ca-4230-496b-9516-b233a854c90d")
 			(effects
@@ -32866,7 +32866,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN46"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.805 90)
 			(layer "F.SilkS")
 			(uuid "7e9f8c31-1f09-480c-92b3-ab61f5fad40b")
 			(effects
@@ -33168,7 +33168,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN39"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "444e4a91-57cc-408a-bec4-41c950255305")
 			(effects
@@ -33470,7 +33470,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN5"
-			(at -0.224 -2.929 -90)
+			(at -6.8 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "31e9021d-e999-43c5-bd99-022468c5f74f")
 			(effects
@@ -34422,7 +34422,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN33"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "cc20e99b-72fd-4c9a-b30a-1e8f7ed844de")
 			(effects
@@ -34724,7 +34724,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN55"
-			(at -0.224 -2.929 -90)
+			(at -35.194 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "fd92f02a-c3f8-4b1e-a30e-667e5b1886ff")
 			(effects
@@ -35676,7 +35676,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN6"
-			(at -0.224 -2.929 -90)
+			(at -20.8 -2.895 90)
 			(layer "F.SilkS")
 			(uuid "9e0acafd-76c8-4694-821e-10956931ae66")
 			(effects
@@ -35978,7 +35978,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN27"
-			(at -0.224 -2.929 -90)
+			(at 20.806 -2.929 90)
 			(layer "F.SilkS")
 			(uuid "6160c57f-6e71-47fd-9dc6-0285173bd251")
 			(effects
@@ -36605,7 +36605,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN54"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.997 90)
 			(layer "F.SilkS")
 			(uuid "b1f6fc32-0200-45eb-8fdc-d67529845501")
 			(effects
@@ -36907,7 +36907,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN9"
-			(at -0.224 -2.929 -90)
+			(at 49.314 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "84c893b4-1491-40fd-843c-61797ca26dce")
 			(effects
@@ -37534,7 +37534,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN38"
-			(at -0.224 -2.929 -90)
+			(at -21.194 -2.867 90)
 			(layer "F.SilkS")
 			(uuid "a9259700-330b-4407-a548-0b1daec4039a")
 			(effects
@@ -38161,7 +38161,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN16"
-			(at -0.224 -2.929 -90)
+			(at -48.686 -3.053 90)
 			(layer "F.SilkS")
 			(uuid "e32d8d24-d3bf-4dab-aa49-4fbddb2a5a69")
 			(effects
@@ -39113,7 +39113,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN57"
-			(at -0.224 -2.929 -90)
+			(at 48.806 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "e8a34ea6-97e9-4abc-ae44-4c2674938b8d")
 			(effects
@@ -39415,7 +39415,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN20"
-			(at -0.224 -2.929 -90)
+			(at 6.806 -2.991 90)
 			(layer "F.SilkS")
 			(uuid "158218e7-831b-4f51-bb37-752f230c2900")
 			(effects
@@ -39717,7 +39717,7 @@
 		(descr "JST SH compatible 2-pin 1.0 mm SMD vertical (top entry) header, Lingqiang LQ-1.0-2PLT, LCSC/JLCPCB C54618691. Mates with JST SH (SHR-02V-S) plugs. Land pattern from the Lingqiang datasheet: pins 0.7x1.7, mounting pads 0.8x2.5 (differs from the JST BM02B-SRSS-TB land). https://www.lcsc.com/datasheet/C54618691.pdf")
 		(tags "connector JST SH vertical SMD 1.0mm BM02B-SRSS-TB LQ-1.0-2PLT Lingqiang C54618691")
 		(property "Reference" "BTN61"
-			(at -0.224 -2.929 -90)
+			(at -7.194 -2.935 90)
 			(layer "F.SilkS")
 			(uuid "b8c2d1e3-5eee-4f3e-b53b-cce7bc4cd73e")
 			(effects
@@ -40427,7 +40427,7 @@
 		(path "/2a6d0ad1-f054-4575-b86a-a81a65e64db7")
 		(sheetname "Root")
 		(sheetfile "Nx-Controller.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -44.51)
 			(end -1.33 -1.27)
@@ -40618,9 +40618,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 82 "unconnected-(J1-Pin_3-Pad3)")
+			(net 78 "/ROW6")
 			(pinfunction "Pin_3")
-			(pintype "passive+no_connect")
+			(pintype "passive")
 			(uuid "f3744396-4556-4598-9dde-33740f6c2395")
 		)
 		(pad "4" thru_hole oval
@@ -40629,9 +40629,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 81 "unconnected-(J1-Pin_4-Pad4)")
+			(net 77 "/ROW5")
 			(pinfunction "Pin_4")
-			(pintype "passive+no_connect")
+			(pintype "passive")
 			(uuid "7c0d49e9-d0a8-46e8-9b29-0712f5cecfdc")
 		)
 		(pad "5" thru_hole oval
@@ -40640,7 +40640,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 78 "/ROW6")
+			(net 76 "/ROW4")
 			(pinfunction "Pin_5")
 			(pintype "passive")
 			(uuid "a6cf7df2-2edc-471f-a150-1e679ec2f588")
@@ -40651,7 +40651,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 77 "/ROW5")
+			(net 75 "/ROW3")
 			(pinfunction "Pin_6")
 			(pintype "passive")
 			(uuid "48226b46-570e-4bed-b136-8fbc4ebe2db4")
@@ -40662,7 +40662,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 76 "/ROW4")
+			(net 74 "/ROW2")
 			(pinfunction "Pin_7")
 			(pintype "passive")
 			(uuid "7588142c-1a10-4e40-b3ce-8c79b7a186da")
@@ -40673,7 +40673,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 75 "/ROW3")
+			(net 73 "/ROW1")
 			(pinfunction "Pin_8")
 			(pintype "passive")
 			(uuid "3ba6d96a-b7b9-4df1-bf11-ed4f990f9ab8")
@@ -40684,7 +40684,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 74 "/ROW2")
+			(net 15 "/COL8")
 			(pinfunction "Pin_9")
 			(pintype "passive")
 			(uuid "357114d7-404c-435a-8e8a-15bfc8dfa579")
@@ -40695,7 +40695,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 73 "/ROW1")
+			(net 14 "/COL7")
 			(pinfunction "Pin_10")
 			(pintype "passive")
 			(uuid "dc75b4bf-dedd-4347-8d1f-8613aeeb51c7")
@@ -40706,7 +40706,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 15 "/COL8")
+			(net 12 "/COL6")
 			(pinfunction "Pin_11")
 			(pintype "passive")
 			(uuid "dec9b93f-7b36-4b62-8c49-0867b03f1e9b")
@@ -40717,7 +40717,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 14 "/COL7")
+			(net 9 "/COL5")
 			(pinfunction "Pin_12")
 			(pintype "passive")
 			(uuid "16e05645-97c9-4120-b389-7770276ba87d")
@@ -40728,7 +40728,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 12 "/COL6")
+			(net 7 "/COL4")
 			(pinfunction "Pin_13")
 			(pintype "passive")
 			(uuid "6f855390-3e1f-4f99-9f27-35b03cb0c5ad")
@@ -40739,7 +40739,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 9 "/COL5")
+			(net 5 "/COL3")
 			(pinfunction "Pin_14")
 			(pintype "passive")
 			(uuid "2798530a-3a42-4f6a-b060-74be62dd41a2")
@@ -40750,9 +40750,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 7 "/COL4")
+			(net 82 "unconnected-(J1-Pin_15-Pad15)")
 			(pinfunction "Pin_15")
-			(pintype "passive")
+			(pintype "passive+no_connect")
 			(uuid "eb7fd711-2a9a-4793-a003-30c76ca442c6")
 		)
 		(pad "16" thru_hole oval
@@ -40761,9 +40761,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net 5 "/COL3")
+			(net 81 "unconnected-(J1-Pin_16-Pad16)")
 			(pinfunction "Pin_16")
-			(pintype "passive")
+			(pintype "passive+no_connect")
 			(uuid "61b8b3d3-8b12-477a-aea4-86a72f30b9d2")
 		)
 		(pad "17" thru_hole oval
@@ -40876,7 +40876,7 @@
 		(path "/0972d42e-9ec2-462a-8641-6327fdfb9fc6")
 		(sheetname "Root")
 		(sheetfile "Nx-Controller.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 1.33 -1.27)
 			(end -1.33 -1.27)
@@ -41627,46 +41627,6 @@
 			(uuid "d7ba37b4-84df-4450-a294-3aa8fe4fc45b")
 		)
 	)
-	(gr_line
-		(start 240.709 87.391)
-		(end 238.169 87.391)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "3be20658-3e36-4672-b350-eb66551b96c5")
-	)
-	(gr_line
-		(start 240.836 128.158)
-		(end 238.931 128.158)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "acfc5180-c33e-4304-a765-5f3169eb3b9e")
-	)
-	(gr_line
-		(start 240.709 107.711)
-		(end 238.169 107.711)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "d6937334-88e5-45fe-a4bd-93167df51ced")
-	)
-	(gr_line
-		(start 240.201 128.158)
-		(end 237.661 128.158)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "ec2bb738-3f0f-45be-b803-3e5ffb730920")
-	)
 	(gr_arc
 		(start 132 49.5)
 		(mid 129.171573 48.328427)
@@ -41751,30 +41711,6 @@
 		(layer "Edge.Cuts")
 		(uuid "fdd89bf9-d1d1-4760-951a-312e50934a00")
 	)
-	(gr_text "COL8"
-		(at 238.423 105.425 -90)
-		(layer "F.SilkS")
-		(uuid "17eb099c-10b6-44a2-8094-6ba5b804a26d")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-			(justify bottom)
-		)
-	)
-	(gr_text "ROW8"
-		(at 238.423 125.618 -90)
-		(layer "F.SilkS")
-		(uuid "28058ebd-c429-4fd1-bc64-4075e2726edb")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-			(justify bottom)
-		)
-	)
 	(gr_text "IO-Core Nx Button Interface"
 		(at 78.5 74 90)
 		(layer "F.SilkS")
@@ -41783,30 +41719,6 @@
 			(font
 				(size 2 2)
 				(thickness 0.3)
-			)
-			(justify bottom)
-		)
-	)
-	(gr_text "COL1\n"
-		(at 238.423 89.804 -90)
-		(layer "F.SilkS")
-		(uuid "977669a9-c27f-45ed-bd70-aa9ca9f12146")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-			(justify bottom)
-		)
-	)
-	(gr_text "ROW1"
-		(at 238.423 109.997 -90)
-		(layer "F.SilkS")
-		(uuid "eec36197-d2d6-4475-881a-6bfdb93b61a8")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
 			)
 			(justify bottom)
 		)
@@ -41878,6 +41790,14 @@
 			(extension_offset 0.5) keep_text_aligned)
 	)
 	(segment
+		(start 129.244 51.012)
+		(end 130.2 51.968)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "0010ac8d-7c8c-453e-bad7-6a29cb947739")
+	)
+	(segment
 		(start 80.414 51.012)
 		(end 87.414 51.012)
 		(width 0.2)
@@ -41887,11 +41807,11 @@
 	)
 	(segment
 		(start 122.414 51.012)
-		(end 128.314 51.012)
+		(end 129.244 51.012)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 1)
-		(uuid "41a99bca-7402-4f1c-9783-d280355ff172")
+		(uuid "21c5dcc9-004b-40b6-9821-2bb0329fd6e4")
 	)
 	(segment
 		(start 122.414 51.012)
@@ -41900,6 +41820,14 @@
 		(layer "F.Cu")
 		(net 1)
 		(uuid "5fd16159-2114-4c3e-83e5-48ec22926c18")
+	)
+	(segment
+		(start 130.2 51.968)
+		(end 130.2 53.452)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "ef3658d8-6d54-4abd-9fdf-48bf935ee49c")
 	)
 	(segment
 		(start 80.414 50.012)
@@ -41918,12 +41846,20 @@
 		(uuid "0db43002-e7c5-49e1-a453-7e4bb9fca595")
 	)
 	(segment
-		(start 122.414 58.012)
-		(end 128.4015 58.012)
+		(start 128.18 58.012)
+		(end 130.2 55.992)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 3)
-		(uuid "106e4d5a-4b03-465d-9db8-8cff9c7666e0")
+		(uuid "0bf377e7-48f7-43f9-9fe7-97ae46ec4131")
+	)
+	(segment
+		(start 122.414 58.012)
+		(end 128.016 58.012)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 3)
+		(uuid "70374abc-8270-45a9-aef1-1ce804fce3f0")
 	)
 	(segment
 		(start 80.414 58.012)
@@ -41932,6 +41868,14 @@
 		(layer "F.Cu")
 		(net 3)
 		(uuid "bd1ae67e-a162-4962-9fbf-f51f8e98395e")
+	)
+	(segment
+		(start 128.016 58.012)
+		(end 128.18 58.012)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 3)
+		(uuid "dcafd040-ce8b-4679-80ac-8e6cb862a3bd")
 	)
 	(segment
 		(start 80.414 57.012)
@@ -41964,6 +41908,22 @@
 		(layer "F.Cu")
 		(net 5)
 		(uuid "993fbd0a-f93b-41a2-a3f8-4b7130b5a3bd")
+	)
+	(segment
+		(start 130.2 63.612)
+		(end 128.8 65.012)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 5)
+		(uuid "ed6b89c0-29ba-4f2b-8622-a453ab4351b6")
+	)
+	(segment
+		(start 128.8 65.012)
+		(end 128.794 65.012)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 5)
+		(uuid "fb65b79b-1ad0-4749-9084-b8fb372d4e09")
 	)
 	(segment
 		(start 80.414 61.162)
@@ -42006,6 +41966,22 @@
 		(uuid "c0e3c727-ed73-4b45-853f-14a69b44c8cc")
 	)
 	(segment
+		(start 127.889 68.463)
+		(end 127.889 70.548)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 7)
+		(uuid "c747e70e-3f83-4721-ab95-a752c7b1aa86")
+	)
+	(segment
+		(start 130.2 66.152)
+		(end 127.889 68.463)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 7)
+		(uuid "da1d9f2d-b4c6-4f05-aa23-63bdbcd2fb98")
+	)
+	(segment
 		(start 122.414 72.012)
 		(end 125.984 72.012)
 		(width 0.2)
@@ -42030,12 +42006,60 @@
 		(uuid "ae859a31-dca1-425b-8898-d07f7479bc2c")
 	)
 	(segment
-		(start 128.289 77.469)
-		(end 126.746 79.012)
+		(start 127 72.073396)
+		(end 127 75.057)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "0b64120d-2bfe-46b5-82c3-55cd436f1e38")
+	)
+	(segment
+		(start 130.2 68.692)
+		(end 128.339 70.553)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "0f4e4876-95db-46af-864e-e5da7d8b855d")
+	)
+	(segment
+		(start 128.339 70.553)
+		(end 128.339 70.734396)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "1654b88c-1a84-45f7-aa9b-bfc217f7cdbf")
+	)
+	(segment
+		(start 127 75.057)
+		(end 127 76.18)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "5a20b852-2f7c-449e-a430-69799542b91c")
+	)
+	(segment
+		(start 127 75.057)
+		(end 127 77.869)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "79d6e353-875d-4e75-b485-f016186804f3")
+	)
+	(segment
+		(start 128.339 70.734396)
+		(end 127 72.073396)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 9)
+		(uuid "97406460-e521-4781-9efb-76b2a4153dbe")
+	)
+	(segment
+		(start 125.857 79.012)
+		(end 122.414 79.012)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 9)
-		(uuid "425b6fe5-014a-4494-b1c1-90144bb408af")
+		(uuid "b28fa5a2-7a30-4ebd-afa9-996c7af6978b")
 	)
 	(segment
 		(start 122.414 79.012)
@@ -42046,12 +42070,12 @@
 		(uuid "bc547261-e107-417c-be77-07c01bc15b79")
 	)
 	(segment
-		(start 126.746 79.012)
-		(end 122.414 79.012)
-		(width 0.2)
+		(start 127 77.869)
+		(end 125.857 79.012)
+		(width 0.25)
 		(layer "F.Cu")
 		(net 9)
-		(uuid "d4d3a998-e4ce-4701-a9ed-e78cf9977bd0")
+		(uuid "f85d3bae-a4e1-43f1-bc93-895ee4070a79")
 	)
 	(segment
 		(start 80.414 75.162)
@@ -42086,12 +42110,20 @@
 		(uuid "d5ba1036-ab44-4f28-8f53-97d567f25e9e")
 	)
 	(segment
-		(start 128.689 83.942)
+		(start 127.45 85.181)
+		(end 127.08 85.551)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 12)
+		(uuid "197d4d1f-0bb7-4f5c-b837-3cec05f43fe3")
+	)
+	(segment
+		(start 127.08 85.551)
 		(end 126.619 86.012)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 12)
-		(uuid "2ca8004b-2930-4bdb-858a-e33d14e83781")
+		(uuid "40f1291a-670b-474b-9242-5a3da4d74744")
 	)
 	(segment
 		(start 126.619 86.012)
@@ -42100,6 +42132,22 @@
 		(layer "F.Cu")
 		(net 12)
 		(uuid "5413f91e-affd-4bb4-9bc5-81397039ac32")
+	)
+	(segment
+		(start 127.45 73.982)
+		(end 127.45 85.181)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 12)
+		(uuid "7fad468b-1058-4197-9d24-1b92c150dad8")
+	)
+	(segment
+		(start 130.2 71.232)
+		(end 127.45 73.982)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 12)
+		(uuid "df895902-e244-4734-afb7-3e523eba1c75")
 	)
 	(segment
 		(start 80.414 86.012)
@@ -42126,6 +42174,14 @@
 		(uuid "c6d626c3-7f50-4566-81aa-2ba77dac419a")
 	)
 	(segment
+		(start 130.2 73.772)
+		(end 127.9 76.072)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 14)
+		(uuid "0e6e3fdc-cf18-4312-8a0a-8af36a66ebc4")
+	)
+	(segment
 		(start 122.414 93.012)
 		(end 80.414 93.012)
 		(width 0.2)
@@ -42135,19 +42191,35 @@
 	)
 	(segment
 		(start 122.414 93.012)
-		(end 127.508 93.012)
+		(end 125.349 93.012)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 14)
-		(uuid "e2e852d4-cf2d-406a-9aef-b7355cdf2abf")
+		(uuid "732af7c9-c4dc-4f4e-a458-0a8e684ec3ec")
 	)
 	(segment
-		(start 122.414 100.012)
-		(end 125.222 100.012)
+		(start 127.9 90.461)
+		(end 125.349 93.012)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 14)
+		(uuid "752349dd-32c1-4037-942a-b48c2bfd497e")
+	)
+	(segment
+		(start 127.9 76.072)
+		(end 127.9 90.461)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 14)
+		(uuid "f9bb427f-36a5-4978-aade-5f1af8cad28a")
+	)
+	(segment
+		(start 130.717677 98.266)
+		(end 126.968 98.266)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 15)
-		(uuid "30cd3a6c-b365-4a7a-8555-00b4ae5727e7")
+		(uuid "011d9c5d-7087-4444-acda-e3d7a9543cac")
 	)
 	(segment
 		(start 80.414 100.012)
@@ -42158,20 +42230,44 @@
 		(uuid "49b473cd-8f93-4418-a8ea-4d4f5cf117c6")
 	)
 	(segment
-		(start 125.222 100.012)
-		(end 127.381 97.853)
+		(start 131.35 97.633677)
+		(end 130.717677 98.266)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 15)
-		(uuid "4c49d5e4-e874-4206-9aff-92651b25135b")
+		(uuid "4a4502b3-8890-42de-b6fb-69e6ad121c30")
 	)
 	(segment
-		(start 127.381 97.853)
-		(end 127.381 93.738)
+		(start 131.35 77.462)
+		(end 131.35 97.633677)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 15)
-		(uuid "80aede5d-4437-438e-bdf9-a1dca1556989")
+		(uuid "690da65e-45c4-422e-bfc2-9cd0493bb688")
+	)
+	(segment
+		(start 125.222 100.012)
+		(end 122.414 100.012)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 15)
+		(uuid "ba658b5c-7bc8-4265-9213-03ba43fda5d4")
+	)
+	(segment
+		(start 130.2 76.312)
+		(end 131.35 77.462)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 15)
+		(uuid "d4358b4a-e081-4af7-a41a-7208c3ea12ad")
+	)
+	(segment
+		(start 126.968 98.266)
+		(end 125.222 100.012)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 15)
+		(uuid "dac6eaa5-15b2-4e14-b21e-35d245a982b0")
 	)
 	(segment
 		(start 80.414 96.162)
@@ -43534,12 +43630,12 @@
 		(uuid "ebae0585-e5bc-40ca-8b05-0c7174d9ac0e")
 	)
 	(segment
-		(start 82.944 75.232)
-		(end 81.014 77.162)
+		(start 126.913 75.565)
+		(end 130.2 78.852)
 		(width 0.25)
 		(layer "B.Cu")
 		(net 73)
-		(uuid "0d9afdf7-6413-4a1b-b3ad-45950b182a42")
+		(uuid "10b72340-44ea-442b-8846-6f16b0247ff4")
 	)
 	(segment
 		(start 80.964 86.747)
@@ -43582,6 +43678,14 @@
 		(uuid "57477d23-9c0a-47df-959b-b911db1ef934")
 	)
 	(segment
+		(start 81.014 77.162)
+		(end 82.944 75.232)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 73)
+		(uuid "5b53955d-4be6-4c5d-842b-15b5cd46a224")
+	)
+	(segment
 		(start 80.899 65.862)
 		(end 80.899 63.277)
 		(width 0.2)
@@ -43622,6 +43726,14 @@
 		(uuid "be5c1e92-e319-4bd9-afcb-4e9ffa7df5f3")
 	)
 	(segment
+		(start 126.286 75.232)
+		(end 126.619 75.565)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 73)
+		(uuid "c9f7bde7-d766-49bd-a0fe-94f4883a3fcb")
+	)
+	(segment
 		(start 81.014 79.862)
 		(end 81.014 77.162)
 		(width 0.2)
@@ -43630,12 +43742,28 @@
 		(uuid "d1b6bed9-3ce0-4e0b-b43d-433e7256e885")
 	)
 	(segment
+		(start 126.619 75.565)
+		(end 126.913 75.565)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 73)
+		(uuid "db6f31f0-bc8f-4bd0-a813-6826fea85107")
+	)
+	(segment
 		(start 80.899 73.088)
 		(end 80.899 70.04)
 		(width 0.2)
 		(layer "B.Cu")
 		(net 73)
 		(uuid "f5d8968e-c537-4d3b-8f56-94ff20ec4ba6")
+	)
+	(segment
+		(start 82.944 75.232)
+		(end 126.286 75.232)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 73)
+		(uuid "fc9c5bee-5094-444e-a0c6-3252a5f07a9e")
 	)
 	(segment
 		(start 87.239 59.887)
@@ -44014,20 +44142,20 @@
 		(uuid "00537df7-8ae4-4948-8bd0-d3bcd23a4de0")
 	)
 	(segment
+		(start 88.568 81.392)
+		(end 86.995 79.819)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 74)
+		(uuid "1763ebfc-136d-454c-a2f5-5db7d73c6c5f")
+	)
+	(segment
 		(start 86.964 93.783206)
 		(end 86.992794 93.812)
 		(width 0.25)
 		(layer "B.Cu")
 		(net 74)
 		(uuid "287e694e-6cd0-4483-833a-bf760426c3e9")
-	)
-	(segment
-		(start 87.697 80.521)
-		(end 86.995 79.819)
-		(width 0.25)
-		(layer "B.Cu")
-		(net 74)
-		(uuid "344dceb3-fabd-4934-b507-bcb551085032")
 	)
 	(segment
 		(start 87.12321 56.21232)
@@ -44060,6 +44188,14 @@
 		(layer "B.Cu")
 		(net 74)
 		(uuid "787737a3-58b3-45ec-8686-71f1115204ae")
+	)
+	(segment
+		(start 130.2 81.392)
+		(end 88.568 81.392)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 74)
+		(uuid "7ba71955-d6e0-46ea-aaab-f91e89001db8")
 	)
 	(segment
 		(start 87.12321 70.21232)
@@ -44478,6 +44614,14 @@
 		(uuid "f46550b5-5689-42b4-b661-7be576bc3fad")
 	)
 	(segment
+		(start 130.2 83.932)
+		(end 128.67 82.402)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 75)
+		(uuid "120b3b66-285a-4492-938e-f2f2c89d41e1")
+	)
+	(segment
 		(start 93.119246 65.833787)
 		(end 93.119246 63.210246)
 		(width 0.25)
@@ -44494,12 +44638,12 @@
 		(uuid "18c30e54-1bf1-4ab8-b5bd-bbf436492178")
 	)
 	(segment
-		(start 96.139022 81.162)
-		(end 93.089022 84.212)
-		(width 0.14)
+		(start 101.092 82.169)
+		(end 95.132022 82.169)
+		(width 0.25)
 		(layer "B.Cu")
 		(net 75)
-		(uuid "3a017d19-84c9-4880-a352-595840e237f4")
+		(uuid "37724804-6776-4873-a111-02f9d16d1154")
 	)
 	(segment
 		(start 93.090733 84.213711)
@@ -44508,6 +44652,14 @@
 		(layer "B.Cu")
 		(net 75)
 		(uuid "3dbc9600-d3ac-4c82-b52f-7aa5f6319cfe")
+	)
+	(segment
+		(start 95.132022 82.169)
+		(end 94.873511 82.427511)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 75)
+		(uuid "4dc082d7-0e17-4bea-a525-41fa2bed0722")
 	)
 	(segment
 		(start 93.077845 72.924845)
@@ -44534,6 +44686,14 @@
 		(uuid "84e5a3c0-904b-4709-aaaf-94484726cc79")
 	)
 	(segment
+		(start 101.325 82.402)
+		(end 101.092 82.169)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 75)
+		(uuid "8c1e9ae3-cb18-44ce-b860-124972cee15b")
+	)
+	(segment
 		(start 93.091 58.864)
 		(end 92.964 58.737)
 		(width 0.25)
@@ -44548,6 +44708,14 @@
 		(layer "B.Cu")
 		(net 75)
 		(uuid "9c3a81e1-044b-48be-9879-a735843cc85e")
+	)
+	(segment
+		(start 128.67 82.402)
+		(end 101.325 82.402)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 75)
+		(uuid "9f09ebd3-3346-4914-8479-1e5935c7176d")
 	)
 	(segment
 		(start 92.964 93.916)
@@ -44572,6 +44740,14 @@
 		(layer "B.Cu")
 		(net 75)
 		(uuid "c10334b4-6e66-4b35-acd9-ce390f394c9a")
+	)
+	(segment
+		(start 94.873511 82.427511)
+		(end 93.089022 84.212)
+		(width 0.14)
+		(layer "B.Cu")
+		(net 75)
+		(uuid "dc271897-f011-4baa-9dab-ca529a9301b5")
 	)
 	(segment
 		(start 93.12321 49.250176)
@@ -44990,6 +45166,14 @@
 		(uuid "0ba5e5c4-1b3e-4722-b3fa-02e251badedd")
 	)
 	(segment
+		(start 100.252566 82.852)
+		(end 122.591173 82.852)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 76)
+		(uuid "1839a761-3867-456a-a390-4bd9a340d1be")
+	)
+	(segment
 		(start 98.964 49.212)
 		(end 98.964 51.771559)
 		(width 0.25)
@@ -45092,6 +45276,22 @@
 		(layer "B.Cu")
 		(net 76)
 		(uuid "e50540f0-7472-483c-8bf4-a2d1b8626691")
+	)
+	(segment
+		(start 126.211173 86.472)
+		(end 130.2 86.472)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 76)
+		(uuid "ea16b0a7-2122-4e59-9b72-ada7525e0db1")
+	)
+	(segment
+		(start 122.591173 82.852)
+		(end 126.211173 86.472)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 76)
+		(uuid "efc1da03-c369-4c6d-9583-6d6425965cb9")
 	)
 	(segment
 		(start 106.364 68.012)
@@ -45470,12 +45670,12 @@
 		(uuid "191713ba-b1ca-4b51-a318-803a164cdbda")
 	)
 	(segment
-		(start 106.004531 87.693)
+		(start 107.323531 89.012)
 		(end 105.12321 86.811679)
 		(width 0.25)
 		(layer "B.Cu")
 		(net 77)
-		(uuid "2f808905-1b8e-427a-be50-fcfee0ef6a87")
+		(uuid "3c04e6c6-b3bf-4af8-ad55-cb0aead8cc2a")
 	)
 	(segment
 		(start 105.029 58.793091)
@@ -45548,6 +45748,14 @@
 		(layer "B.Cu")
 		(net 77)
 		(uuid "bc9087f6-5fc5-4355-8afb-ab18552e19fe")
+	)
+	(segment
+		(start 130.2 89.012)
+		(end 107.323531 89.012)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 77)
+		(uuid "d80f6b00-b85a-4697-9915-55f66874a2fc")
 	)
 	(segment
 		(start 105.029 55.943)
@@ -45918,6 +46126,14 @@
 		(uuid "f21c8c1c-6607-4bb0-a506-5658785ae2c9")
 	)
 	(segment
+		(start 115.865 90.637)
+		(end 129.285 90.637)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 78)
+		(uuid "059009cd-be9a-49dd-b053-8ccf9afeab5e")
+	)
+	(segment
 		(start 111.114 86.802469)
 		(end 111.12321 86.811679)
 		(width 0.25)
@@ -45948,6 +46164,14 @@
 		(layer "B.Cu")
 		(net 78)
 		(uuid "0c5a04c6-a600-4a95-a10d-ad40e428e05a")
+	)
+	(segment
+		(start 114.005 90.637)
+		(end 114.935 91.567)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 78)
+		(uuid "4169d0c4-cde8-45bf-9a91-fba01e79174d")
 	)
 	(segment
 		(start 111.114 93.80247)
@@ -45982,6 +46206,14 @@
 		(uuid "5ae5051b-b41f-4cf2-a189-c4044b0b51f3")
 	)
 	(segment
+		(start 111.599008 90.637)
+		(end 114.005 90.637)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 78)
+		(uuid "74be423b-aa5e-4c60-9d6d-58b97a1da0d9")
+	)
+	(segment
 		(start 110.998 77.025)
 		(end 110.998 79.819)
 		(width 0.25)
@@ -46004,6 +46236,22 @@
 		(layer "B.Cu")
 		(net 78)
 		(uuid "ba7581a9-e6e8-491b-999a-1b5a15305186")
+	)
+	(segment
+		(start 114.935 91.567)
+		(end 115.865 90.637)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 78)
+		(uuid "bcf4b481-f19f-47a4-a23f-2fdfb9f55d8c")
+	)
+	(segment
+		(start 129.285 90.637)
+		(end 130.2 91.552)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 78)
+		(uuid "cc1fc6f1-d25b-4e3c-8a19-496dbbf57d3a")
 	)
 	(segment
 		(start 111.12321 49.21232)
@@ -46174,6 +46422,14 @@
 		(uuid "b5392363-2db0-4e36-88bd-eb409006bd24")
 	)
 	(segment
+		(start 128.27 94.234)
+		(end 130.058 94.234)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 79)
+		(uuid "b85d5edb-7e99-488a-a363-7d9223f90448")
+	)
+	(segment
 		(start 118.364 89.012)
 		(end 116.964 90.412)
 		(width 0.25)
@@ -46268,6 +46524,22 @@
 		(layer "F.Cu")
 		(net 79)
 		(uuid "ef6aa6c4-d4f4-4b90-8757-6746c64d7a5f")
+	)
+	(segment
+		(start 130.058 94.234)
+		(end 130.2 94.092)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 79)
+		(uuid "fdb40309-0d12-4bb9-8933-9c29a8135014")
+	)
+	(via
+		(at 128.27 94.234)
+		(size 0.8)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net 79)
+		(uuid "03790034-2927-40ca-b737-b25687641a3e")
 	)
 	(via
 		(at 116.967 84.137)
@@ -46382,14 +46654,6 @@
 		(uuid "ed37e532-6c15-4676-8972-1f39993fad6e")
 	)
 	(segment
-		(start 129.668 94.618)
-		(end 117.772729 94.618)
-		(width 0.25)
-		(layer "B.Cu")
-		(net 79)
-		(uuid "10719ad8-e349-4bd3-9ce9-e3c22d8b9bef")
-	)
-	(segment
 		(start 116.964 91.212)
 		(end 116.964 93.809271)
 		(width 0.25)
@@ -46420,6 +46684,14 @@
 		(layer "B.Cu")
 		(net 79)
 		(uuid "3ff0dc1a-c5ac-4d3a-93fd-627240345e2c")
+	)
+	(segment
+		(start 127.886 94.618)
+		(end 128.27 94.234)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 79)
+		(uuid "73f8c5db-c443-4d23-912c-c2c2f44d60e4")
 	)
 	(segment
 		(start 117.772729 94.618)
@@ -46460,6 +46732,14 @@
 		(layer "B.Cu")
 		(net 79)
 		(uuid "ef18eaea-5bd8-4ae3-b3af-40d2e8efd5ad")
+	)
+	(segment
+		(start 117.772729 94.618)
+		(end 127.886 94.618)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 79)
+		(uuid "f33a97fb-4678-4274-a8a5-b3ddd99093d1")
 	)
 	(segment
 		(start 117.114 72.769925)
@@ -46542,6 +46822,14 @@
 		(uuid "3d4b6794-96c2-43fe-9d7c-ca93e8b97b96")
 	)
 	(segment
+		(start 125.73 96.075)
+		(end 126.287 96.632)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 80)
+		(uuid "424d97ae-4064-4d97-9890-5318f621a2f8")
+	)
+	(segment
 		(start 124.427 96.075)
 		(end 124.364 96.012)
 		(width 0.25)
@@ -46580,6 +46868,14 @@
 		(layer "F.Cu")
 		(net 80)
 		(uuid "4e887c0e-6c8e-4a72-aef1-9f4e555baa43")
+	)
+	(segment
+		(start 126.287 96.632)
+		(end 130.2 96.632)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 80)
+		(uuid "53173ea9-19d6-4021-a3d6-15d3fda84420")
 	)
 	(segment
 		(start 123.063 66.711)
@@ -46790,14 +47086,6 @@
 		(uuid "3d49a670-edf4-4dab-a59b-af77febc31d2")
 	)
 	(via
-		(at 125.73 96.075)
-		(size 0.5)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net 80)
-		(uuid "3f250d73-d7ab-438c-bbef-82709431e422")
-	)
-	(via
 		(at 122.936 79.946)
 		(size 0.5)
 		(drill 0.3)
@@ -46900,14 +47188,6 @@
 		(layer "B.Cu")
 		(net 80)
 		(uuid "0185c1bd-6db4-4ad2-95ab-4d1138998291")
-	)
-	(segment
-		(start 130.751 96.075)
-		(end 125.73 96.075)
-		(width 0.25)
-		(layer "B.Cu")
-		(net 80)
-		(uuid "1a0e7c83-daba-4f26-86c8-5a3614867d30")
 	)
 	(segment
 		(start 123.063 65.976)
