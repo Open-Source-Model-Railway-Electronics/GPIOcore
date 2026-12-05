@@ -178,7 +178,73 @@ def iocore_points(pads):
 
 
 def nx_points(pads):
-    return [(short_net(p['net']), p) for p in pads if p['ref'] == 'J1']
+    return [(short_net(p['net']), p) for p in pads if p['ref'] == 'J1' and not p['net'].startswith('unconnected')]
+
+
+# top screw terminals shared by IO-Core Basic and Power-Core
+CORE_TERMINALS = {('J1101', '1'): 'POW ~1', ('J1101', '2'): 'POW ~2',
+                  ('J301', '1'): 'DCC A', ('J301', '2'): 'DCC B',
+                  ('J3101', '1'): 'LINK IN 1', ('J3101', '2'): 'LINK IN 2',
+                  ('J2901', '1'): 'LINK OUT TX', ('J2901', '2'): 'LINK OUT +5V'}
+
+
+def port_name(net):
+    """PO1..PO16 / P17 / P18 -> P1..P18; other nets keep their short name (+5VA -> 5V)."""
+    n = short_net(net)
+    return re.sub(r'^PO?(\d+)$', r'P\1', n).replace('+5VA', '5V')
+
+
+def basic_points(pads):
+    pts = [(CORE_TERMINALS[(p['ref'], p['num'])], p) for p in pads if (p['ref'], p['num']) in CORE_TERMINALS]
+    pts += [(short_net(p['net']), p) for p in pads if p['ref'] == 'J2501']          # SPK1 / SPK2
+    # TTL header: three 1x18 strips side by side, signal J1601 (P1-P18), 5V J1602, GND J1603; same pin = same port
+    port = {p['num']: port_name(p['net']) for p in pads if p['ref'] == 'J1601'}
+    for ref, suffix in (('J1601', 'TTL'), ('J1602', '5V'), ('J1603', 'GND')):
+        pts += [('%s %s' % (port[p['num']], suffix), p) for p in pads if p['ref'] == ref]
+    # 2x5 IDC headers for the satellite boards, named after the ports they carry
+    for ref in ('J1001', 'J601', 'J701'):
+        hdr = [p for p in pads if p['ref'] == ref]
+        ports = sorted(int(port_name(p['net'])[1:]) for p in hdr if re.fullmatch(r'P\d+', port_name(p['net'])))
+        for p in hdr:
+            pts.append(('IDC P%d-P%d pin %s (%s)' % (ports[0], ports[-1], p['num'], port_name(p['net'])), p))
+    return pts
+
+
+def output_port(pads, net):
+    """Port that switches an output: drain net -> MOSFET gate -> series resistor -> P<n>."""
+    q = next(p for p in pads if p['ref'].startswith('Q') and p['func'] == 'D' and p['net'] == net)
+    gate = next(p['net'] for p in pads if p['ref'] == q['ref'] and p['func'] == 'G')
+    for r in pads:
+        if r['ref'].startswith('R') and r['net'] == gate:
+            other = next(o for o in pads if o['ref'] == r['ref'] and o['num'] != r['num'])
+            if re.fullmatch(r'P\d+', short_net(other['net'])):
+                return short_net(other['net'])
+    return '?'
+
+
+def power_points(pads):
+    pts = [(CORE_TERMINALS[(p['ref'], p['num'])], p) for p in pads if (p['ref'], p['num']) in CORE_TERMINALS]
+    for ref in sorted({p['ref'] for p in pads if p['value'] == 'Screw_Terminal_01x03'}):
+        term = sorted((p for p in pads if p['ref'] == ref), key=lambda p: p['num'])
+        outs = [output_port(pads, p['net']) for p in term if short_net(p['net']) != 'VCC']
+        for p in term:
+            if short_net(p['net']) == 'VCC':
+                pts.append(('VCC (+) %s/%s' % tuple(outs), p))
+            else:
+                pts.append((output_port(pads, p['net']) + ' OUT', p))
+    return pts
+
+
+def addon_points(pads):
+    header = {'1': 'OUT (P17/P18)', '2': '+5V', '3': 'GND'}
+    pts = [(header[p['num']], p) for p in pads if p['ref'] == 'J1']
+    # button row: the plated holes (terminal / pin header); the bare pads below them are the same nets
+    row = sorted((p for p in pads if p['ref'] != 'J1' and p['ref'].startswith('J') and p['drill'] > 0),
+                 key=lambda p: p['x'])
+    for i, p in enumerate(row):
+        n = short_net(p['net'])
+        pts.append(('Button ' + n[1:] if n.startswith('B') else 'COM ' + ('left' if i == 0 else 'right'), p))
+    return pts
 
 
 def shield_points(pads):
@@ -213,7 +279,7 @@ def iocore_labels(pts):
 
 
 def nx_labels(pts):
-    return [(n[0] + n[-1], x, y + 1.95, 0.8) for n, x, y in pts]          # C1..C8, R1..R8
+    return [(n[0] + n[-1], x - 2.1, y, 0.8) for n, x, y in pts]           # C1..C8, R1..R8, left of the strip
 
 
 def shield_labels(pts):
@@ -226,13 +292,22 @@ def shield_labels(pts):
     return out
 
 
+no_labels = lambda pts: []
+
 BOARDS = [
-    dict(name='IO-Core', title='IOcore board', pcb='hardware/IO-Core-Power/IO-Core-Power.kicad_pcb',
-         points=iocore_points, labels=iocore_labels),
+    dict(name='IO-Core-Basic', title='IO-Core Basic', pcb='hardware/IO-Core/IO-Core-Basic.kicad_pcb',
+         points=basic_points, labels=no_labels),
+    dict(name='Power-Core', title='Power-Core', pcb='hardware/Power-Core/Power-Core.kicad_pcb',
+         points=power_points, labels=no_labels),
+    dict(name='Core-Power-Shield', title='Core Power Shield (Nano)',
+         pcb='hardware/Core_Power_Shield/Core_Power_Shield.kicad_pcb', points=shield_points, labels=shield_labels),
+    dict(name='Button-Addon', title='IO-Core Button Addon',
+         pcb='hardware/IO-Core Button Addon/IO-Core-Button-Addon.kicad_pcb', points=addon_points, labels=no_labels),
     dict(name='Nx-Controller', title='NX connector board', pcb='hardware/Nx-Controller/Nx-Controller.kicad_pcb',
          points=nx_points, labels=nx_labels),
-    dict(name='IO-Core-Power-Shield', title='DCC power shield (Nano)',
-         pcb='hardware/DCC_Power_Shield/IO-Core-Power-Shield.kicad_pcb', points=shield_points, labels=shield_labels),
+    # The prototype board (hardware/IO-Core-Power) is gone. The example diagrams (make_wiring.py) and the board
+    # guide (make_board_overview.py) still use it, so it stays in the library from its last generated files.
+    dict(name='IO-Core', title='IOcore board', pcb=None),
 ]
 
 
@@ -321,8 +396,40 @@ def element_points(tag, el):
     if tag == 'circle':
         cx, cy, r = (float(el.get(a)) for a in ('cx', 'cy', 'r'))
         return [(cx - r, cy - r), (cx + r, cy + r)]
-    nums = [float(v) for v in _NUM.findall(el.get('d') or el.get('points') or '')]
-    return list(zip(nums[0::2], nums[1::2]))
+    d = el.get('d') or el.get('points') or ''
+    if tag != 'path' or not re.search(r'[Aa]', d):
+        nums = [float(v) for v in _NUM.findall(d)]
+        return list(zip(nums[0::2], nums[1::2]))
+    # path with arcs (KiCad writes absolute M / L / A): sample every arc, so its bulge counts too
+    pts = []
+    for cmd, args in re.findall(r'([MLAZ])([^MLAZ]*)', d):
+        nums = [float(v) for v in _NUM.findall(args)]
+        if cmd == 'A':
+            for i in range(0, len(nums) - 6, 7):
+                pts += arc_points(pts[-1], *nums[i:i + 7])
+        else:
+            pts += list(zip(nums[0::2], nums[1::2]))
+    return pts
+
+
+def arc_points(p0, rx, ry, rot, large, sweep, x1, y1, n=16):
+    """Points on an SVG arc from p0 to (x1, y1) (circular arcs only, as KiCad writes them)."""
+    x0, y0 = p0
+    r = max(rx, 1e-9)
+    mx, my = (x0 - x1) / 2, (y0 - y1) / 2
+    d2 = mx * mx + my * my
+    r = max(r, math.sqrt(d2))
+    k = math.sqrt(max(r * r - d2, 0) / d2) if d2 else 0
+    if bool(large) == bool(sweep):
+        k = -k
+    cx, cy = (x0 + x1) / 2 + k * my, (y0 + y1) / 2 - k * mx
+    a0, a1 = math.atan2(y0 - cy, x0 - cx), math.atan2(y1 - cy, x1 - cx)
+    da = a1 - a0
+    if sweep and da < 0:
+        da += 2 * math.pi
+    elif not sweep and da > 0:
+        da -= 2 * math.pi
+    return [(cx + r * math.cos(a0 + da * i / n), cy + r * math.sin(a0 + da * i / n)) for i in range(1, n + 1)]
 
 
 def clean_svg(src, dst, bbox, pads, labels=()):
@@ -1089,6 +1196,36 @@ def components():
     s.pin('OUT', 'L', 20)
     s.pin('GND', 'L', 40)
     out.append(s)
+
+    # Servo with the cable on the left, for parts to the right of a board (IO-Core Basic header)
+    servo = next(x for x in out if x.title == 'Servo')
+    out.append(servo.mirrored('Servo (cable left)'))
+
+    # Push button standing up: narrow, so a row of them fits the 2.54 mm pad pitch of the Button Addon
+    s = Shape('Push button (vertical)', 24, 80)
+    s.line([(12, 20), (12, 32)], sw=1.2)
+    s.line([(12, 48), (12, 60)], sw=1.2)
+    s.circle(12, 32, 1.8, fill='#ffffff', stroke=INK, sw=1.2)
+    s.circle(12, 48, 1.8, fill='#ffffff', stroke=INK, sw=1.2)
+    s.line([(5, 28), (5, 52)], sw=1.6)                 # the plate that closes the contacts
+    s.line([(1, 40), (5, 40)], sw=1.2)                 # push rod
+    s.line([(1, 35), (1, 45)], sw=1.6)
+    s.pin('1', 'T', 12, '')
+    s.pin('2', 'B', 12, '')
+    out.append(s)
+
+    # LED for the IO-Core Basic: every port has a 330 ohm series resistor on the board, so only the LED
+    s = Shape('LED (resistor on the board)', 100, 40,
+              'IO-Core Basic: + on TTL, - on GND; the board has a 330 ohm resistor on every port (about 9 mA)')
+    s.body(20, 0, 100, 40)
+    wire_to_icon(s, [(24, 12), (44, 12)])
+    led_icon(s, 44, 12)
+    wire_to_icon(s, [(56, 12), (80, 12), (80, 28), (24, 28)])
+    s.pin('+', 'L', 12, '')
+    s.pin('-', 'L', 28, '')
+    s.text(11, 5, '+', size=9, align='center')
+    s.text(11, 35, '−', size=9, align='center')
+    out.append(s)
     return out
 
 
@@ -1119,6 +1256,28 @@ def vertex(cid, value, style, x, y, w, h, tooltip=None):
 
 
 # ---------------------------------------------------------------------------
+def board_files(b):
+    """Read the PCB, write boards/<name>-clean.svg and -pins.csv; return (w_mm, h_mm, points, clean svg)."""
+    bbox, is_rect, pads = read_pcb(os.path.join(REPO, b['pcb']))
+    if not is_rect:
+        print('note: %s outline is not a single rectangle; the bounding box is drawn' % b['name'])
+    w_mm, h_mm = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    pts = []
+    for name, p in b['points'](pads):
+        x, y = p['x'] - bbox[0], p['y'] - bbox[1]
+        pts.append((name, round(x, 3), round(y, 3), round(x / w_mm, 4), round(y / h_mm, 4)))
+    pts.sort(key=lambda r: (r[2], r[1]))
+    labels = b['labels']([(r[0], r[1], r[2]) for r in pts])
+    svg = clean_svg(os.path.join(BOARD_DIR, b['name'] + '.svg'),
+                    os.path.join(BOARD_DIR, b['name'] + '-clean.svg'), bbox, pads, labels)
+    with open(os.path.join(BOARD_DIR, b['name'] + '-pins.csv'), 'w', encoding='utf-8', newline='') as f:
+        wr = csv.writer(f, lineterminator='\n')
+        wr.writerow(['name', 'x_mm', 'y_mm', 'fx', 'fy'])
+        wr.writerows(pts)
+    return w_mm, h_mm, pts, svg
+
+
+
 def main():
     preview = None
     if '--preview' in sys.argv:
@@ -1128,22 +1287,14 @@ def main():
     lib = []
     board_info = {}
     for b in BOARDS:
-        bbox, is_rect, pads = read_pcb(os.path.join(REPO, b['pcb']))
-        if not is_rect:
-            print('note: %s outline is not a single rectangle; the bounding box is drawn' % b['name'])
-        w_mm, h_mm = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        pts = []
-        for name, p in b['points'](pads):
-            x, y = p['x'] - bbox[0], p['y'] - bbox[1]
-            pts.append((name, round(x, 3), round(y, 3), round(x / w_mm, 4), round(y / h_mm, 4)))
-        pts.sort(key=lambda r: (r[2], r[1]))
-        labels = b['labels']([(r[0], r[1], r[2]) for r in pts])
-        svg = clean_svg(os.path.join(BOARD_DIR, b['name'] + '.svg'),
-                        os.path.join(BOARD_DIR, b['name'] + '-clean.svg'), bbox, pads, labels)
-        with open(os.path.join(BOARD_DIR, b['name'] + '-pins.csv'), 'w', encoding='utf-8', newline='') as f:
-            wr = csv.writer(f, lineterminator='\n')
-            wr.writerow(['name', 'x_mm', 'y_mm', 'fx', 'fy'])
-            wr.writerows(pts)
+        if b['pcb'] is None:   # frozen board: reuse the files made when its PCB still existed
+            with open(os.path.join(BOARD_DIR, b['name'] + '-pins.csv'), encoding='utf-8') as f:
+                pts = [(r['name'], float(r['x_mm']), float(r['y_mm']), float(r['fx']), float(r['fy']))
+                       for r in csv.DictReader(f)]
+            svg = open(os.path.join(BOARD_DIR, b['name'] + '-clean.svg'), encoding='utf-8').read()
+            w_mm, h_mm = (float(v) for v in re.search(r'width="([\d.]+)mm" height="([\d.]+)mm"', svg).groups())
+        else:
+            w_mm, h_mm, pts, svg = board_files(b)
         W, H = round(w_mm * PX_PER_MM), round(h_mm * PX_PER_MM)
         b64 = base64.b64encode(svg.encode('utf-8')).decode('ascii')
         points = ','.join('[%s,%s,0]' % (r[3], r[4]) for r in pts)
@@ -1152,8 +1303,8 @@ def main():
         lib.append(dict(xml=cell_model([vertex('2', b['title'], style, 0, 0, W, H)]), w=W, h=H,
                         title=b['title'], aspect='fixed'))
         board_info[b['name']] = dict(style=style, w=W, h=H, pts={r[0]: (r[3], r[4]) for r in pts})
-        print('%-22s %5.1f x %5.1f mm  %4d x %4d px  %3d points  svg %d kB' % (
-            b['name'], w_mm, h_mm, W, H, len(pts), len(svg) // 1024))
+        print('%-22s %5.1f x %5.1f mm  %4d x %4d px  %3d points  svg %d kB%s' % (
+            b['name'], w_mm, h_mm, W, H, len(pts), len(svg) // 1024, '  (frozen)' if b['pcb'] is None else ''))
 
     comps = components()
     comp_style = {}
@@ -1172,13 +1323,13 @@ def main():
     print('library: %d shapes' % len(lib))
 
     # --- test diagram: a servo on P1 -------------------------------------
-    io = board_info['IO-Core']
+    io = board_info['IO-Core-Basic']
     servo_style, servo = comp_style['Servo']
     bx, by = 200, 40
     sx, sy = 0, 460
     pin_y = {n: py for n, px, py in servo.pins}
     wires = [('SIG', 'P1 TTL', '#f08c00', 170), ('+5V', 'P1 5V', '#e03131', 180), ('GND', 'P1 GND', '#8b5a2b', 190)]
-    cells = [vertex('board', 'IOcore board', io['style'], bx, by, io['w'], io['h']),
+    cells = [vertex('board', 'IO-Core Basic', io['style'], bx, by, io['w'], io['h']),
              vertex('servo', 'Servo (turnout 1)', servo_style, sx, sy, servo.w, servo.h, tooltip=servo.note)]
     for i, (spin, bpin, colour, xv) in enumerate(wires):
         fx, fy = io['pts'][bpin]
