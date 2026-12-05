@@ -1,176 +1,183 @@
-# NX-editor
+# NX-Editor
 
-Een webpagina om een sporenplan te tekenen voor een NX-schakeltableau (start- en stopknop).
-De editor berekent zelf de rijwegen tussen de knoppen, laat ze in een simulatie zien en schrijft
-ze via USB naar het board.
+A web page to draw the track plan of an NX (entrance-exit) control panel. The editor finds the routes between the
+buttons by itself, shows them in a simulation and writes them to the board over USB.
 
-## Gebruik
+**Open it online:** <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>
 
-1. Open `index.html` in **Chrome of Edge**. Tekenen en simuleren werken gewoon met een dubbelklik
-   op het bestand. Web Serial (USB) vraagt een "veilige" pagina: Chrome rekent lokale bestanden
-   daar normaal onder, maar is dat bij jou niet zo, gebruik dan een lokale server
-   (`python -m http.server` in deze map, dan `http://localhost:8000`) of zet de map online
-   (bijv. GitHub Pages). Firefox en Safari kunnen geen USB-poort openen.
-2. **Tekenen**: er is geen "geladen gereedschap" meer; je overschrijft nooit per ongeluk iets.
-   - **Slepen** uit de lijst links naar het raster zet een onderdeel neer. **Klikken** in de lijst
-     neemt het mee: klik in het raster om het neer te zetten, Shift+klik om er nog een te zetten.
-   - Tijdens het slepen of meenemen draai je met **← →**, **R** of het muiswiel: één onderdeel 45°,
-     een groep (selectie of geplakt blok) 90° als geheel, zodat alles op elkaar blijft aansluiten.
-     De lijst links draait niet mee.
-   - **Klik** een onderdeel om het te kiezen (rechts de eigenschappen), **sleep** het om het te
-     verplaatsen (groen = vrij, rood = bezet). **Ctrl+klik** zet er meer bij.
-   - **Slepen over leeg raster** kiest een blok. Klik daarna een onderdeel in de lijst om de lege
-     vakken te vullen (Shift+klik: alles overschrijven).
-   - **Shift+klik** trekt recht spoor vanaf het vorige stuk: horizontaal, verticaal of 45° schuin.
-   - **Ctrl+C / X / V**: kopiëren, knippen, plakken (het geplakte blok hangt aan de muis; wissels,
-     seinen en knoppen krijgen nieuwe nummers). **Ctrl+A**: alles. **Delete**: weg.
-     **Pijltjes**: de selectie één vak verschuiven. **R / Shift+R / rechtermuisknop**: draaien
-     (één onderdeel 45°, een selectie 90° als groep).
-   - **Ctrl+Z / Ctrl+Y** (of ↶ ↷ bovenaan): alles ongedaan maken en opnieuw doen, ook routes,
-     seinbeelden en een geopend bestand.
-   - Een **rood stipje** is een spooreinde dat nergens op aansluit.
-   - Nieuwe wissels, seinen en knoppen krijgen automatisch het eerstvolgende vrije nummer.
-3. **Routes** worden na elke wijziging automatisch berekend. Rechts staat de lijst:
-   - muis boven een route = route blauw in het plan;
-   - ▶ = route in de simulatie stellen, ✎ = met de hand aanpassen, ✕ = verbergen/verwijderen;
-   - *+ Nieuwe route* maakt een handmatige route, ook voor één knop (stopknop "geen").
-   - Tijdens het bewerken klik je in het plan op wissels (0 → 1 → weg) en op seinen (erin / eruit).
-4. **Simuleren**: klik een knop (blijft geel vastgehouden), daarna een tweede knop. De route wordt
-   gesteld en kort groen getoond. Dezelfde knop nog een keer = enkele-knop-route. Klik op een
-   wissel om hem met de hand om te zetten. `Esc` laat een knop los.
-5. **Opslaan / Openen**: het plan als JSON-bestand. De editor bewaart het laatste plan ook zelf in
-   de browser (localStorage).
-6. **Board**: *Verbind USB* kiest de COM-poort; *Test-board* is een nagebootst board in de browser
-   om zonder hardware te testen. Daarna *Schrijf naar board* of *Lees van board*.
-   Wat er over de lijn gaat staat in de browserconsole (F12); fouten ook in de statusbalk.
+> The editor's own labels are still in Dutch; this page gives each label with its meaning, for example
+> **Verbind USB** (connect USB). An English interface follows with the translations.
 
-Op de pc hoeft niets geïnstalleerd te worden behalve Chrome/Edge en, als Windows hem niet zelf
-vindt, de CH340-driver van WCH.
+## Use
 
-## Seinen
+1. Open the editor in **Chrome or Edge**: online (link above), or `index.html` from this folder. Drawing and
+   simulating also work from the file on your disk. Web Serial (USB) needs a "secure" page: the online version
+   is one. If Chrome does not count your local file as secure, run a local server (`python -m http.server` in
+   this folder, then <http://localhost:8000>). Firefox and Safari cannot open a USB port.
+2. **Draw.** There is no "loaded tool", so you never overwrite anything by accident.
+   - **Drag** a part from the list on the left (**Onderdelen**, parts) onto the grid to place it. **Click** a part
+     in the list to pick it up: click in the grid to put it down, Shift+click to put down another one.
+   - While dragging or carrying, rotate with **← →**, **R** or the mouse wheel: one part turns 45°, a group (a
+     selection or a pasted block) turns 90° as a whole, so everything stays connected. The list on the left does
+     not rotate.
+   - **Click** a part to select it (its properties are on the right), **drag** it to move it (green = free, red =
+     taken). **Ctrl+click** adds to the selection.
+   - **Drag over an empty grid** to select a block. Then click a part in the list to fill the empty squares
+     (Shift+click: overwrite everything).
+   - **Shift+click** draws straight track from the previous piece: horizontal, vertical or at 45°.
+   - **Ctrl+C / X / V**: copy, cut, paste (the pasted block hangs on the mouse; turnouts, signals and buttons get
+     new numbers). **Ctrl+A**: everything. **Delete**: remove. **Arrow keys**: move the selection one square.
+     **R / Shift+R / right mouse button**: rotate (one part 45°, a selection 90° as a group).
+   - **Ctrl+Z / Ctrl+Y** (or ↶ ↷ at the top): undo and redo everything, including routes, signal aspects and an
+     opened file.
+   - A **red dot** is a track end that connects to nothing.
+   - New turnouts, signals and buttons get the next free number.
+3. **Routes** are worked out again after every change. The list is on the right:
+   - mouse over a route = the route shows blue in the plan;
+   - ▶ = set the route in the simulation, ✎ = edit by hand, ✕ = hide / delete;
+   - **+ Nieuwe route** (new route) makes a route by hand, also for a single button (exit button "none").
+   - While editing, click turnouts in the plan (0 → 1 → out) and signals (in / out).
+4. **Simuleren** (simulate): click a button (it stays yellow), then a second button. The route is set and shows
+   green for a moment. The same button again = a single-button route. Click a turnout to throw it by hand. `Esc`
+   lets go of a button.
+5. **Plan opslaan / Openen…** (save / open): the plan as a JSON file. The editor also keeps the last plan in the
+   browser (localStorage). **Voorbeeld** loads the example plan.
+6. **Board**: **Verbind USB** (connect USB) chooses the COM port; **Test-board** is a simulated board in the
+   browser, to test without hardware. Then **Schrijf naar board** (write to board) or **Lees van board** (read
+   from board). What goes over the line is in the browser console (F12); errors also show in the status bar.
 
-Een sein is een recht stuk spoor met een sein eraan. Het **pijltje op het spoor** wijst de rijrichting
-aan waarvoor het geldt (draaien met R). Eigenschappen: adres (een eigen adres, niet dat van een
-wissel), 2–4 lampen en het **beeld in de route**.
+Nothing needs to be installed on the PC except Chrome or Edge and, if Windows does not find it by itself, the
+CH340 driver from WCH.
 
-**Lampen:** A groen, B geel, C wit, **D rood**. Rood (stop) zit altijd op D, ook bij 2- en 3-lichts
-(A + D, A + B + D): op de blokprint schakelt D ook het relais dat het spoor voor het sein afschakelt.
-D knippert daarom nooit. De kleur van A, B en C kun je wijzigen.
+## Signals
 
-**Wat een route met de seinen doet** (de editor rekent het uit, het board stuurt gewoon de lijst):
+A signal is a straight piece of track with a signal on it. The **arrow on the track** shows the direction of
+travel it is for (rotate with R). Properties: address (an address of its own, not that of a turnout), 2–4 lamps,
+and the **aspect in the route**.
 
-1. **Stop eerst**, rood (alleen D):
-   - **tegensein**: een sein op de rijweg dat de andere kant op kijkt;
-   - **flank**: een sein dat naar een wissel van deze rijweg kijkt die nu de verkeerde kant op ligt
-     (één van zijn eigen routes wil die wissel anders).
-2. **Dan de wissels.**
-3. **Als laatste de seinen in de rijrichting**, met het beeld in de route.
+**Lamps:** A green, B yellow, C white, **D red**. Red (stop) is always on D, also on 2- and 3-lamp signals (A + D,
+A + B + D): on the block signal board, D also switches the relay that cuts the power of the track in front of the
+signal. That is why D never blinks. You can change the colour of A, B and C.
 
-Bij tien sporen die samenkomen tot één, gaan dus de seinen van de negen andere sporen op rood.
-Seinen tellen mee in het maximum per route (20 voor de NX-Controller, 14 voor IOcore).
+**What a route does with the signals** (the editor works it out, the board just sends the list):
 
-In de routelijst staat elk sein met zijn lampjes en een label (*tegensein*, *flank*): **klik een
-lampje** om het uit / aan / knipperend te zetten, **✕** haalt het sein uit deze route, **↺** zet het
-terug. Zo'n aanpassing blijft bewaard, ook als je het plan verder tekent en de route opnieuw berekend
-wordt.
+1. **Stop first**, red (D only):
+   - **opposing signal**: a signal on the route that faces the other way;
+   - **flank**: a signal that faces a turnout of this route that now lies the wrong way (one of its own routes
+     wants that turnout the other way).
+2. **Then the turnouts.**
+3. **Last, the signals in the direction of travel**, with the aspect of the route.
 
-Let op: een sein valt pas terug op rood als een volgende route dat doet. Terugvallen zodra de trein
-voorbij is, vraagt bezetmelders (later).
+So when ten tracks join into one, the signals of the nine other tracks go to red. Signals count towards the
+maximum per route (20 for the NX-Controller, 14 for IOcore).
 
-Het beeld is een DCC-extended-waarde: lamp A = 1, B = 2, C = 4, D = 8 opgeteld; knipperend 16, 32, 64.
-Over de board link gaat het als extended frame.
+In the route list every signal shows its lamps and a label (*tegensein* = opposing, *flank*): **click a lamp** to
+set it off / on / blinking, **✕** takes the signal out of this route, **↺** puts it back. Such a change is kept,
+also when you draw on and the route is worked out again.
+
+Note: a signal only goes back to red when a next route does so. Going back to red as soon as the train has
+passed needs occupancy detectors (later).
+
+The aspect is a DCC extended value: lamp A = 1, B = 2, C = 4, D = 8, added up; blinking 16, 32, 64. Over the
+board link it goes as an extended frame.
 
 ## IOcore (export)
 
-Kies bovenaan **IOcore (export)**. Op IOcore is er één knop per rijweg (maximaal 16). Een rijweg maak je
-op twee manieren, door elkaar te gebruiken:
+Choose **IOcore (export)** at the top. On IOcore there is one button per route (up to 16), and the export is
+made for the **IO-Core Basic** (it uses P17 / P18 and the board link). There are two ways to make a route, and
+you can mix them:
 
-1. **Rijwegknop inleren.** Sleep een **Rijwegknop** (R1–R16, alleen in de IOcore-stand in de lijst) ergens
-   op het paneel; hij hoort niet op het spoor. **Klik** hem: je zit in inleren. Klik in het plan de
-   **wissels** (0 = recht, 1 = afbuigend, nog eens = eruit) en de **seinen** (erin / eruit); wat erbij hoort
-   kleurt oranje. Rechts zet je een wissel om of stel je het seinbeeld in. **Enter** = opslaan, **Esc** =
-   annuleren; een andere rijwegknop klikken slaat op en gaat verder met die. Met *Begin met* neem je een
-   berekende route over en vul je die aan. **Slepen** verplaatst de knop (dan geen inleren).
-2. **Een berekende route kiezen** met de **IO**-knop in de routelijst (knoppen op het spoor als begin en eind).
+1. **Teach a route button.** Drag a **Rijwegknop** (route button, R1–R16; only in the list in IOcore mode)
+   anywhere on the panel; it does not belong on the track. **Click** it to start teaching. Click the
+   **turnouts** in the plan (0 = straight, 1 = diverging, again = out) and the **signals** (in / out); what
+   belongs to the route turns orange. On the right you throw a turnout or set the aspect of a signal. **Enter** =
+   save, **Esc** = cancel; clicking another route button saves and goes on with that one. **Begin met** (start
+   with) takes over a worked-out route for you to add to. **Dragging** moves the button (no teaching then).
+2. **Choose a worked-out route** with the **IO** button in the route list (buttons on the track as start and end).
 
-Een rijwegknop R*n* is altijd IOcore-route *n*; de IO-routes vullen de vrije nummers, in de volgorde
-waarin je ze kiest. In de simulatie klik je een rijwegknop om zijn rijweg te stellen.
+A route button R*n* is always IOcore route *n*; the IO routes fill the free numbers, in the order you choose
+them. In the simulation, click a route button to set its route.
 
-*Exporteer IOcore-bestand* maakt een bordbestand voor de IOcore Configurator (openen, of via
-*Bestand → Importeren* bij een bestaand board):
+**Exporteer IOcore-bestand** (export IOcore file) makes a board file for the IOcore Configurator (open it, or use
+*File → Import* on an existing board):
 
-- route 1–8 op een weerstandsladder op **A6**, 9–16 op **A7** (1 kΩ-stappen, 4k7 pull-up);
-- route *n* ook op DCC-adres *eerste adres* + *n* − 1 (standaard 201): elke richting start hem;
-- een **LED per route** op P1–P15 (single steady): aan als eerste stap, uit als laatste, dus hij brandt
-  zolang de rijweg gesteld wordt. **Route 16 heeft geen LED**: IOcore heeft 16 uitgangen en één is de
-  board link;
-- de wissels en seinen als stappen naar één uitgang **Board link (TX)**; interlocking *aan*.
+- routes 1–8 on a resistor ladder on **P17 (A6)**, 9–16 on **P18 (A7)**: a Button Addon on each. The values in
+  the file assume 1 kΩ steps with a 4k7 pull-up; the Button Addon has a 10 kΩ pull-up, so teach the real value
+  of every button in the Configurator (*Use this value*);
+- route *n* also on DCC address *first address* + *n* − 1 (201 by default): either direction starts it;
+- an **LED per route** on P1–P15 (single steady): on as the first step, off as the last, so it is lit while the
+  route is being set. **Route 16 has no LED**: IOcore has 16 outputs and one of them is the board link;
+- the turnouts and signals as steps to one output **Board link (TX)**; interlocking *on*.
 
-Een route mag op IOcore maximaal 14 wissels en seinen hebben (16 stappen met de LED), alle routes
-samen 254 stappen. Lege rijwegknoppen en te lange routes geven een melding in plaats van een bestand.
+On IOcore a route may have up to 14 turnouts and signals (16 steps with the LED), all routes together 254 steps.
+Empty route buttons and routes that are too long give a message instead of a file.
 
-## Regels voor routes
+## Rules for routes
 
-- Een route loopt van knop naar knop en gaat **nooit door een andere knop**. Langere rijwegen
-  maak je door twee routes achter elkaar te zetten.
-- Zijn er meerdere wegen tussen twee knoppen, dan kiest de editor de kortste (minste vakken).
-- A → B en B → A zijn twee aparte routes, elk met hun eigen seinen.
-- Maximaal 20 wissels per route; een Engelse wissel telt als 2 (twee adressen).
-- Adressen 1–255 (de adressen van de board link en de IOcore-decoders), knoppen 1–64
-  (een matrix van 8 × 8: knop = rij × 8 + kolom + 1).
-- Maximaal 496 routes; het board meldt bij het verbinden hoeveel er passen.
-- Handmatige routes winnen van automatische routes met dezelfde knoppen en blijven bewaard als
-  het plan verandert. Een verborgen automatische route komt terug via *herstellen*.
+- A route runs from button to button and **never through another button**. Make longer routes by putting two
+  routes one after the other.
+- If there are several ways between two buttons, the editor takes the shortest (fewest squares).
+- A → B and B → A are two separate routes, each with its own signals.
+- Up to 20 turnouts per route; a double slip counts as 2 (two addresses).
+- Addresses 1–255 (the addresses of the board link and the IOcore decoders), buttons 1–64 (an 8 × 8 matrix:
+  button = row × 8 + column + 1).
+- Up to 496 routes; the board says how many fit when you connect.
+- Routes made by hand win over automatic routes with the same buttons, and are kept when the plan changes. A
+  hidden automatic route comes back with **herstellen** (restore).
 
-## Bestanden
+## Files
 
-| Bestand | Inhoud |
+| File | Contents |
 |---|---|
-| `index.html` | pagina-opbouw en CSS |
-| `js/model.js` | richtingen, onderdeeltypen, plan-functies, JSON in/uit voor het plan |
-| `js/protocol.js` | frame- en route-codering volgens het protocol van de NX-Controller |
-| `js/routes.js` | zoeken van routes (breadth-first search), route-hulpfuncties |
-| `js/render.js` | tekenen op het canvas |
-| `js/serial.js` | Web Serial-poort, nagebootst NX-Controller-board (`MockLink`), protocol-client |
-| `js/iocore.js` | export naar een IOcore-bordbestand (rijwegknoppen, LED per route, board link) |
-| `js/example.js` | ingebouwd voorbeeldplan (zelfde inhoud als `examples/voorbeeld.json`) |
-| `js/app.js` | gebruikersinterface: tekenen, simulatie, routelijst, bestanden, board |
-| `tests.html` + `js/tests.js` | automatische tests; open `tests.html` in de browser |
-| `PROTOCOL.md` | verwijst naar `../NX-Controller/PROTOCOL.md`, het contract met de firmware |
+| `index.html` | page layout and CSS |
+| `js/model.js` | directions, part types, plan functions, JSON in / out for the plan |
+| `js/protocol.js` | frame and route coding, following the NX-Controller protocol |
+| `js/routes.js` | route search (breadth-first search), route helpers |
+| `js/render.js` | drawing on the canvas |
+| `js/serial.js` | Web Serial port, a simulated NX-Controller board (`MockLink`), protocol client |
+| `js/iocore.js` | export to an IOcore board file (route buttons, an LED per route, board link) |
+| `js/example.js` | built-in example plan (same as `examples/voorbeeld.json`) |
+| `js/app.js` | user interface: drawing, simulation, route list, files, board |
+| `tests.html` + `js/tests.js` | automatic tests; open `tests.html` in the browser |
+| `PROTOCOL.md` | points to `../NX-Controller/PROTOCOL.md`, the contract with the firmware |
+| `examples/` | example plans; `station-middelgroot.json` is a medium-size station loosely after Alkmaar (made by `make_station.py`) |
 
-Gewone `<script>`-bestanden, geen bouwstap, geen externe bibliotheken. Alles hangt aan het
-globale object `NX`; de UI-state is in de console bereikbaar als `NXApp.st`.
+Plain `<script>` files: no build step, no external libraries. Everything hangs on the global object `NX`; the UI
+state is in the console as `NXApp.st`.
 
-## Datamodel
+The online version is published by the Pages workflow (`.github/workflows/pages.yml`) on every push to `master`
+that changes this folder.
 
-**Richtingen**: 0 = N, 1 = NO, 2 = O, 3 = ZO, 4 = Z, 5 = ZW, 6 = W, 7 = NW (y loopt omlaag).
-Een vak heeft 8 aansluitpunten: 4 zijkanten en 4 hoeken. Diagonale sporen lopen van hoek tot hoek.
+## Data model
 
-**Onderdelen** (`NX.TILE_TYPES`, in draaiing 0): een onderdeel is een lijst *paden* tussen twee
-aansluitpunten. Een pad heeft een `set` met de wisselstand die het nodig heeft
-(`s1` = `addr1`, `s2` = `addr2`). Draaiing `rot` (0–7) telt `rot` op bij elk aansluitpunt (45° per stap).
+**Directions**: 0 = N, 1 = NE, 2 = E, 3 = SE, 4 = S, 5 = SW, 6 = W, 7 = NW (y runs down). A square has 8
+connection points: 4 sides and 4 corners. Diagonal track runs from corner to corner.
 
-| Type | Paden in draaiing 0 |
+**Parts** (`NX.TILE_TYPES`, in rotation 0): a part is a list of *paths* between two connection points. A path has
+a `set` with the turnout position it needs (`s1` = `addr1`, `s2` = `addr2`). Rotation `rot` (0–7) adds `rot` to
+every connection point (45° per step).
+
+| Type | Paths in rotation 0 |
 |---|---|
-| straight | W–O |
-| curve | W–NO (45°, *grote bocht*) |
-| curve90 | W–N (90°, *kleine bocht*: recht getekend tussen de twee aansluitingen) |
-| end | alleen aansluiting W (stootjuk) |
-| button | W–O, met knopnummer |
-| turnoutL | W–O (s1=0), W–NO (s1=1) |
-| turnoutR | W–O (s1=0), W–ZO (s1=1) |
-| cross45 | W–O en ZW–NO |
-| cross90 | W–O en Z–N |
-| dslip | W–O (0,0), ZW–NO (1,1), W–NO (0,1), ZW–O (1,0) |
+| straight | W–E |
+| curve | W–NE (45°, *wide curve*) |
+| curve90 | W–N (90°, *tight curve*: drawn straight between the two connections) |
+| end | connection W only (buffer stop) |
+| button | W–E, with a button number |
+| turnoutL | W–E (s1=0), W–NE (s1=1) |
+| turnoutR | W–E (s1=0), W–SE (s1=1) |
+| cross45 | W–E and SW–NE |
+| cross90 | W–E and S–N |
+| dslip | W–E (0,0), SW–NE (1,1), W–NE (0,1), SW–E (1,0) |
 
-Engelse wissel: `addr1` = linkerkant (0 = W-been, 1 = ZW-been), `addr2` = rechterkant
-(0 = O-been, 1 = NO-been). Klopt dat niet met de aandrijving, dan pas je dat aan in de decoder.
+Double slip: `addr1` = left side (0 = W leg, 1 = SW leg), `addr2` = right side (0 = E leg, 1 = NE leg). If that
+does not match the drive, change it in the decoder.
 
-**Routes zoeken** (`NX.findPath`): breadth-first search vanuit een knop door beide uiteinden.
-Een stap is (vak, ingang, uitgang). Een knop met een ander nummer stopt de zoektocht. Een pad
-dat hetzelfde vak opnieuw gebruikt met een andere wisselstand wordt overgeslagen.
+**Route search** (`NX.findPath`): breadth-first search from a button through both ends. A step is (square,
+entry, exit). A button with another number stops the search. A path that uses the same square again with
+another turnout position is skipped.
 
-## JSON-bestand
+## JSON file
 
 ```json
 {
@@ -183,11 +190,12 @@ dat hetzelfde vak opnieuw gebruikt met een andere wisselstand wordt overgeslagen
 }
 ```
 
-Bij openen worden alleen de handmatige routes (`auto: false`) overgenomen; de automatische worden
-opnieuw berekend. `suppressed` bevat verborgen automatische routes als `"k1>k2"`.
+When a file is opened only the routes made by hand (`auto: false`) are taken over; the automatic ones are worked
+out again. `suppressed` holds hidden automatic routes as `"k1>k2"`.
 
-## Nog te doen
+## Still to do
 
-- **Seinen**: tekenen (max. 4 lampen A–D), per route handmatig een aspect (0–255) kiezen.
-  Protocol en datamodel houden hier al rekening mee (`signal`-bit in de entry).
+- An English interface.
+- Ladder values for the Button Addon (10 kΩ pull-up) in the IOcore export.
+- Signals that go back to red when the train has passed (needs occupancy detectors).
 - Firmware: `software/NX-Controller` (protocol: `../NX-Controller/PROTOCOL.md`).
