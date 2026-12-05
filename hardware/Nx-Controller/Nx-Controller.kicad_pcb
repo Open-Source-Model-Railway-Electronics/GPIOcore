@@ -41711,6 +41711,126 @@
 		(layer "Edge.Cuts")
 		(uuid "fdd89bf9-d1d1-4760-951a-312e50934a00")
 	)
+	(gr_text "P12"
+		(at 128.905 68.707 90)
+		(layer "F.SilkS")
+		(uuid "03112d14-818b-4b03-90e3-a715885dc952")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P5"
+		(at 128.905 86.487 90)
+		(layer "F.SilkS")
+		(uuid "070391ad-3f10-4b26-88ed-1fcf7ae6ae5f")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P10"
+		(at 128.905 73.914 90)
+		(layer "F.SilkS")
+		(uuid "19d971d4-e4f1-41e9-bcc6-6fb1830af1ef")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P2"
+		(at 128.905 94.107 90)
+		(layer "F.SilkS")
+		(uuid "244819f3-722d-4aaf-89f8-765d3685e932")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P9"
+		(at 128.905 76.327 90)
+		(layer "F.SilkS")
+		(uuid "26954d04-e8e6-4e2c-ade2-e7adcb4e906e")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P14"
+		(at 128.905 63.627 90)
+		(layer "F.SilkS")
+		(uuid "2d34c359-f792-4c0c-9bd5-f4a1afdf415c")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P17"
+		(at 128.905 56.007 90)
+		(layer "F.SilkS")
+		(uuid "4cebe322-3c38-499b-b766-5a2f8317c166")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P18"
+		(at 128.905 53.467 90)
+		(layer "F.SilkS")
+		(uuid "5f449472-49b2-4375-bc3b-6b3a1bfd5d56")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P16\n"
+		(at 128.905 58.547 90)
+		(layer "F.SilkS")
+		(uuid "61dbdf8b-0d65-415a-8880-c42148d7d4e4")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P6"
+		(at 128.905 83.947 90)
+		(layer "F.SilkS")
+		(uuid "720aa6eb-d1e4-44b6-9d1c-066400579b6a")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
 	(gr_text "IO-Core Nx Button Interface"
 		(at 78.5 74 90)
 		(layer "F.SilkS")
@@ -41719,6 +41839,102 @@
 			(font
 				(size 2 2)
 				(thickness 0.3)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P8"
+		(at 128.905 78.867 90)
+		(layer "F.SilkS")
+		(uuid "93a238fe-3f4e-4053-ab59-a837099c841a")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P4"
+		(at 128.905 89.027 90)
+		(layer "F.SilkS")
+		(uuid "9699968a-0ee7-4411-89de-dd5878b586b7")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P15"
+		(at 128.905 61.087 90)
+		(layer "F.SilkS")
+		(uuid "bcc64a9a-03b5-4d78-b482-950e81047239")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P11"
+		(at 128.905 71.247 90)
+		(layer "F.SilkS")
+		(uuid "d5c4c23d-b903-4a5c-8a32-7e80272bf998")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P13"
+		(at 128.905 66.04 90)
+		(layer "F.SilkS")
+		(uuid "dc4d3d2f-9a78-4b67-8010-aa641835e192")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P1"
+		(at 129.032 96.647 90)
+		(layer "F.SilkS")
+		(uuid "eb94298d-a309-4f60-a15a-ccdc2ea262c5")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P7"
+		(at 128.905 81.407 90)
+		(layer "F.SilkS")
+		(uuid "faa312f9-60c4-4e80-8b58-5b4364879ab6")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+			(justify bottom)
+		)
+	)
+	(gr_text "P3"
+		(at 128.905 91.694 90)
+		(layer "F.SilkS")
+		(uuid "fdddd6e5-56f7-4e7c-a3cd-2c9457e3ed8e")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
 			)
 			(justify bottom)
 		)

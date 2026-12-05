@@ -17,7 +17,7 @@ Nano, and a few small boards you plug onto them:
 
 *From left to right: the NX connector board on an IO-Core Basic, an IO-Core Basic, and a Power-Core.*
 
-> **Status:** the IO-Core Basic, Power-Core, Core Power Shield, Button Addon and Block Addon are designed; the first boards are
+> **Status:** the IO-Core Basic, Power-Core, Core Power Shield, Button Addon, Block Addon and NX connector board are designed; the first boards are
 > still to be built and tested. The values on this page come from the design and the datasheets. Wiring diagrams
 > for every board are in [docs/wiring](wiring/README.md).
 
@@ -310,8 +310,6 @@ on P8–P1, **COL1–COL2** on P18 / P17 and **COL3–COL8** on P14–P9. P15 / 
 (24LC256, close the EXTRA MEMORY jumpers). Button *n* is the connector labelled BTN*n*. The NX controller
 software and its route editor are in `software/NX-Controller` and `software/NX-Editor`; the editor also runs
 online: <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>.
-
-> The connectors are final; the board is being rerouted.
 
 ## Add-on boards
 

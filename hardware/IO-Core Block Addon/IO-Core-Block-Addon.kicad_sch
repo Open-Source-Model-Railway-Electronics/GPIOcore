@@ -6573,7 +6573,7 @@
 			(uuid "c2447663-0c80-4cb0-a467-7d08f04e27f4")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR02")
 					(unit 1)
@@ -6782,7 +6782,7 @@
 			(uuid "6d1b949f-c638-443c-8372-f4ec49b7c640")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR022")
 					(unit 1)
@@ -6942,7 +6942,7 @@
 			(uuid "3dae78d6-3472-4978-a398-56b9844818a8")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR016")
 					(unit 1)
@@ -7007,7 +7007,7 @@
 			(uuid "7acf9cdc-1530-46d4-a232-47b3071fcc23")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR012")
 					(unit 1)
@@ -7073,7 +7073,7 @@
 			(uuid "9ce8236f-8efe-4cca-abcb-5e89419dde49")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR021")
 					(unit 1)
@@ -7165,7 +7165,7 @@
 			(uuid "c48f0468-86ab-4056-930b-51afec2d00bf")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "J4")
 					(unit 1)
@@ -7231,7 +7231,7 @@
 			(uuid "0e32bf11-65ba-4a8c-bb7a-f4ef50d9078b")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#FLG02")
 					(unit 1)
@@ -7296,7 +7296,7 @@
 			(uuid "98a1f1e2-8563-48d5-a412-1e1dd3a60f85")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR01")
 					(unit 1)
@@ -7426,7 +7426,7 @@
 			(uuid "9eab8e30-8ae8-4e57-9c14-ace723b0d35f")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR020")
 					(unit 1)
@@ -7688,7 +7688,7 @@
 			(uuid "80034e42-76e4-4e28-ac10-204d848ed74b")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "C3")
 					(unit 1)
@@ -7819,7 +7819,7 @@
 			(uuid "5cade921-9475-44af-abe2-43d5bb9fa1f0")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR03")
 					(unit 1)
@@ -7884,7 +7884,7 @@
 			(uuid "38c03e19-0f1e-42fb-ad7c-dd210b6b996a")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#FLG03")
 					(unit 1)
@@ -7949,7 +7949,7 @@
 			(uuid "6e737128-43a6-4e69-a6f0-58ebdceae221")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR06")
 					(unit 1)
@@ -8014,7 +8014,7 @@
 			(uuid "ce0ad6a5-6a5e-4de6-93c9-ee73fa5d0129")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR08")
 					(unit 1)
@@ -8497,7 +8497,7 @@
 			(uuid "1580b1ed-b907-4b15-ad60-581b2dcad9da")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR04")
 					(unit 1)
@@ -8596,7 +8596,7 @@
 			(uuid "62be1177-33fe-4658-b3ce-920c637d2d7a")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "K4")
 					(unit 1)
@@ -8859,7 +8859,7 @@
 			(uuid "5155fd61-9548-4927-9b1b-c4e2cc6a397b")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR017")
 					(unit 1)
@@ -9033,7 +9033,7 @@
 			(uuid "3db28cdb-1178-4182-9225-e78340969165")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "D2")
 					(unit 1)
@@ -9111,7 +9111,7 @@
 			(uuid "af5813f4-6b66-4e3f-9ef3-59e1e00ec1ff")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "R2")
 					(unit 1)
@@ -9263,7 +9263,7 @@
 			(uuid "cfdd3af8-e61e-4d91-82d2-d4ccec4ee26a")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "R5")
 					(unit 1)
@@ -9474,7 +9474,7 @@
 			(uuid "3ef866fe-140f-4aa5-a459-2707948e5f99")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR023")
 					(unit 1)
@@ -9539,7 +9539,7 @@
 			(uuid "90db3eb6-d08f-4c06-a8c3-9aff0b84fe87")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR018")
 					(unit 1)
@@ -9814,7 +9814,7 @@
 			(uuid "0811f3b7-a20a-4cef-b834-aaae47975d0b")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR019")
 					(unit 1)
@@ -10033,7 +10033,7 @@
 			(uuid "8c288982-7dfc-4ff2-a33b-fbd7f04da384")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR07")
 					(unit 1)
@@ -10349,7 +10349,7 @@
 			(uuid "fe026451-97cf-4672-ae23-ab44788c2ccc")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "D3")
 					(unit 1)
@@ -10492,7 +10492,7 @@
 			(uuid "7648800c-bfde-40c0-8993-3c2be4570467")
 		)
 		(instances
-			(project "blockPcb"
+			(project "IO-Core-Block-Addon"
 				(path "/b80f17f7-048f-4bf7-95c9-1e27ea3f5e4a"
 					(reference "#PWR05")
 					(unit 1)

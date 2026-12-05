@@ -12,9 +12,11 @@ Per board (a folder in hardware/ with a .kicad_pcb):
    and the log files of KiCad plugins (*.log).
 2. Takes the files from the JLCPCB plugin (KiCad: JLCPCB Tools > Generate fabrication files), in
    hardware/<board>/jlcpcb/production_files/: GERBER-<name>.zip, BOM-<name>.csv and CPL-<name>.csv (the newest
-   set). If they are older than the .kicad_pcb, the board is skipped: export again, or pass --stale-ok.
+   set). If they are older than the .kicad_pcb (more than STALE_SLACK_S: the plugin saves the board just after
+   its export), the board is skipped: export again, or pass --stale-ok.
    Without plugin files the Gerbers and drill files are made with kicad-cli (no BOM / CPL then).
-3. Replaces release/hardware/<pcb name>/ with them. The rest of release/ is left alone.
+3. Replaces release/hardware/<pcb name>/ with them. The rest of release/ is left alone; a run over all boards
+   also removes release/hardware/<name>/ of boards that are no longer in hardware/ (renamed or removed).
 4. Removes jlcpcb/gerber/ and jlcpcb/production_files/ from the board folder. jlcpcb/project.db stays: it holds
    the LCSC part numbers you chose in the plugin.
 
@@ -33,6 +35,7 @@ HARDWARE = ROOT / "hardware"
 OUT_DIR = ROOT / "release" / "hardware"
 CACHES = ("fp-info-cache", "*.log")                 # KiCad makes the cache again; plugin logs are not needed
 PLUGIN_OUTPUT = ("gerber", "production_files")      # in jlcpcb/; project.db is not output
+STALE_SLACK_S = 120                                 # the plugin saves the .kicad_pcb a few seconds after its export
 
 
 def boards():
@@ -112,7 +115,7 @@ def release_board(pcb, cli, stale_ok):
     if freed:
         print(f"[INFO] {label}: cache and logs removed ({freed / 1e6:.1f} MB)")
     files = plugin_files(pcb)
-    if files and not stale_ok and min(f.stat().st_mtime for f in files) < pcb.stat().st_mtime:
+    if files and not stale_ok and min(f.stat().st_mtime for f in files) < pcb.stat().st_mtime - STALE_SLACK_S:
         print(f"[FAIL] {label}: the JLCPCB files are older than {pcb.name}: export them again "
               f"(or pass --stale-ok). Nothing changed for this board.")
         return False
@@ -150,6 +153,11 @@ def main():
             print(f"{pcb.parent.name:24} {stem}")
         return
     chosen = pick(args, known)
+    if not args and OUT_DIR.is_dir():                   # all boards: drop boards that no longer exist
+        for old in OUT_DIR.iterdir():
+            if old.is_dir() and old.name not in known:
+                shutil.rmtree(old)
+                print(f"[INFO] release/hardware/{old.name}/ removed: no such board any more")
     cli = find_kicad_cli()
     results = [release_board(pcb, cli, "--stale-ok" in sys.argv) for pcb in chosen]
     failed = results.count(False)

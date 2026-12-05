@@ -235,7 +235,7 @@
 		(property ki_fp_filters "Relay*DPDT*Omron*G6K?2*")
 		(path "/40618094-71dc-4867-9f0b-71b42a1e9af1")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 3.36 -5.1)
@@ -625,7 +625,7 @@
 		(property ki_fp_filters "Connector*:*_2x??_*")
 		(path "/9ab6806c-fa89-4bda-ae4e-661e1d4e9b83")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.33 -1.33)
@@ -970,7 +970,7 @@
 		(property ki_fp_filters "Diode*Bridge*Diotec*ABS*")
 		(path "/629bf9f9-aad3-448e-b9c9-08b468c5793b")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 2.3 -2.61)
@@ -1452,7 +1452,7 @@
 		)
 		(path "/a3e16699-996d-47be-b018-de183c59cb5b")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.254724 -0.5225)
@@ -1666,7 +1666,7 @@
 		(property ki_fp_filters "Connector*:*_2x??_*")
 		(path "/19e95f82-d10b-44fd-bd4f-fa4f0f488446")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 5.83 -5.21)
@@ -2796,7 +2796,7 @@
 		(property ki_fp_filters "D*SOD?323*")
 		(path "/cd86cc9f-7063-47db-a3bd-e56baf63457d")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.61 -0.85)
@@ -3091,7 +3091,7 @@
 		)
 		(path "/bd011c34-ddac-4111-8d4e-3e8b065427c1")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.254724 0.5225)
@@ -3305,7 +3305,7 @@
 		(property ki_fp_filters "TerminalBlock*:*")
 		(path "/a3b8d8b9-8452-4e69-b312-bc18ee593470")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.05 4.16)
@@ -3979,7 +3979,7 @@
 		)
 		(path "/09dc4f01-adb6-4deb-87fe-2215e754a686")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.107836 -0.36)
@@ -4205,7 +4205,7 @@
 		)
 		(path "/caffc5f2-59d1-495d-8b59-bbd1163dc3e8")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.107836 -0.36)
@@ -4432,7 +4432,7 @@
 		(property ki_fp_filters "Relay*DPDT*Omron*G6K?2*")
 		(path "/78264cee-1489-409a-8ac3-802197d85c2e")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 3.36 -5.1)
@@ -4861,7 +4861,7 @@
 		(property ki_fp_filters "D*SOD?323*")
 		(path "/9b487aad-f792-415d-bdee-c54f02fbc1d7")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.61 -0.85)
@@ -5147,7 +5147,7 @@
 		(property ki_fp_filters "TerminalBlock*:*")
 		(path "/44e6fc9d-2218-4328-b0e0-73822ded866d")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start 19.341 -3.16)
@@ -5777,7 +5777,7 @@
 			)
 		)
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.254724 -0.5225)
@@ -6001,7 +6001,7 @@
 		(property ki_fp_filters "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*4.4x5.2mm*P0.65mm* TSSOP*4.4x5mm*P0.65mm* SOIC*W*5.3x10.2mm*P1.27mm*")
 		(path "/637e8ce6-4f69-4eb5-8b9a-cb2f0c5a6578")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 0 5.06)
@@ -6408,7 +6408,7 @@
 		)
 		(path "/d16a240a-5fca-4806-be81-acda78212009")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.254724 0.5225)
@@ -6635,7 +6635,7 @@
 		(property ki_fp_filters "CP_*")
 		(path "/5cdc1c7c-d313-4770-bb57-e1fbe494e944")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 3.41 -3.41)
@@ -7080,7 +7080,7 @@
 		(property ki_fp_filters "TerminalBlock*:*")
 		(path "/ab16ff34-0c1f-443b-8f1d-a0b546e239bc")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.8 2.66)
@@ -7631,7 +7631,7 @@
 		(property ki_fp_filters "DIP*W7.62mm* DIP*W10.16mm* SMDIP*W9.53mm*")
 		(path "/c7f43f4d-03f6-4dbb-9f91-ddda96df074e")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start 3.235 -2.6)
@@ -7949,7 +7949,7 @@
 		(property ki_fp_filters "D*SOD?323*")
 		(path "/0e5e2e35-d4c9-463a-b107-64449bf9e0c9")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.61 -0.85)
@@ -8248,7 +8248,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/47413745-eac1-453a-9171-416539ef17ab")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.14058 0.51)
@@ -8471,7 +8471,7 @@
 		)
 		(path "/9fae344c-786a-4b99-b8d9-69dc2dc6cb84")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.254724 0.5225)
@@ -8698,7 +8698,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/caddf1c1-f898-4bff-9831-f32dcbfad703")
 		(sheetname "Root")
-		(sheetfile "blockPcb.kicad_sch")
+		(sheetfile "IO-Core-Block-Addon.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.14058 0.51)

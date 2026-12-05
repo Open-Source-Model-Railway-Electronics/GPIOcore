@@ -2,7 +2,8 @@
 
 Status 2026-12-05. The software is complete and tested in the simulator. The boards are designed: **IO-Core
 Basic** (servos, LEDs, sound, IDC headers for satellite boards) and **Power-Core** (16 MOSFET outputs), plus the Core
-Power Shield, the Button Addon and the Block Addon. Next: build and test the first boards.
+Power Shield, the Button Addon, the Block Addon and the NX connector board. The production files (Gerbers, BOM,
+CPL) are in `release/hardware/`. Next: build and test the first boards.
 
 ## Hardware
 
@@ -24,8 +25,10 @@ Still open from 2026-12-01:
 
 ### Power-Core (`hardware/Power-Core`)
 
-Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and the current measurement on P17
-(A6).
+Status 2026-12-05: **finished**, with the P18 header (J2101) for a Button Addon and the current measurement on
+P17 (A6).
+
+- [ ] BOM and CPL: export with the JLCPCB plugin (the release has Gerbers only, made by kicad-cli).
 
 - [x] Firmware: over-current guard on A6 (3.5 A at once, 3 A after 75 ms, on again after 5 s; `config.h` `CURRENT_*`).
 - [ ] Shunts: 4 × 0R1 in 1206 carry ~0.23 W each at 3 A (0.31 W at 3.5 A): choose ½ W or 1 W current-sense parts.
@@ -41,17 +44,19 @@ Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and 
 
 ### Add-on boards
 
-- [x] **IO-Core Block Addon** (`hardware/blockPcb`): finished 2026-12-05. On an IDC header of the IO-Core
+- [x] **IO-Core Block Addon** (`hardware/IO-Core Block Addon`): finished 2026-12-05. On an IDC header of the IO-Core
       Basic: occupancy detector (EL814 + bridge), a ULN2003 for common-anode signals, a servo connector, two relays
       for the stop section.
-- [ ] Rename the folder `hardware/blockPcb` to `hardware/IO-Core Block Addon` (with KiCad closed).
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
-- [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05.
+- [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05. The release has
+      Gerbers only: export BOM and CPL with the JLCPCB plugin for assembly.
 - [ ] Set the ladder values in the examples after R2105 / R2106 are decided. The NX-Editor export also assumes a
       4k7 pull-up; the Button Addon has 10k (plus 47k on the board).
-- [ ] **NX-Controller connector board** (`hardware/Nx-Controller`): the connectors are final; reroute the board and
-      finish the silkscreen texts.
-- [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05.
+- [x] **NX-Controller connector board** (`hardware/Nx-Controller`): finished 2026-12-05. Button *n* is the
+      connector labelled BTN*n*.
+- [ ] NX connector board: remove the dangling track stub on COL5 (DRC warning).
+- [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05. All through-hole: the CPL is
+      empty by design.
 - [ ] Optional: a small ULN2803 board for coil turnouts on IO-Core-Basic.
 
 ## Firmware
