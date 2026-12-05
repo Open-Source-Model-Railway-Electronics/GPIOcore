@@ -72,8 +72,8 @@ do. Pins are called P1–P18, like on the board.
 | `joystick-motor-servo` | A joystick: P17 drives a motor through a motor driver (forward on P1, reverse on P9), P18 a crane servo | – | IO-Core Basic | [recipe 19](#19-a-joystick-drives-a-motor-and-a-crane) |
 | `ladder-16-routes-a6-a7` | 16 routes from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [Button Addons][B-btn] |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder routes, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [Button Addons][B-btn] |
-| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the block signal board, coming |
-| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the block signal board, coming |
+| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two routes | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
 
@@ -506,7 +506,7 @@ red, the one before that to yellow, the rest stays green, like the Dutch 3-aspec
 **You need:** one occupancy detector per block (a current detector with an optocoupler output, or an IR / reed
 sensor) and three-lamp signals with a common +.
 
-**Wiring:** through the block PCB. Its wiring diagram follows when that board is ready.
+**Wiring:** through the IO-Core Block Addon. Its wiring diagram follows.
 
 **In the program**, for 4 blocks (or open the example `block-signals-3-colour`):
 

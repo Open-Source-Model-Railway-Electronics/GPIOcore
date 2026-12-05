@@ -26,7 +26,7 @@ namespace Ui {
 
 QColor lampColor(const OutputConfig &o, int lamp)
 {
-    // default: A green, B yellow, C white, D red. Red (stop) is always D: on the block PCB, D also
+    // default: A green, B yellow, C white, D red. Red (stop) is always D: on the Block Addon, D also
     // switches the relay that takes the power off the track in front of the signal.
     static const QColor defaults[4] = { QColor(0x22, 0xC5, 0x5E), QColor(0xFA, 0xCC, 0x15),
                                         QColor(0xF8, 0xFA, 0xFC), QColor(0xEF, 0x44, 0x44) };

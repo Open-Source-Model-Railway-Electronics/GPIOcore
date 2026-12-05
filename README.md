@@ -74,8 +74,8 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 ## Status
 
 **v0.1, pre-release.** The software is complete and tested in the simulator. The IO-Core Basic, Power-Core,
-Core Power Shield and Button Addon are designed and about to be built; the NX connector board, the block signal
-board and the motor driver board are in progress. Version 1.0 follows when
+Core Power Shield, Button Addon and Block Addon are designed and about to be built; the NX connector board and the
+motor driver board are in progress. Version 1.0 follows when
 the hardware is done. What is still open: [TODO](docs/TODO.md).
 
 ## For developers

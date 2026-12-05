@@ -10,14 +10,14 @@ Nano, and a few small boards you plug onto them:
 | [**Core Power Shield**](#core-power-shield-nano) | A carrier for an Arduino Nano with power, DCC, sound and Bluetooth | an IOcore decoder from a Nano you already have |
 | [**Button Addon**](#button-addon) | 8 push buttons on one analog pin (resistor ladder) | control panels |
 | [**NX connector board**](#nx-connector-board) | The connector board for an NX control panel: 8 × 8 buttons and LEDs | the NX controller |
-| Block signal board | An occupancy detector and a signal driver for one block, on an IDC cable | automatic block signals (being designed) |
+| [**IO-Core Block Addon**](#io-core-block-addon) | One block: occupancy detector, signal driver, servo connector and stop-section relays, on an IDC cable | automatic block signals |
 | Motor driver board | A DRV8871 H-bridge | analog trains, motors, a turntable (being designed) |
 
 ![The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core](images/boards-3d.png)
 
 *From left to right: the NX connector board on an IO-Core Basic, an IO-Core Basic, and a Power-Core.*
 
-> **Status:** the IO-Core Basic, Power-Core, Core Power Shield and Button Addon are designed; the first boards are
+> **Status:** the IO-Core Basic, Power-Core, Core Power Shield, Button Addon and Block Addon are designed; the first boards are
 > still to be built and tested. The values on this page come from the design and the datasheets. Wiring diagrams
 > for every board are in [docs/wiring](wiring/README.md).
 
@@ -30,6 +30,7 @@ Nano, and a few small boards you plug onto them:
   [board link](#board-link-more-boards-together), [USB, Bluetooth and the buttons](#usb-bluetooth-and-the-buttons)
 - [Core Power Shield (Nano)](#core-power-shield-nano)
 - [Button Addon](#button-addon)
+- [IO-Core Block Addon](#io-core-block-addon)
 - [NX connector board](#nx-connector-board)
 - [Add-on boards](#add-on-boards)
 - [Pin list](#pin-list)
@@ -51,7 +52,7 @@ Nano, and a few small boards you plug onto them:
 | Light **12–16 V lamps**, signals with bulbs | – | ✓ |
 | Dim **LED strips** (day and night) | – | ✓ 6 ports with PWM |
 | Stall motors (MTB MP1, Tortoise) | through relay modules | through bistable relays |
-| Automatic block signals | ✓ with the block signal board | – |
+| Automatic block signals | ✓ with the Block Addon | – |
 
 **Rule of thumb:** servos, LEDs, sensors and sound → **IO-Core Basic**. Coils, lamps and strips → **Power-Core**.
 Most layouts use one of each, linked with two wires.
@@ -68,7 +69,7 @@ The program then only offers what the board can do (no servos or sound on a Powe
 | Part | What it does |
 |---|---|
 | **TTL / 5V / GND header** (right) | 18 ports, P1 at the bottom. Three rows: TTL (the signal, 0 or 5 V), 5V, GND. A servo cable fits straight on |
-| **3 IDC headers** (2 × 5) | P1–P5, P6–P10 and P11–P15 for satellite boards (block signal board and others) on a flat cable |
+| **3 IDC headers** (2 × 5) | P1–P5, P6–P10 and P11–P15 for satellite boards (Block Addon and others) on a flat cable |
 | **Screw terminals** (left) | 12V (POW), DCC IN, L IN and L OUT (board link), SPEAKER |
 | ATmega328P with USB (CH340) | the decoder; set up with the IOcore Configurator over USB |
 | **DFPlayer Mini** | plays MP3 files from a micro SD card on the speaker |
@@ -95,7 +96,7 @@ before you plug it in.
 - **Mind the total:** the microcontroller gives about **150–200 mA in total**. That is about 8 LEDs on at the
   same time. Want more? Use low-current LEDs, or a Power-Core.
 - **Signals** on TTL: use signals with a **common −** (common cathode): the common wire on GND, each lamp on its
-  own TTL pin. Signals with a common + go through the block signal board.
+  own TTL pin. Signals with a common + go through the Block Addon.
 - **Buttons and switches:** between **TTL and GND**. Every pin has a pull-up, so you need nothing else.
 - **Track sensors** (occupancy detectors, light barriers, reed switches): the output of the sensor on TTL, its
   power on 5V and GND. The sensor must pull the pin to GND when a train is there.
@@ -277,6 +278,24 @@ steps, 10 kΩ pull-up on the board), so the board knows from the voltage which b
   [manual, analog inputs](Manual.md#analog-inputs).
 - One button at a time: two buttons together give a value in between.
 
+## IO-Core Block Addon
+
+![IO-Core Block Addon, 3D view](images/block-addon-3d.png)
+
+Everything for one block on a small board, on an IDC header of the IO-Core Basic (flat cable, see
+[The IDC headers](#the-idc-headers)): the five ports of that header and its VCC drive it.
+
+- **Occupancy detector:** an EL814 optocoupler with a bridge rectifier in the track feed. It reports a train in the
+  block to the IO-Core Basic as a **Sensor** input.
+- **Signal driver:** a ULN2003 for a signal with a **common +**: lamps A–D, V+ and V− on the screw terminals.
+- **Servo connector** (Se, 5V on the terminals) for a semaphore arm.
+- **Stop section:** two relays switch the track sections *Slow*, *Fast*, *Break* and *Stop*. Lamp D (red) also
+  switches the relay that cuts the track in front of the signal; that is why red is always lamp D in the program.
+- In the program: a **block signal** output with own block / next block, and the detector as a Sensor input. See
+  the [manual, block signals](Manual.md#block-signals) and the examples `block-signals-*`.
+
+> The wiring diagrams of the block signal examples follow, now that the board is finished.
+
 ## NX connector board
 
 | Top | Bottom |
@@ -295,11 +314,10 @@ online: <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-edi
 
 ## Add-on boards
 
-> These boards are being designed. This section says what they are for; the wiring follows when they are ready.
+> This board is being designed. This section says what it is for; the wiring follows when it is ready.
 
 | Board | Connects to | What it does |
 |---|---|---|
-| **Block signal board** | An IDC header of the IO-Core Basic | An occupancy detector for one block and a driver for a signal with a common +, plus relays for the stop section. |
 | **Motor driver board** | Two PWM ports (for example P1 and P9), GND, and its own motor supply | A DRV8871 H-bridge: forward, reverse and speed for a DC motor or an analog track. Use two PWM outputs with **H-bridge pair**. |
 
 ## Pin list

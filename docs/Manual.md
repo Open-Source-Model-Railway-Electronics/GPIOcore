@@ -358,7 +358,7 @@ phase. The window shows the DCC extended number for that aspect: lamp A = 1, B =
 
 **Wiring:** on the Power-Core, a signal with a **common +**: the common wire on VCC (+), each lamp on its own OUT.
 On the IO-Core Basic, a signal with a **common −** on GND and each lamp on its own TTL pin, or a signal with a common +
-through the block signal board.
+through the IO-Core Block Addon.
 
 ## Servo
 
@@ -793,7 +793,7 @@ condition is true).
 **Linking boards:** the last signal of a board needs the first block of the next board. Pass that detector on
 with D0 / D1 (see above) or through an optocoupler to a free pin, as a Sensor input.
 
-**Wiring:** through the block signal board (being designed): it has the detector and a driver for signals with a
+**Wiring:** through the IO-Core Block Addon: it has the detector and a driver for signals with a
 common + or a common −. See the [board guide](Board.md#add-on-boards).
 
 ---

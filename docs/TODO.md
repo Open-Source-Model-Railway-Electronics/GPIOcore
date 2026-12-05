@@ -2,15 +2,15 @@
 
 Status 2026-12-05. The software is complete and tested in the simulator. The boards are designed: **IO-Core
 Basic** (servos, LEDs, sound, IDC headers for satellite boards) and **Power-Core** (16 MOSFET outputs), plus the Core
-Power Shield and the Button Addon. Next: build and test the first boards.
+Power Shield, the Button Addon and the Block Addon. Next: build and test the first boards.
 
 ## Hardware
 
 ### IO-Core-Basic (`hardware/IO-Core`)
 
-Status 2026-12-05: the layout is finished except for the GND vias.
+Status 2026-12-05: **finished**.
 
-- [ ] Place GND stitching vias between the GND zones on F.Cu and B.Cu, then refill the zones and run DRC.
+- [x] GND stitching vias between the GND zones on F.Cu and B.Cu, zones refilled, DRC (2026-12-05).
 
 - [x] Redesigned from the prototype: no amplified outputs, one 1×18 strip per header row, 3 IDC headers.
 
@@ -41,8 +41,10 @@ Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and 
 
 ### Add-on boards
 
-- [ ] **Block signal board** (`hardware/blockPcb`), on an IDC header of the IO-Core Basic: occupancy detector
-      (EL814 + bridge), a ULN2003 for common-anode signals, two relays for the stop section.
+- [x] **IO-Core Block Addon** (`hardware/blockPcb`): finished 2026-12-05. On an IDC header of the IO-Core
+      Basic: occupancy detector (EL814 + bridge), a ULN2003 for common-anode signals, a servo connector, two relays
+      for the stop section.
+- [ ] Rename the folder `hardware/blockPcb` to `hardware/IO-Core Block Addon` (with KiCad closed).
 - [ ] **Motor driver board** with a DRV8871 (analog trains, motors).
 - [x] **Button ladder board** (`hardware/IO-Core Button Addon`): finished 2026-12-05.
 - [ ] Set the ladder values in the examples after R2105 / R2106 are decided. The NX-Editor export also assumes a
@@ -69,7 +71,7 @@ Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and 
 
 ## Documentation
 
-- [ ] Wiring diagrams of the block signal examples, when the block signal board is ready.
+- [ ] Wiring diagrams of the block signal examples on the Block Addon (the board is finished).
 - [x] Board pictures and wiring diagrams of IO-Core Basic and Power-Core (2026-12-05).
 - [ ] The example wiring diagrams (`docs/wiring/examples`) still show the prototype board: redraw them on the IO-Core
       Basic and the Power-Core.

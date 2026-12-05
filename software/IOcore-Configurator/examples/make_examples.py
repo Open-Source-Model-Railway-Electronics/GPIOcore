@@ -18,7 +18,7 @@ ABOUT = ("IOcore board file. 'board' = settings stored on the board; outputs[i] 
 RED, YELLOW, GREEN, WHITE = "#ef4444", "#facc15", "#22c55e", "#f8fafc"
 LAMP_A, LAMP_B, LAMP_C, LAMP_D = 0x01, 0x02, 0x04, 0x08      # aspect: bits 0-3 lamp on, bits 4-7 flashing
 # Lamps by convention: A green, B yellow, C white, D red. Red (stop) is always D, also on a signal with fewer
-# lamps: on the block PCB, D also switches the relay that cuts the track in front of the signal.
+# lamps: on the Block Addon, D also switches the relay that cuts the track in front of the signal.
 COLORS = (GREEN, YELLOW, WHITE, RED)
 
 

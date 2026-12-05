@@ -64,7 +64,7 @@
 
   // -- Signals --------------------------------------------------------------
   // Aspect value (DCC extended, as on IOcore): bit k = lamp k on, bit 4+k = lamp k flashing.
-  // Lamps A-D; colors[k] = null: lamp k is not there. Lamp D is always red (stop): on the block PCB it also
+  // Lamps A-D; colors[k] = null: lamp k is not there. Lamp D is always red (stop): on the Block Addon it also
   // switches the relay that cuts the track in front of the signal, so it never flashes.
   NX.LAMP_COLORS = { red: '#ef4444', yellow: '#facc15', green: '#22c55e', white: '#f8fafc', blue: '#1e88e5' };
   NX.LAMP_NAMES = { red: 'rood', yellow: 'geel', green: 'groen', white: 'wit', blue: 'blauw' };

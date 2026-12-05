@@ -78,7 +78,7 @@ day to night. Ends on the board and the GitHub link.
    - the Button Addon on P17 / P18,
    - the NX connector board,
    - the Core Power Shield with a Nano,
-   - the block PCB.
+   - the Block Addon.
 
 **Assets:** `docs/wiring/io-core-basic/*.png`, `docs/wiring/power-core/*.png`, the board photos.
 
@@ -122,11 +122,11 @@ Build the routes demo example live and run it in the simulator first, then on th
 
 ### 8. Block signals explained
 
-**Format:** slides (an animation of a train moving through blocks), then bench with the block PCB.
+**Format:** slides (an animation of a train moving through blocks), then bench with the Block Addon.
 **Docs:** the block signal sections in the manual, `docs/images/blockSignals_explained.png`.
 
 What a block is, occupied / free, how the aspect of a signal follows from the next blocks, main and distant
-signals, how the block PCB detects a train and drives the lamps.
+signals, how the Block Addon detects a train and drives the lamps.
 
 ### 9. The NX controller
 

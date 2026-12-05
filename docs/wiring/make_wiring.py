@@ -727,7 +727,7 @@ def render(name, d):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    # block signals are wired through the block PCB: their diagrams follow when that board is done
+    # block signals are wired through the IO-Core Block Addon: their diagrams follow
     names = [a for a in sys.argv[1:] if not a.startswith('--')] or sorted(
         f[:-5] for f in os.listdir(EXAMPLES) if f.endswith('.json') and not f.startswith('block-signals'))
     for name in names:

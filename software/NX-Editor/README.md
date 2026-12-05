@@ -56,7 +56,7 @@ travel it is for (rotate with R). Properties: address (an address of its own, no
 and the **aspect in the route**.
 
 **Lamps:** A green, B yellow, C white, **D red**. Red (stop) is always on D, also on 2- and 3-lamp signals (A + D,
-A + B + D): on the block signal board, D also switches the relay that cuts the power of the track in front of the
+A + B + D): on the IO-Core Block Addon, D also switches the relay that cuts the power of the track in front of the
 signal. That is why D never blinks. You can change the colour of A, B and C.
 
 **What a route does with the signals** (the editor works it out, the board just sends the list):
