@@ -14,14 +14,15 @@ and two unasked messages are new.
 |---|---|---|
 | D0 / D1 | – | USB to the editor; without the editor TX is the board link (9600 baud) |
 | D2 | – | DCC input (not used yet) |
-| D3–D10 | P1–P8 | matrix rows 0–7, driven LOW one at a time |
-| D11, D12, A0–A3 | P9–P14 | matrix columns 0–5, internal pull-up |
-| A6, A7 | P17, P18 | matrix columns 6–7: analog inputs only, **10 kΩ pull-up to 5 V** each |
+| D10 … D3 | P8 … P1 | matrix rows ROW1–ROW8, driven LOW one at a time |
+| A7, A6 | P18, P17 | matrix columns COL1–COL2: analog inputs only, **10 kΩ pull-up to 5 V** each |
+| A3 … A0, D12, D11 | P14 … P9 | matrix columns COL3–COL8, internal pull-up |
 | A4 / A5 | P15 / P16 | I2C: SDA / SCL to the 24LC256 (A0–A2 to GND = address 0x50), 4k7 pull-ups |
 | D13 | – | LED: on = setting a route, fast blink (4 Hz) = route EEPROM / I2C error |
 
-**Buttons:** button *b* (1–64) sits at row (*b* − 1) / 8, column (*b* − 1) % 8. Every button has a diode in
-series, cathode towards the row: any number of buttons can be held without ghosting.
+**Buttons:** button *b* (1–64) sits at ROW (*b* − 1) / 8 + 1, COL (*b* − 1) % 8 + 1, as labelled on the NX
+connector board: button *b* is the connector BTN*b*. Every button has a diode in series, cathode towards the row:
+any number of buttons can be held without ghosting.
 
 **Scanning:** one row per millisecond (`buttonMatrix.cpp`): read the columns of the row that was driven
 LOW at the previous call, release it, drive the next one. All 64 buttons every 8 ms; a row must read the
