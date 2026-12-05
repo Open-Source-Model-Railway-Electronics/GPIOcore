@@ -20,7 +20,9 @@ Required Qt modules: Widgets, SerialPort, Network, Test (LinguistTools for the t
 makes `iocore_fw_host`: the firmware in `../IOcore` compiled for the PC (with a small Arduino shim in
 `fwhost/`). The simulator runs it, so *Simulate* and the tests use the real firmware.
 
-`build.py` makes a release for end users in `<repo>/release/` (`scripts/build.py` also builds the firmware).
+`build.py` makes the program for end users in `<repo>/release/`: it builds and deploys in a temporary folder, then
+swaps only its own files in `release/` (listed in `release/.gui-files.txt`). `scripts/build.py` also builds the
+firmware, the board files and the installer.
 
 ## The window
 

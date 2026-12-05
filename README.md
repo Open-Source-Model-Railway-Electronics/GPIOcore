@@ -93,10 +93,17 @@ the hardware is done. What is still open: [TODO](docs/TODO.md).
 
 | Command (from the repository root) | What it does |
 |---|---|
-| `python scripts/build.py` | builds the firmware, the program and the installer into `release/` |
+| `python scripts/build.py` | runs the five scripts below, one after the other, into `release/` |
+| `python software/IOcore/src/build.py` | the IOcore firmware, to `release/IOcore.hex` (+ `release/bootloader/`) |
+| `python software/NX-Controller/src/build.py` | the NX-Controller firmware, to `release/NX-Controller.hex` |
+| `python software/IOcore-Configurator/build.py` | the program (Qt), its files in `release/` |
+| `python scripts/releaseBoardsFiles.py [board ...]` | Gerbers, BOM and CPL per board to `release/hardware/`; removes the KiCad cache |
+| `python scripts/build_installer.py` | the installer `IOcore-v<version>-setup.exe` from `release/` |
 | `python scripts/release.py` | sets the version, builds, tags and publishes a GitHub release (`--dry-run` to try) |
-| `python software/IOcore/src/build.py` | firmware only, to `release/IOcore.hex` |
 | `python software/IOcore/src/upload.py [COM9]` | puts `release/IOcore.hex` on a Nano |
+
+Each script does one thing, leaves its source folder clean (it builds in a temporary folder) and replaces only its
+own part of `release/`; nothing empties `release/`. The repository holds no hex files.
 
 ## License
 

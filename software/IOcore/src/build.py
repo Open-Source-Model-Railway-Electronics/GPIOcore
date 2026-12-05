@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Build the IOcore firmware and put the hex straight in <repo>/release/IOcore.hex.
-Also fills <repo>/release/bootloader/ for boards burnt through ICSP: the Nano bootloader, the firmware
-with that bootloader (IOcore_with_bootloader.hex) and burn-bootloader.bat (see bootloader/README.md).
+Build the IOcore firmware and put the hex in <repo>/release/IOcore.hex (only when the build succeeds;
+the rest of release/ is left alone). Also fills <repo>/release/bootloader/ for boards burnt through ICSP:
+the Nano bootloader (Optiboot, taken from the installed Arduino AVR core, so the repository has no hex
+files), the firmware with that bootloader (IOcore_with_bootloader.hex) and burn-bootloader.bat.
 
     python src/build.py            (from software/IOcore, or from anywhere)
 
-Compiles in a temporary folder that is removed afterwards: no build/ folder is left behind.
+Compiles in a temporary folder that is removed afterwards: nothing is left in the source folder.
 Needs arduino-cli on PATH (or ARDUINO_CLI=<path to arduino-cli>).
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -23,9 +25,10 @@ SKETCH_DIR = Path(__file__).resolve().parent.parent      # software/IOcore
 REPO_ROOT = SKETCH_DIR.parent.parent                     # the IOcore repository
 RELEASE_DIR = REPO_ROOT / "release"
 HEX_NAME = "IOcore.hex"
-BOOT_SRC = SKETCH_DIR / "bootloader"                     # optiboot hex, burn script, README
+BOOT_SRC = SKETCH_DIR / "bootloader"                     # burn script, README
 BOOT_DIR = RELEASE_DIR / "bootloader"
 BOOT_HEX_NAME = "IOcore_with_bootloader.hex"
+OPTIBOOT = "optiboot_atmega328.hex"                      # the Nano's bootloader, from the Arduino AVR core
 
 
 def find_arduino_cli():
@@ -33,6 +36,18 @@ def find_arduino_cli():
     if not exe:
         sys.exit("[FAIL] arduino-cli not found: put it on PATH or set ARDUINO_CLI")
     return exe
+
+
+def find_optiboot(cli):
+    """optiboot_atmega328.hex of the newest installed arduino:avr core, or None."""
+    res = subprocess.run([cli, "config", "dump", "--format", "json"], capture_output=True, text=True)
+    try:
+        data = Path(json.loads(res.stdout)["directories"]["data"])
+    except (ValueError, KeyError, TypeError):
+        data = Path(os.environ.get("LOCALAPPDATA", "")) / "Arduino15"
+    found = sorted(data.glob(f"packages/arduino/hardware/avr/*/bootloaders/optiboot/{OPTIBOOT}"),
+                   key=lambda p: [int(x) for x in p.parents[2].name.split(".") if x.isdigit()])
+    return found[-1] if found else None
 
 
 def build():
@@ -53,6 +68,11 @@ def build():
         shutil.copytree(BOOT_SRC, BOOT_DIR, dirs_exist_ok=True)
         if boot_hex.is_file():
             shutil.copy2(boot_hex, BOOT_DIR / BOOT_HEX_NAME)
+        optiboot = find_optiboot(cli)
+        if optiboot:
+            shutil.copy2(optiboot, BOOT_DIR / OPTIBOOT)
+        else:
+            print(f"[WARN] {OPTIBOOT} not found in the Arduino AVR core: release/bootloader has no bootloader")
         print(f"[OK] BUILD SUCCESS!!! -> {target}")
         print(f"[OK] bootloader files -> {BOOT_DIR}")
         return target

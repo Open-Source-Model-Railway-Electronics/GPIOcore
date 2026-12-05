@@ -11,7 +11,6 @@ date.h
 io.cpp
 io.h
 *.hex
-!software/IOcore/bootloader/optiboot_atmega328.hex
 *.bin
 *.elf
 *.eep

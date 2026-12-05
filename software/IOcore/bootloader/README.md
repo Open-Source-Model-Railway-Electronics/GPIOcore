@@ -37,5 +37,6 @@ lfuse `0xFF`, hfuse `0xDA`, efuse `0xFD`, lock `0x0F` afterwards.
 ## Licence of the bootloader
 
 `optiboot_atmega328.hex` is **Optiboot** by Peter Knight, Bill Westfield and others, as shipped in the Arduino AVR
-core 1.8.6 (`bootloaders/optiboot`). It is free software under the **GNU GPL version 2**; the source is at
+core (`bootloaders/optiboot`). It is not in this repository: `src/build.py` copies it from the installed core into
+`release/bootloader/`. It is free software under the **GNU GPL version 2**; the source is at
 <https://github.com/arduino/ArduinoCore-avr/tree/master/bootloaders/optiboot> and <https://github.com/Optiboot/optiboot>.

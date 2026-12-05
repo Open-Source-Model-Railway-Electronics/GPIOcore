@@ -9,9 +9,11 @@ Build the GUI for end users into <repo>/release/:
     presets/              the presets of the toolbar's Preset list (board files)
     sounds/               free CC0 sound effects for the DFPlayer (MP3/0001.mp3 ..., sounds.txt)
 
-    python software/IOcore-Configurator/build.py         (the root build.py also builds the firmware)
+    python software/IOcore-Configurator/build.py         (scripts/build.py runs this and the other parts)
 
-The GUI is built in a temporary folder that is removed afterwards.
+The GUI is built and deployed in a temporary folder that is removed afterwards. Only when that succeeded,
+release/ is updated: the files of the previous GUI build (listed in release/.gui-files.txt) are removed and
+the new ones copied in. The firmware hex files, bootloader/ and hardware/ in release/ are not touched.
 Qt is found in C:/Qt (newest 6.x with MinGW) or via QT_DIR=<...>/mingw_64.
 """
 
@@ -28,6 +30,7 @@ REPO_ROOT = GUI_DIR.parent.parent
 RELEASE_DIR = REPO_ROOT / "release"
 EXE = "IOcoreGUI.exe"
 FW_HOST = "iocore_fw_host.exe"                             # must be next to EXE (Simulate mode)
+MANIFEST = ".gui-files.txt"                                # in release/: what this script put there
 
 
 def fail(msg):
@@ -67,12 +70,34 @@ def run(cmd, env):
         fail(f"{Path(str(cmd[0])).name} failed")
 
 
+def replace_in_release(stage):
+    """Swap the previous GUI files in release/ for the ones in stage."""
+    RELEASE_DIR.mkdir(exist_ok=True)
+    manifest = RELEASE_DIR / MANIFEST
+    old = manifest.read_text(encoding="utf-8").splitlines() if manifest.is_file() else []
+    for rel in old:
+        f = RELEASE_DIR / rel
+        try:
+            f.unlink(missing_ok=True)
+        except PermissionError:
+            fail(f"{f} is in use: close the program using it ({EXE}?) and try again")
+    for rel in sorted({str(Path(r).parent) for r in old}, key=len, reverse=True):   # folders left empty
+        d = RELEASE_DIR / rel
+        if rel != "." and d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+    new = sorted(p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file())
+    shutil.copytree(stage, RELEASE_DIR, dirs_exist_ok=True)
+    manifest.write_text("\n".join(new) + "\n", encoding="utf-8")
+    return len(new)
+
+
 def build_gui():
     qt, extra = find_qt()
     env = dict(os.environ)
     env["PATH"] = os.pathsep.join(str(p) for p in extra) + os.pathsep + env.get("PATH", "")
     print(f"[INFO] Qt: {qt}", flush=True)
-    build_dir = Path(tempfile.mkdtemp(prefix="iocore_gui_"))
+    work = Path(tempfile.mkdtemp(prefix="iocore_gui_"))
+    build_dir, stage = work / "build", work / "stage"
     try:
         run(["cmake", "-S", GUI_DIR, "-B", build_dir, "-G", "Ninja",
              "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_PREFIX_PATH={qt}"], env)
@@ -82,21 +107,21 @@ def build_gui():
             fail(f"{EXE} was not built")
         if not (build_dir / FW_HOST).is_file():
             fail(f"{FW_HOST} was not built")
-        RELEASE_DIR.mkdir(exist_ok=True)
-        shutil.copy2(exe, RELEASE_DIR / EXE)
-        shutil.copy2(build_dir / FW_HOST, RELEASE_DIR / FW_HOST)   # statically linked, no DLLs
+        stage.mkdir()
+        shutil.copy2(exe, stage / EXE)
+        shutil.copy2(build_dir / FW_HOST, stage / FW_HOST)       # statically linked, no DLLs
         # Qt libraries, plugins, Qt's own translations and the MinGW runtime next to the exe.
         # Sound (Qt Multimedia): only the Windows Media Foundation plugin (MP3 / WAV), not FFmpeg
         run([qt / "bin" / "windeployqt.exe", "--release", "--no-opengl-sw", "--no-system-d3d-compiler",
              "--no-ffmpeg", "--exclude-plugins", "ffmpegmediaplugin",
-             "--dir", RELEASE_DIR, RELEASE_DIR / EXE], env)
+             "--dir", stage, stage / EXE], env)
+        for sub in ("tools", "examples", "presets", "sounds"):
+            if (GUI_DIR / sub).is_dir():
+                shutil.copytree(GUI_DIR / sub, stage / sub, ignore=shutil.ignore_patterns("*.py", "__pycache__"))
+        n = replace_in_release(stage)
     finally:
-        shutil.rmtree(build_dir, ignore_errors=True)
-
-    for sub in ("tools", "examples", "presets", "sounds"):
-        if (GUI_DIR / sub).is_dir():
-            shutil.copytree(GUI_DIR / sub, RELEASE_DIR / sub, dirs_exist_ok=True)
-    print(f"[OK] GUI -> {RELEASE_DIR / EXE}")
+        shutil.rmtree(work, ignore_errors=True)
+    print(f"[OK] GUI -> {RELEASE_DIR / EXE} ({n} files)")
 
 
 if __name__ == "__main__":

@@ -11,10 +11,12 @@ Steps:
 2. Writes the version into the project:
        software/**/src/version.h     const char * version = "v0.2" ;   (the firmware reports it)
        software/*/CMakeLists.txt     project(<name> VERSION 0.2 ...)    (the GUI shows it)
-3. Builds everything into release/ (build.py), so the files carry the new version.
+3. Builds everything into release/ (build.py: firmware, GUI, boards, installer), so the files carry the new
+   version.
 4. Asks for a final OK, then: commit "Release v0.2", tag v0.2, push both.
-5. Makes a GitHub release v0.2 with release/ as <repo>-v0.2.zip, the setup.exe (build.py puts it in the root),
-   plus the .hex files on their own.
+5. Makes a GitHub release v0.2 with the program (release/ without hardware/) as <repo>-v0.2.zip, the setup.exe
+   (build_installer.py puts it in the root), the .hex files on their own, and release/hardware/ (Gerbers, BOM,
+   CPL per board) as <repo>-hardware-v0.2.zip.
 
 Needs git and the GitHub CLI (gh auth login). The same file works in other repositories with this layout.
 """
@@ -29,8 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent       # the repository (this file is in scripts/)
 RELEASE_DIR = ROOT / "release"
 REPO = "IOcore"                  # the product name (the local folder may still have another name)
-sys.path.insert(0, str(ROOT))
-import build as builder         # noqa: E402  (build.py next to this file: make_setup)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_installer          # noqa: E402  (next to this file: make_setup)
 
 
 def fail(msg):
@@ -66,10 +68,22 @@ def version_files(version):
 
 
 def make_zip(tag, out_dir):
+    """The program: release/ without hardware/ and the GUI script's file list."""
     base = out_dir / f"{REPO}-{tag}"
     staged = out_dir / "stage" / f"{REPO}-{tag}"
-    shutil.copytree(RELEASE_DIR, staged)
+    shutil.copytree(RELEASE_DIR, staged, ignore=lambda d, names: [n for n in names
+                    if (Path(d) == RELEASE_DIR and n == "hardware") or n == ".gui-files.txt"])
     return Path(shutil.make_archive(str(base), "zip", root_dir=staged.parent))
+
+
+def make_hardware_zip(tag, out_dir):
+    """release/hardware/ (Gerbers, BOM, CPL per board), or None."""
+    hw = RELEASE_DIR / "hardware"
+    if not hw.is_dir() or not any(hw.iterdir()):
+        return None
+    staged = out_dir / "stage-hw" / f"{REPO}-hardware-{tag}"
+    shutil.copytree(hw, staged)
+    return Path(shutil.make_archive(str(out_dir / f"{REPO}-hardware-{tag}"), "zip", root_dir=staged.parent))
 
 
 def main():
@@ -120,12 +134,14 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         archive = make_zip(tag, Path(tmp))
+        hardware = make_hardware_zip(tag, Path(tmp))
         setup = None if dry else (ROOT / f"{REPO}-v{version}-setup.exe")   # build.py made it
         if setup and not setup.is_file():
-            setup = builder.make_setup(version)                           # --no-build
+            setup = build_installer.make_setup(version)                   # --no-build
         print(f"\n  release : {REPO} {tag}{'  (pre-release)' if prerelease else ''}"
               f"\n  zip     : {archive.name} ({len(files)} files, {size:.1f} MB unpacked)"
               f"\n  setup   : {setup.name if setup else '- (no Inno Setup or installer script)'}"
+              f"\n  hardware: {hardware.name if hardware else '- (run scripts/releaseBoardsFiles.py)'}"
               f"\n  also    : {', '.join(p.name for p in hexes) or '-'}\n  notes   : {notes.splitlines()[0]}")
         if dry:
             print("\n[DRY RUN] nothing committed, tagged, pushed or published")
@@ -139,7 +155,8 @@ def main():
         git("tag", "-a", tag, "-m", notes)
         git("push")
         git("push", "origin", tag)
-        assets = [str(archive)] + ([str(setup)] if setup else []) + [str(h) for h in hexes]
+        assets = ([str(archive)] + ([str(setup)] if setup else []) + ([str(hardware)] if hardware else [])
+                  + [str(h) for h in hexes])
         res = subprocess.run(["gh", "release", "create", tag, *assets,
                               "--title", f"{REPO} {tag}", "--notes", notes,
                               *(["--prerelease"] if prerelease else [])], cwd=ROOT)
