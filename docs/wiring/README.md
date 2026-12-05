@@ -17,6 +17,8 @@ use it, so it stays in the library from its last generated files).
 | `make_library.py` | regenerates everything above from the KiCad files |
 | `io-core-basic/<diagram>.drawio.svg` | wiring diagrams of the IO-Core Basic (servos, relays, LEDs, Button Addons) |
 | `make_basic_wiring.py` | regenerates the IO-Core Basic diagrams |
+| `power-core/<diagram>.drawio.svg` | wiring diagrams of the Power-Core (coils, bistable relays, stall motors, LED strips, Button Addon) |
+| `make_power_wiring.py` | regenerates the Power-Core diagrams |
 
 ## Load the library in VS Code
 
@@ -56,6 +58,9 @@ Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then eit
 - The turnouts (left- and right-hand, electrofrog) are drawn as track: **A** = stock rail on the straight side,
   **B** = stock rail on the diverging side, **Frog** = the frog. Orange = the rails with frog polarity, red = the
   insulated gaps after the frog. The frog gets A or B with the turnout (relay COM = frog, NO/NC = A/B).
+- The **bistable relay** is one latching relay with two coils (A, B, common COM) and two change-over contacts,
+  drawn in position B. A Viessmann 5552 holds two of them; check its manual for the terminal numbers.
+- **Coil turnout motor (wired left)** has COM between coil A and coil B, in the order of a Power-Core terminal.
 - The signals (Dutch 3-lamp, German main signal red/green, German distant signal with 2 yellow and 2 green lamps)
   have a common **+** and one wire per lamp: IOcore outputs switch to GND, so use common-anode signals. The
   distant signal shows Vr 0 = Y1 + Y2, Vr 1 = G1 + G2, Vr 2 = G1 + Y2.
@@ -79,7 +84,27 @@ python docs/wiring/make_basic_wiring.py --no-svg   # plain .drawio files
 The TTL header of the Basic is three vertical strips on the right edge (P1 at the bottom). Every wire leaves its
 pad to the right with a dot on the pad, gets its own vertical lane, and runs into its part; the parts stand in a
 column in header order, so the wires do not cross. The relay modules are drawn upside down (IN8 at the top) for
-the same reason. The Power-Core diagrams follow when its P18 / A7 connection is on the board.
+the same reason.
+
+## Power-Core wiring diagrams
+
+`power-core/` has the same kind of diagrams for the Power-Core, with a 12 V supply on POW:
+
+| Diagram | What it shows |
+|---|---|
+| `coil-turnouts-8` | 8 coil (solenoid) turnout motors, one per terminal: COM on VCC (+), coil A / B on the two OUTs |
+| `bistable-relays-8` | 8 bistable (latching) relays with two coils, such as half of a Viessmann 5552 |
+| `stall-motors-4` | 4 stall motors (MTB MP1) with a bistable relay each as polarity reverser, on their own 12 V supply |
+| `led-strips` | an RGBW strip and two single-colour strips on the PWM ports (P1, P3, P4, P7, P8, P9) |
+| `button-addon` | a Button Addon on the 3-pin P18 header, 8 push buttons |
+
+```sh
+python docs/wiring/make_power_wiring.py            # all five, as .drawio.svg + .png
+```
+
+The outputs are eight 3-pin terminals (OUT, VCC (+), OUT) in two columns. A wire of the inner column steps down
+half a pin pitch first, so it passes between the pads of the outer terminal; the two columns interleave, so a few
+wires cross with a jump. No servos, no sound and no P17 on the Power-Core: P17 (A6) measures the output current.
 
 ## Example wiring diagrams
 

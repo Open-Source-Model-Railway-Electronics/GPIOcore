@@ -110,6 +110,7 @@ class Diagram:
     def __init__(self, name, title, note):
         self.name, self.cells, self.n = name, [], 0
         self.title, self.note = title, note
+        self.out_dir = OUT_DIR
         self.top = 0                                   # smallest y used so far (parts and wire bends)
 
     def _id(self, prefix):
@@ -148,12 +149,12 @@ class Diagram:
                           '</mxCell>' % (self._id('w'), style, a.id, b.id, pts))
 
     def save(self):
-        os.makedirs(OUT_DIR, exist_ok=True)
+        os.makedirs(self.out_dir, exist_ok=True)
         self.text(self.title, 0, self.top - 150, 1100, 30, size=20)
         self.text(self.note, 0, self.top - 112, 1100, 90, size=13, bold=False)
         model = ('<mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0">'
                  '<root><mxCell id="0"/><mxCell id="1" parent="0"/>%s</root></mxGraphModel>' % ''.join(self.cells))
-        path = os.path.join(OUT_DIR, self.name + '.drawio')
+        path = os.path.join(self.out_dir, self.name + '.drawio')
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             f.write('<mxfile compressed="false"><diagram id="%s" name="%s">%s</diagram></mxfile>\n' % (
                 self.name, self.name, model))
@@ -168,13 +169,13 @@ def exit_y(board, pad):
     return y - ROW if pad.endswith(' TTL') else y + ROW if pad.endswith(' 5V') else y
 
 
-def header_wires(d, board, conns, x0):
+def header_wires(d, board, conns, x0, exit=exit_y):
     """conns: (pad, part, pin, colour, top_level or None). A top_level makes the wire come in from above at
     that y (for pads inside a board picture); otherwise it comes in from the left at the pin's height.
     Wires going up get the inner lanes (upper pads first), wires going down the outer ones (lower pads first)."""
     rows = []
     for pad, part, pin, colour, level in conns:
-        e = exit_y(board, pad)
+        e = exit(board, pad)
         tx, ty = part.at(pin)
         rows.append(dict(pad=pad, part=part, pin=pin, colour=colour, e=e, tx=tx, ty=ty, level=level,
                          y=level if level is not None else ty))
@@ -329,10 +330,10 @@ def buttons():
 DIAGRAMS = [servos, relays, leds, buttons]
 
 
-def main():
+def main(diagrams=DIAGRAMS):
     keep = '--no-svg' in sys.argv
     js = None if keep else export_svg.viewer()
-    for make in DIAGRAMS:
+    for make in diagrams:
         path = make().save()
         if keep:
             print(os.path.relpath(path, HERE))

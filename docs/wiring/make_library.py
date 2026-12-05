@@ -232,6 +232,9 @@ def power_points(pads):
                 pts.append(('VCC (+) %s/%s' % tuple(outs), p))
             else:
                 pts.append((output_port(pads, p['net']) + ' OUT', p))
+    # J2101: P18 header for a Button Addon (GND, +5V, P18)
+    header = {'1': 'P18 GND', '2': 'P18 5V', '3': 'P18 TTL'}
+    pts += [(header[p['num']], p) for p in pads if p['ref'] == 'J2101']
     return pts
 
 
@@ -923,6 +926,58 @@ def components():
     s.pin('A', 'L', 20)
     s.pin('B', 'L', 60)
     s.pin('COM', 'R', 40)
+    out.append(s)
+
+    # Same coil motor with all three wires on the left in the order of a Power-Core terminal (OUT, VCC, OUT)
+    s = Shape('Coil turnout motor (wired left)', 160, 80,
+              'COM on VCC (+), coil A and coil B each on an OUT. Set both outputs to pulse in the program.')
+    s.body(20, 0, 160, 80)
+    for y in (12, 68):
+        for i in range(4):
+            s.line([(80 + 8 * i, y), (82 + 8 * i, y - 6), (86 + 8 * i, y - 6), (88 + 8 * i, y)], sw=1.4)
+        wire_to_icon(s, [(56, y), (80, y)])
+        wire_to_icon(s, [(112, y), (130, y), (130, 40)])
+    wire_to_icon(s, [(56, 40), (130, 40)])
+    s.text(96, 26, 'coil A', size=8, align='center', colour='#495057')
+    s.text(96, 56, 'coil B', size=8, align='center', colour='#495057')
+    s.pin('A', 'L', 12)
+    s.pin('COM', 'L', 40)
+    s.pin('B', 'L', 68)
+    out.append(s)
+
+    # Bistable (latching) relay with two coils and two change-over contacts, like one half of a Viessmann 5552
+    s = Shape('Bistable relay (2 coils, 2 change-over)', 260, 180,
+              'Latching relay: a short pulse on coil A or coil B flips it, and it stays there without power. '
+              'Coil COM on VCC (+), coil A and coil B each on an OUT (set to pulse). A Viessmann 5552 holds two '
+              'of these; check its manual for the terminal numbers and the coil voltage. The contacts are '
+              'isolated from the coils: frog polarity, track sections or polarity reversal for a stall motor.')
+    s.body(20, 0, 240, 180)
+    for y in (12, 68):                                             # coils A and B, common in the middle
+        s.rect(70, y - 8, 30, 16, fill='#ffffff', stroke=INK, sw=1.2)
+        s.line([(70, y + 8), (100, y - 8)], sw=1)
+        wire_to_icon(s, [(52, y), (70, y)])
+        wire_to_icon(s, [(100, y), (112, y), (112, 40)])
+    wire_to_icon(s, [(52, 40), (112, 40)])
+    s.text(85, 26, 'coil A', size=8, align='center', colour='#495057')
+    s.text(85, 82, 'coil B', size=8, align='center', colour='#495057')
+    s.line([(140, 20), (140, 125)], stroke='#868e96', sw=1)       # mechanical link to the contacts
+    s.text(136, 100, 'latch', size=8, align='right', colour='#868e96')
+    s.pin('A', 'L', 12, 'A')
+    s.pin('COM', 'L', 40, 'COM')
+    s.pin('B', 'L', 68, 'B')
+    for k, y0 in ((1, 20), (2, 100)):                             # contacts in position B (COM on NC)
+        wire_to_icon(s, [(204, y0), (166, y0), (166, y0 + 10)])
+        wire_to_icon(s, [(204, y0 + 40), (166, y0 + 40), (166, y0 + 30)])
+        wire_to_icon(s, [(204, y0 + 20), (192, y0 + 20)])
+        s.circle(166, y0 + 12, 2, fill='#ffffff')
+        s.circle(166, y0 + 28, 2, fill='#ffffff')
+        s.line([(192, y0 + 20), (168, y0 + 29)], sw=1.5)
+        s.circle(192, y0 + 20, 2, fill=INK)
+        s.line([(140, y0 + 25), (178, y0 + 25)], stroke='#868e96', sw=1)
+        s.pin('NO%d' % k, 'R', y0)
+        s.pin('COM%d' % k, 'R', y0 + 20)
+        s.pin('NC%d' % k, 'R', y0 + 40)
+    s.text(130, 172, 'drawn in position B', size=8, align='center', colour='#868e96')
     out.append(s)
 
     # 5 V relay modules (blue SRD-05VDC-SL-C boards): 1, 2, 4 and 8 channels
