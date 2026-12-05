@@ -83,7 +83,7 @@ A request for data gets the data frame first and then the ACK (a request without
 EEPROM is not OK), `flags`: bit3 = board settings (as IOcore), bit6 = route EEPROM error (an ERROR
 follows), **bit7 = NX controller** (an IOcore decoder never sets it).
 
-**Board settings:** `type` as on IOcore (1 Nano, 3 IOcore board), `flags` = 0, `delay` = the time between two
+**Board settings:** `type` as on IOcore (0 Nano, 2 IO-Core Basic), `flags` = 0, `delay` = the time between two
 commands of a route × 0.1 s (default 3), `name` up to 16 characters.
 
 **Routes:**

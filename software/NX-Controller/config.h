@@ -26,8 +26,8 @@ const uint16_t SECOND_BUTTON_MS   = 2000 ;   // the stop button must follow with
 
 // ── Board settings in the ATmega EEPROM (PROTOCOL.md section 5) ──────────────
 // Same message as IOcore's SET_BOARD: type, flags, delay, name.
-const uint8_t  BOARD_NANO         = 1 ;      // board types as on IOcore
-const uint8_t  BOARD_IOCORE       = 3 ;
+const uint8_t  BOARD_NANO         = 0 ;      // board types as on IOcore
+const uint8_t  BOARD_IOCORE_BASIC = 2 ;
 const uint8_t  BOARD_NAME_LEN     = 16 ;
 const uint8_t  DEFAULT_DELAY      = 3 ;      // 0.3 s between two commands of a route
 

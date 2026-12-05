@@ -90,7 +90,7 @@
         format: 'IOcore-config', version: 2,
         about: 'IOcore board file made by the NX editor: route buttons on resistor ladders (A6 / A7), ' +
                'one LED per route on P1-P16, the turnouts and signals over the board link (TX).',
-        board: { name: (opts.name || 'NX routes').slice(0, 16), type: opts.boardType || 'nano', timing: false,
+        board: { name: (opts.name || 'NX routes').slice(0, 16), type: opts.boardType || 'iocore-basic', timing: false,
                  interlock: 'on', delay: 3, blockSignalBlinkHz: 1.0 },
         outputs: outputs, inputs: inputs
       }

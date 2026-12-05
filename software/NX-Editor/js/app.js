@@ -14,7 +14,7 @@
     routes: [], notes: [], suppressed: [],
     aspects: {},             // signal aspects edited in automatic routes: {"k1>k2": {addr: aspect}}
     target: 'nx',            // 'nx' = NX-Controller, 'iocore' = export for an IOcore board
-    iocore: { routes: [], start: 201, name: 'NX routes', boardType: 'nano' },
+    iocore: { routes: [], start: 201, name: 'NX routes', boardType: 'iocore-basic' },
     mode: 'edit',            // 'edit' = drawing, 'sim' = simulation
     ioMessages: [],          // what the last IOcore export had to say
     sel: {},                 // selected tiles: {"x,y": true}
@@ -1157,7 +1157,7 @@
     box.appendChild(r2);
     var r3 = el('div', 'row'), type = document.createElement('select');
     r3.appendChild(el('label', null, 'Board'));
-    type.appendChild(new Option('Arduino Nano', 'nano')); type.appendChild(new Option('IOcore board', 'iocore'));
+    type.appendChild(new Option('IO-Core Basic', 'iocore-basic')); type.appendChild(new Option('Arduino Nano', 'nano'));
     type.value = st.iocore.boardType; r3.appendChild(type);
     box.appendChild(r3);
     (st.ioMessages || []).forEach(function (m) { box.appendChild(el('div', 'warn', '⚠ ' + m)); });
@@ -1218,7 +1218,7 @@
     st.iocore = { routes: Array.isArray(io.routes) ? io.routes.slice(0, NX.IOCORE.MAX_ROUTES) : [],
                   start: NX.toInt(io.start) >= 1 ? NX.toInt(io.start) : 201,
                   name: typeof io.name === 'string' ? io.name.slice(0, 16) : 'NX routes',
-                  boardType: io.boardType === 'iocore' ? 'iocore' : 'nano' };
+                  boardType: io.boardType === 'nano' ? 'nano' : 'iocore-basic' };
     setTarget(obj.target);
     $('gridW').value = layout.w; $('gridH').value = layout.h;
   }

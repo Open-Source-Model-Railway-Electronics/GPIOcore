@@ -62,7 +62,7 @@
     this.q = new ByteQueue(); this.name = 'Test-board'; this.rx = [];
     this.pages = []; this.count = 0; this.capacity = P.MAX_ROUTES;
     this.failNext = 0; this.storeError = 0; this.notNx = false;
-    this.board = { type: 1, flags: 0, delay: 3, name: '' };
+    this.board = { type: 0, flags: 0, delay: 3, name: '' };   // 0 = Nano, as on IOcore
   }
   MockLink.prototype.open = async function () { this.rx = []; this.q.clear(); };
   MockLink.prototype.close = async function () {};
