@@ -23,7 +23,8 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 - **Sensors:** light sensors, reed switches, or many buttons on one analog pin.
 - **Knobs and joysticks:** a potentiometer drives a motor (through an H-bridge), a lamp or a servo in
   proportion.
-- **Boards together:** one board with the buttons, more boards with the turnouts, linked with one wire.
+- **Coils and strips:** the Power-Core switches coil turnouts, bistable relays, 12–16 V lamps and dims LED strips.
+- **Boards together:** one board with the buttons, more boards with the turnouts, linked with two wires.
 - **With or without DCC:** works with a DCC command station, or with only buttons and sensors.
 
 ## Get started
@@ -42,24 +43,27 @@ No board yet? Everything works offline and in the simulator.
 
 | | |
 |---|---|
-| **[IOcore boards](docs/Board.md)** | IO-Core-Basic and IO-Core-Power: which one you need, what to connect where, power, safety |
+| **[IOcore boards](docs/Board.md)** | IO-Core Basic, Power-Core, Core Power Shield, Button Addon, NX board: which one you need, what to connect where, power, safety |
 | **[Manual](docs/Manual.md)** | The program, all outputs and inputs, routes, board link, block signals |
 | **[Examples](docs/examples.md)** | 23 ready-made examples with wiring diagrams, and step-by-step recipes |
-| **[Wiring diagrams](docs/wiring/README.md)** | The draw.io library to draw your own wiring diagrams |
+| **[Wiring diagrams](docs/wiring/README.md)** | Wiring diagrams for every board, and the draw.io library to draw your own |
+| **[NX-Editor](https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/)** | Draw an NX control panel and its routes, online, and write them to the board over USB |
+| **[Video plan](docs/videos/PLAN.md)** | The planned YouTube series and slide decks |
 | **[Protocol](docs/PROTOCOL.md)** · **[EEPROM](docs/EEPROM.md)** | For developers: the serial protocol and the memory map |
 
-![The IOcore board: what goes where](docs/images/iocore-board.svg)
-
-*The prototype of IO-Core-Power.*
+| IO-Core Basic | Power-Core |
+|---|---|
+| ![IO-Core Basic](docs/images/io-core-basic-top.png) | ![Power-Core](docs/images/power-core-3d.png) |
+| servos, relay modules, LEDs, buttons, sensors, sound | 16 amplified outputs: coils, bistable relays, lamps, LED strips |
 
 ## What you need
 
 | Part | Why |
 |---|---|
-| An **IOcore board** (Basic or Power), or an **Arduino Nano** (a cheap clone with a CH340 USB chip is fine) | the decoder itself |
+| An **IOcore board** (IO-Core Basic or Power-Core), or an **Arduino Nano** (a cheap clone with a CH340 USB chip is fine), on its own or on the Core Power Shield | the decoder itself |
 | A **Windows PC** and a USB cable | to set it up; not needed while the layout runs |
 | A **power supply**: 12–18 V DC for the IOcore board | for the board, its servos, lamps and coils |
-| **IO-Core-Basic** or **IO-Core-Power**? | Basic for servos, relay modules and LEDs; Power also for coils, 12–16 V lamps and LED strips |
+| **IO-Core Basic** or **Power-Core**? | Basic for servos, relay modules, LEDs and sound; Power-Core for coils, bistable relays, 12–16 V lamps and LED strips. See [which board](docs/Board.md#which-board-do-i-need). |
 | Optional: relay modules, servos, signals, a speaker, ... | depending on what you build |
 
 **With a bare Arduino Nano** you add the rest yourself: a 5 V supply for the servos, a DCC input (optocoupler)
@@ -67,8 +71,9 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 
 ## Status
 
-**v0.1, pre-release.** The software is complete and tested in the simulator. The IOcore boards are being
-designed: IO-Core-Basic, IO-Core-Power and add-on boards for block signals and motors. Version 1.0 follows when
+**v0.1, pre-release.** The software is complete and tested in the simulator. The IO-Core Basic, Power-Core,
+Core Power Shield and Button Addon are designed and about to be built; the NX connector board, the block signal
+board and the motor driver board are in progress. Version 1.0 follows when
 the hardware is done. What is still open: [TODO](docs/TODO.md).
 
 ## For developers
@@ -77,9 +82,11 @@ the hardware is done. What is still open: [TODO](docs/TODO.md).
 |---|---|
 | `software/IOcore/` | Arduino firmware |
 | `software/IOcore-Configurator/` | Qt 6 configuration program, simulator and tests (`CMakeLists.txt`) |
-| `hardware/` | KiCad projects |
+| `hardware/` | KiCad 8 projects of every board |
+| `software/NX-Controller/`, `software/NX-Editor/` | NX control panel firmware and its route editor (web page) |
 | `docs/` | board guide, manual, examples, protocol, EEPROM map, images |
-| `docs/wiring/` | draw.io library and the scripts that draw the example wiring diagrams |
+| `docs/wiring/` | draw.io library and the scripts that draw the wiring diagrams |
+| `docs/site/` | the GitHub Pages landing page (the NX-Editor is published next to it) |
 | `scripts/` | build, release and presentation scripts |
 
 | Command (from the repository root) | What it does |
