@@ -495,6 +495,11 @@ void DeviceLink::handleFrame(const Frame &f)
         emit outputEvent(f.byte(0), f.byte(1), f.byte(2));    // may arrive at any time
         return;
     }
+    if (f.command == CURRENT_EVENT && f.payload.size() >= 3)
+    {
+        emit currentEvent(f.byte(0), f.byte(1) << 8 | f.byte(2));
+        return;
+    }
     if (f.command == ANALOG_VALUE && f.payload.size() >= 3)
     {
         emit analogValue(f.byte(0) & 7, f.byte(1) << 8 | f.byte(2));

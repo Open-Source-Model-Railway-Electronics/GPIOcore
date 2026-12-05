@@ -32,6 +32,7 @@ const int OPCODE_GET_BOARD         = 0xC0 ;   // no payload -> reply SET_BOARD
 const int OPCODE_SET_BOARD         = 0xCF ;
 const int OPCODE_GET_ANALOG        = 0xD1 ;   // <channel 0-7> -> reply ANALOG_VALUE
 const int OPCODE_ANALOG_VALUE      = 0xD3 ;   // device -> host: <channel> <value H> <value L> (analogRead, 0-1023)   // <len> <type> <flags> <delay> <name 0..16>
+const int OPCODE_CURRENT_EVENT     = 0xB3 ;   // device -> host: <state 0 on again, 1 off (on again after 5 s), 2 off until a reset> <A6 H> <A6 L>
 const int OPCODE_BT_SETUP          = 0xE0 ;   // no payload: set up an HC-05 (AT mode) on D0/D1 -> reply BT_RESULT
 const int OPCODE_BT_RESULT         = 0xE3 ;   // device -> host: <status 0 done, 1 no HC-05, 2 AT+UART refused> <baud / 2400> <name ok>
 

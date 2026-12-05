@@ -56,6 +56,11 @@ constexpr quint8 SET_BOARD              = 0xCF;
 
 // Live reading of an analog pin, for setting up analog inputs:
 // GET_ANALOG <channel 0-7> -> reply ANALOG_VALUE <channel> <value H> <value L> (analogRead, 0-1023)
+// Power-Core over-current, device -> host, unsolicited after HELLO:
+// CURRENT_EVENT <state 0 on again, 1 off (on again after 5 s), 2 off until a reset> <A6 H> <A6 L>
+constexpr quint8 CURRENT_EVENT          = 0xB3;
+constexpr double CurrentAmpsPerCount    = 5.0 / 1024 / 0.1;   // analogRead against 5 V over a 0.1 ohm shunt
+
 constexpr quint8 GET_ANALOG             = 0xD1;
 constexpr quint8 ANALOG_VALUE           = 0xD3;
 

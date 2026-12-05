@@ -5,6 +5,13 @@
 extern uint16_t nextEEAddress ;
 extern Output   output[16] ;
 
+// Over-current (IOcore.ino, Power-Core): while outputsOff is set, every output pin is written LOW. The state
+// machines keep running, so blinking, fades and signals carry on when the outputs are switched on again.
+static void gatedWrite( uint8_t pin, uint8_t level ) { digitalWrite( pin, outputsOff ? LOW : level ) ; }
+static void gatedPwm(   uint8_t pin, int     level ) { analogWrite(  pin, outputsOff ? 0   : level ) ; }
+#define digitalWrite gatedWrite
+#define analogWrite  gatedPwm
+
 bool inline isPwmPin( uint8_t pin )
 {
     if( pin ==  3 ) return true ;
@@ -173,6 +180,22 @@ void Output::refreshRelays()
     const uint8_t pins[3] = { eedata.relayPinA, eedata.relayPinB, eedata.relayPinC } ;
     for( uint8_t i = 0 ; i < 3 ; i ++ )
         if( pins[i] != NA ) digitalWrite( pins[i], ( ( relays >> i ) & 1 ) ^ eedata.invertFrog ) ;
+}
+
+void Output::cutOff()
+{
+    if( eedata.type == boardLink || eedata.type == soundEffect ) return ;   // TX (D1), not a MOSFET
+    const uint8_t pins[7] = { eedata.pinA, eedata.pinB, eedata.pinC, eedata.pinD,
+                              eedata.relayPinA, eedata.relayPinB, eedata.relayPinC } ;
+    for( uint8_t i = 0 ; i < 7 ; i ++ )
+        if( pins[i] != NA && pins[i] < 20 && ( pins[i] > 1 || serialPinsAsIO() ) ) digitalWrite( pins[i], LOW ) ;
+}
+
+void Output::restore()          // blinking, PWM, signals and effects write their pins again by themselves
+{
+    refreshRelays() ;
+    if( eedata.type == singleSteady || eedata.type == doubleSteady ) digitalWrite( eedata.pinA, eedata.state ) ;
+    if( eedata.type == doubleSteady )                                digitalWrite( eedata.pinB, !eedata.state ) ;
 }
 
 uint8_t Output::sweep()

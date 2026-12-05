@@ -94,6 +94,8 @@ signals:
     // An output changed on the board. state 0/1, or 2 = raw value (aspect / angle / PWM) in 'value'.
     void outputEvent(int output, int state, int value);
     void analogValue(int channel, int value);   // ANALOG_VALUE: analogRead() of A0-A7, 0-1023
+    // CURRENT_EVENT (Power-Core): state 0 = outputs on again, 1 = off for 5 s, 2 = off until a reset; A6 counts
+    void currentEvent(int state, int value);
     void progress(int done, int total);
     void finished(int failures);            // queue became empty
     void errorOccurred(const QString &message);

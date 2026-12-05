@@ -187,6 +187,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         m_inEd->setAnalogReading(channel, value);
         m_view->setAnalogValue(channel, value);
     });
+    connect(m_link, &DeviceLink::currentEvent, this, [this](int state, int value) {
+        const QString amps = QString::number(value * Proto::CurrentAmpsPerCount, 'f', 1);
+        if (state == 0)
+            statusBar()->showMessage(tr("Over-current: the outputs are on again"), 6000);
+        else if (state == 1)
+            statusBar()->showMessage(tr("Over-current (%1 A): all outputs off, on again in 5 s").arg(amps), 10000);
+        else
+            QMessageBox::warning(this, windowTitle(),
+                                 tr("Over-current (%1 A), three times in a row: all outputs stay off.\n\n"
+                                    "Find the short circuit or the overloaded output, then reset the board "
+                                    "(unplug and plug in the power).").arg(amps));
+    });
     connect(m_link, &DeviceLink::errorOccurred,  this, [this](const QString &m) {
         statusBar()->showMessage(m, 6000);
     });

@@ -27,7 +27,8 @@ Still open from 2026-12-01:
 Status 2026-12-05: designed, with the P18 header (J2101) for a Button Addon and the current measurement on P17
 (A6).
 
-- [ ] Firmware: use the current measurement on A6 (overcurrent: switch the outputs off).
+- [x] Firmware: over-current guard on A6 (3.5 A at once, 3 A after 75 ms, on again after 5 s; `config.h` `CURRENT_*`).
+- [ ] Shunts: 4 × 0R1 in 1206 carry ~0.23 W each at 3 A (0.31 W at 3.5 A): choose ½ W or 1 W current-sense parts.
 - [ ] Same open items as the Basic where they apply: terminal part numbers, input voltage.
 
 ### Both boards (from the [hardware action list](HARDWARE_TODO_IOcore.md))

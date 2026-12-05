@@ -24,9 +24,11 @@ uint32_t        serialWindowStart = 0 ;     // the serial window: from start-up,
 const uint16_t  SERIAL_WINDOW_MS  = 5000 ;
 uint8_t         btSetupPending ;            // BT_SETUP received
 uint8_t         routeExtra ;                // the extra byte of the route step being run (board link address)
+uint8_t         outputsOff ;                // Power-Core over-current: all outputs off (currentGuard)
 
 void blockSignals() ;                       // defined below; also for the PC build of the simulator
 void guiMode() ;
+void currentGuard() ;
 void reportOutput( uint8_t index, uint8_t state, uint8_t value ) ;
 void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t output ) ;
 void notifyDccSigOutputState( uint16_t address, uint8_t state ) ;
@@ -199,7 +201,7 @@ void configUpdate()                                             // every 50 ms
         longDone = 0 ;
     }
 
-    if( configMode ) { if( ++ blink >= 5 ) { blink = 0 ; digitalWrite( CONFIG_LED_PIN, !digitalRead( CONFIG_LED_PIN ) ) ; } }
+    if( configMode || outputsOff ) { if( ++ blink >= ( configMode ? 5 : 1 ) ) { blink = 0 ; digitalWrite( CONFIG_LED_PIN, !digitalRead( CONFIG_LED_PIN ) ) ; } }
     else             digitalWrite( CONFIG_LED_PIN, HIGH ) ;
 
     static uint8_t tick ;
@@ -410,6 +412,7 @@ void loop()
     output[index].update() ;
 
     dcc.process() ;
+    currentGuard() ;
 
     if( debounce.update(1) )
     {
@@ -433,6 +436,62 @@ void loop()
     }
 }
 
+
+// ── Power-Core over-current ───────────────────────────────────────────────────
+// Above CURRENT_TRIP, or above CURRENT_LIMIT for CURRENT_LIMIT_MS: all outputs off (D13 flickers), on again
+// after CURRENT_RETRY_MS. CURRENT_MAX_TRIPS trips in a row (each within CURRENT_STABLE_MS of switching on
+// again): off until a reset. The GUI gets a CURRENT_EVENT.
+static void reportCurrent( uint8_t state, uint16_t value )
+{
+    if( !configSession || serialIsIO ) return ;
+    Message m ;
+    m.command    = OPCODE_CURRENT_EVENT ;
+    m.payload[0] = state ;
+    m.payload[1] = value >> 8 ;
+    m.payload[2] = value & 0xFF ;
+    transceiver.sendMessage( &m ) ;
+}
+
+void currentGuard()
+{
+    static uint8_t  lastMs, trips, over ;
+    static uint16_t overSince ;         // millis() when the current went above CURRENT_LIMIT
+    static uint16_t since ;             // millis() of the trip, or of switching on again
+    if( board.type != BOARD_POWER_CORE )
+    {
+        if( outputsOff ) { outputsOff = 0 ; for( uint8_t i = 0 ; i < 16 ; i ++ ) output[i].restore() ; }   // type changed
+        trips = over = 0 ;
+        return ;
+    }
+    uint16_t now = millis() ;
+    if( (uint8_t)now == lastMs ) return ;                       // once per ms
+    lastMs = now ;
+
+    if( outputsOff )
+    {
+        if( trips >= CURRENT_MAX_TRIPS || (uint16_t)( now - since ) < CURRENT_RETRY_MS ) return ;
+        outputsOff = 0 ;
+        over       = 0 ;
+        since      = now ;
+        for( uint8_t i = 0 ; i < 16 ; i ++ ) output[i].restore() ;
+        reportCurrent( 0, 0 ) ;
+        return ;
+    }
+
+    uint16_t v = analogRead( CURRENT_PIN ) ;
+    if(      v <= CURRENT_LIMIT ) over = 0 ;
+    else if( !over            ) { over = 1 ; overSince = now ; }
+    if( v <= CURRENT_TRIP && !( over && (uint16_t)( now - overSince ) >= CURRENT_LIMIT_MS ) )
+    {
+        if( trips && (uint16_t)( now - since ) >= CURRENT_STABLE_MS ) trips = 0 ;
+        return ;
+    }
+    outputsOff = 1 ;
+    since      = now ;
+    trips ++ ;
+    for( uint8_t i = 0 ; i < 16 ; i ++ ) output[i].cutOff() ;
+    reportCurrent( trips >= CURRENT_MAX_TRIPS ? 2 : 1, v ) ;
+}
 
 // ── Report an output change to the GUI (only during a configuration session) ──
 void reportOutput( uint8_t index, uint8_t state, uint8_t value )

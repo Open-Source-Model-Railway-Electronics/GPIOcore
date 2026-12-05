@@ -56,6 +56,7 @@ A GET first gets the data reply and then that `ACK`.
 | `33` DCC_EXT | → | `addrH addrL value` — acts as if a DCC extended accessory packet (signal aspect) for that address arrives. Only direct inputs respond |
 | `41` GET_OUTPUT_STATE | → | `index` → reply `45` with the current state. Signals (type 10 and 15) answer **state 2 + the current aspect**, so the GUI shows them right after connecting; a servo answers its state + the current angle |
 | **`45` OUTPUT_EVENT** | ← | `output state value ms_lo ms_hi` — unsolicited, only after HELLO: every time an output switches (state 0/1, or 2 = raw value in `value`), with the lower 16 bits of `millis()`. While turning, a servo reports **every degree** (state 2, value = angle); an intermediate step is dropped if the serial buffer is full, the end position never is. A 4-aspect signal and a block signal report their aspect as state 2. **State 3** = frog relay switched, `value` bit0 relay A, bit1 relay B (electrofrog), bit2 relay C (unifrog); `GET_OUTPUT_STATE` sends this as a second message if the output has relays |
+| **`B3` CURRENT_EVENT** | ← | `state valueH valueL` — unsolicited, only after HELLO, Power-Core only (over-current, §9). state 1 = all outputs off, on again after 5 s; 2 = off until a reset (three trips in a row); 0 = on again. `value` = the A6 reading at the trip (0.1 Ω shunt, 5 V reference: 49 mA per count) |
 | `B1` CLEAR_OUTPUT | – | is in `messageParser.h`, but is not used |
 | **`90` HELLO** | → | – → reply `95` |
 | **`82` GET_ROUTE** | → | `route first` → reply `8F` |
@@ -439,10 +440,17 @@ delay  : fixed wait after each route step when timing is off, x 0.1 s (default 3
   names come from the file. A new board has an empty name; the GUI then asks for one.
 - **Type.** Determines which pins exist. On the Nano, A6/A7 (pin index 20/21) are analog-only
   inputs without pull-up: the firmware reads them with `analogRead() < 512` as "pressed", and the button
-  needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware only uses it
-  to check pins (A6/A7 are refused on a DCCnext). The GUI also checks what the board can do: on a Power-Core,
+  needs an external 10 kΩ pull-up. The type is set by the GUI; the firmware uses it
+  to check pins (A6/A7 are refused on a DCCnext) and, on a Power-Core, for the over-current guard (below). The GUI also checks what the board can do: on a Power-Core,
   P1–P16 are outputs only, P17 (A6) senses the over-current and P18 (A7) takes buttons only; it has no servos, sound
   or light effects. An unknown type is read as a Nano.
+- **Over-current (Power-Core).** A6 reads the current of all 16 outputs together (0.1 Ω shunt, 100 Ω / 10 µF
+  filter; 49 mA per count). Every millisecond: above **3.5 A** all outputs go off at once, above **3 A** after
+  **75 ms**. They come back after **5 s**: steady outputs and frog relays get their stored state again, blinking,
+  PWM, signals and light effects carry on by themselves, and a coil pulse is not repeated (a pulse during the off
+  time is lost). **Three trips in a row** (each within 1 s of switching on again): off until a reset. D13 flickers
+  while the outputs are off, and the GUI gets `CURRENT_EVENT`. The values are constants in `config.h`
+  (`CURRENT_*`). On the other board types A6 is a normal input.
 - **Recorder.** Removed on 2026-11-16 (it needed an external I2C EEPROM on A4/A5, ±4.6 KB flash and ±250 B RAM).
   A4/A5 are always normal pins.
 - **Switching timing on/off.** The decoder converts the stored routes (3 ↔ 5 B per step). If it does not fit

@@ -162,6 +162,8 @@ public:
     uint8_t     showAspect( uint8_t a ) { if( a == pos ) return 0 ; pos = a ; return 1 ; }   // block signal: 1 = changed
     uint8_t     frogRelays() { return relays ; }   // bit0 relay A, bit1 relay B, bit2 relay C (unifrog)
     void        refreshRelays() ;                  // write the relay levels again (after invertFrog changed)
+    void        cutOff() ;                         // over-current: every pin of this output LOW now
+    void        restore() ;                        // on again: steady levels and frog relays back, no new coil pulse
 
 private:
     StateMachine sm ;

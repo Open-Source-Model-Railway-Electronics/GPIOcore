@@ -6,6 +6,7 @@
 #include <Servo.h>
 #include "src/NmraDcc.h"
 #include "hostapi.h"
+#include "config.h"          // board.type: A6 on a Power-Core
 
 // ── Clock ─────────────────────────────────────────────────────────────────────
 unsigned long millis()                 { return hostMillis(); }
@@ -46,7 +47,11 @@ int digitalRead(uint8_t pin)
 int analogRead(uint8_t pin)
 {
     if (pin >= 14) pin -= 14;                 // A0-A7 or channel 0-7
-    return level[14 + (pin & 7)];
+    const int v = level[14 + (pin & 7)];
+    // Power-Core: A6 is the current sense (a shunt to GND, no pull-up), so "nothing connected" is 0 A.
+    // A test simulates a current with setAnalogValue(6, counts), 49 mA per count.
+    if ((pin & 7) == 6 && board.type == BOARD_POWER_CORE && v == 1023) return 0;
+    return v;
 }
 
 void analogWrite(uint8_t pin, int value)

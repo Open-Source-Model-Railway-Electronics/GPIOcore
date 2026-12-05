@@ -173,8 +173,12 @@ middle.
 - **Stall motors** (MTB MP1, Tortoise) need both polarities, and an OUT only switches to GND: let a bistable relay
   with two change-over contacts reverse the polarity (diagram below).
 - At power-up all outputs stay **off** until the board has started.
-- **P17** is not a free port on the Power-Core: it is connected to the current measurement of the outputs (A6),
-  reserved for overcurrent protection. *The firmware does not use it yet.*
+- **P17** is not a free port on the Power-Core: it is the current measurement of all outputs together (A6, a
+  0.1 Ω shunt). With the board type set to **Power-Core** the firmware guards it: above **3.5 A** all outputs go off
+  at once, above **3 A** after 75 ms; after 5 s they come back. Three trips in a row: they stay off until you reset
+  the board. The LED on D13 flickers while the outputs are off, and the program shows a message. A short circuit on
+  a strong supply is faster than any firmware: fuse the supply too.
+- The four 1206 shunt resistors carry about 0.23 W each at 3 A: 3 A is the most for continuous use.
 
 | Coil turnouts | Bistable relays |
 |---|---|

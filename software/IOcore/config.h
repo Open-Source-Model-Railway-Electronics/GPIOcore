@@ -73,6 +73,20 @@ typedef struct                      // name[16] is not kept in RAM, it is read f
 
 extern BoardSettings board ;
 
+// ── Power-Core over-current ───────────────────────────────────────────────────
+// The sources of all 16 output MOSFETs go to GND through a 0.1 ohm shunt; A6 reads it through 100R / 10 uF
+// (a 1 ms filter). analogRead against 5 V: 1 count = 49 mA. Only on a Power-Core: on the other boards A6 is
+// a normal input.
+const uint8_t  CURRENT_PIN       = 20 ;                        // A6
+#define        CURRENT_COUNTS( mA ) ( ( (uint32_t)( mA ) * 1024 + 25000 ) / 50000 )   // mA x 0.1 ohm / 5 V x 1024
+const uint16_t CURRENT_LIMIT     = CURRENT_COUNTS( 3000 ) ;    // above this for CURRENT_LIMIT_MS: all outputs off
+const uint16_t CURRENT_TRIP      = CURRENT_COUNTS( 3500 ) ;    // above this: all outputs off at once
+const uint8_t  CURRENT_LIMIT_MS  = 75 ;
+const uint16_t CURRENT_RETRY_MS  = 5000 ;                      // off this long, then on again
+const uint16_t CURRENT_STABLE_MS = 1000 ;                      // on this long without a trip: the count starts again
+const uint8_t  CURRENT_MAX_TRIPS = 3 ;                         // trips in a row: off until a reset
+extern uint8_t outputsOff ;                                    // 1 after a trip: output.cpp writes every output pin LOW
+
 // Half a blink period of the block signals in ms: 1 Hz by default, else n x 0.25 Hz
 inline uint16_t blockBlinkHalfMs() { uint8_t n = board.flags >> 4 ; return n ? 2000 / n : 500 ; }
 extern uint16_t      boardEEAddress ;

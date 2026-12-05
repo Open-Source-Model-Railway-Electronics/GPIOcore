@@ -2110,6 +2110,64 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(int(sim.pin(5).level), 0, 1000);   // a flash is short
     }
 
+    // Power-Core: A6 measures the output current (49 mA per count). Above 3.5 A all outputs go off at once,
+    // above 3 A after 75 ms; on again after 5 s; three trips in a row: off until a reset. Other boards: A6 is an input.
+    void firmwarePowerCoreOverCurrent()
+    {
+        Rig r; makeRig(r);
+        QSignalSpy events(r.link, &DeviceLink::currentEvent);
+        for (int o = 0; o < NumOutputs; ++o) r.sim->setOutput(o, OutputConfig());
+        for (int i = 0; i < NumInputs; ++i)  r.sim->setInput(i, InputConfig());
+        OutputConfig lamp;
+        lamp.type = SingleSteady; lamp.pinA = 3; lamp.state = 1;
+        r.sim->setOutput(0, lamp);
+        QTRY_COMPARE(int(r.sim->pin(3).level), 1);
+        QTest::qWait(100);
+        QCOMPARE(int(r.sim->pin(3).level), 1);                   // default type (Nano): A6 is an input, 1023 = no current
+
+        BoardSettings b = r.sim->board();
+        b.type = BoardPowerCore;
+        r.sim->setBoard(b);
+        QTest::qWait(100);
+        QCOMPARE(int(r.sim->pin(3).level), 1);                   // nothing on A6: 0 A
+
+        r.sim->setAnalogValue(6, 57);                            // 2.8 A: allowed
+        QTest::qWait(200);
+        QCOMPARE(int(r.sim->pin(3).level), 1);
+
+        r.sim->setAnalogValue(6, 66);                            // 3.2 A: off after 75 ms
+        QElapsedTimer t;
+        t.start();
+        QTRY_COMPARE_WITH_TIMEOUT(int(r.sim->pin(3).level), 0, 1000);
+        QVERIFY2(t.elapsed() >= 60, qPrintable(QString::number(t.elapsed())));
+        QTRY_COMPARE(events.size(), 1);
+        QCOMPARE(events.at(0).at(0).toInt(), 1);
+        QCOMPARE(events.at(0).at(1).toInt(), 66);
+
+        r.sim->setAnalogValue(6, 0);
+        r.sim->advanceClock(2000);
+        QTest::qWait(50);
+        QCOMPARE(int(r.sim->pin(3).level), 0);                   // still off: 5 s
+        r.sim->advanceClock(3100);
+        QTRY_COMPARE(int(r.sim->pin(3).level), 1);               // on again, with its stored state
+        QTRY_COMPARE(events.size(), 2);
+        QCOMPARE(events.at(1).at(0).toInt(), 0);
+
+        r.sim->setAnalogValue(6, 80);                            // 3.9 A: off at once
+        QTRY_COMPARE_WITH_TIMEOUT(int(r.sim->pin(3).level), 0, 50);
+        r.sim->advanceClock(5100);                               // on again, still too much: the third trip
+        QTRY_COMPARE(events.size(), 5);
+        QCOMPARE(events.at(4).at(0).toInt(), 2);                 // off until a reset
+        r.sim->setAnalogValue(6, 0);
+        r.sim->advanceClock(6000);
+        QTest::qWait(50);
+        QCOMPARE(int(r.sim->pin(3).level), 0);
+
+        b.type = BoardIOcoreBasic;                               // not a Power-Core: the outputs come back
+        r.sim->setBoard(b);
+        QTRY_COMPARE(int(r.sim->pin(3).level), 1);
+    }
+
     // Block signals blink at the board's rate (board flags bits 4-7), 1 Hz by default
     void firmwareBlockSignalBlinkRate()
     {
