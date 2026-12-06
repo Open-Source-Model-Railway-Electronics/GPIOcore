@@ -70,7 +70,7 @@ void Input::setDccAddress( uint16_t address, uint8_t direction )
     }
 
     if( isRoute( eedata.type ) ) { startRoute() ; return ; }
-    if( eedata.type == MOMENTARY ) state  ^= 1 ;
+    if( eedata.type == MOMENTARY ) state  = direction ;   // DCC sets the state, its button toggles from there
     if( eedata.type == LATCHING  ) state   = direction ;
 
     if( eedata.type == MOMENTARY || eedata.type == LATCHING ) switchOutput() ;

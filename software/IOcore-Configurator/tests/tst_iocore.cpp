@@ -1561,7 +1561,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(seen(5, 2, 1), 2000);
         events.clear();
         QTest::qWait(550);                       // a toggle input ignores its address for 500 ms (DCC repeats)
-        r.link->triggerInput(5, 1);              // off = stop
+        r.link->triggerInput(5, 0);              // off = stop
         QTRY_VERIFY_WITH_TIMEOUT(seen(5, 2, 0), 2000);
         r.link->triggerInput(7, 1);              // the input chooses the track
         QTRY_VERIFY_WITH_TIMEOUT(seen(5, 2, 7), 2000);
@@ -1673,7 +1673,7 @@ private slots:
         r.link->triggerInput(3, 1);              // toggle 0 -> 1: on = 135 degrees (the servo sweeps there)
         QTRY_COMPARE_WITH_TIMEOUT(last(), 135, 5000);
         QTest::qWait(550);                       // DCC lockout of a toggle input: 500 ms
-        r.link->triggerInput(3, 1);              // 1 -> 0: off = 45 degrees
+        r.link->triggerInput(3, 0);              // 1 -> 0: off = 45 degrees
         QTRY_COMPARE_WITH_TIMEOUT(last(), 45, 5000);
         QTest::qWait(50);
 
@@ -1796,15 +1796,67 @@ private slots:
         toggle.type = Momentary;
         r.sim->setInput(4, toggle);
         QCOMPARE(int(r.sim->output(4).state), 0);
-        for (int k = 0; k < 4; ++k)
-            r.sim->dccAccessory(5, 1);                       // a command station repeats the packet
+        r.sim->dccAccessory(5, 1);                           // a command station repeats the packet
+        for (int k = 0; k < 3; ++k)
+            r.sim->dccAccessory(5, 0);                       // within the lockout: ignored
         QTRY_COMPARE(int(r.sim->output(4).state), 1);
         QTest::qWait(200);
-        QCOMPARE(int(r.sim->output(4).state), 1);            // toggled once, not four times
+        QCOMPARE(int(r.sim->output(4).state), 1);            // the first packet counts
         QTest::qWait(400);
-        r.sim->dccAccessory(5, 1);                           // a new command after the lockout
+        r.sim->dccAccessory(5, 0);                           // a new command after the lockout
         QTRY_COMPARE(int(r.sim->output(4).state), 0);
         QTRY_COMPARE(int(r.sim->pin(r.sim->output(4).pinA).level), 0);
+    }
+
+    void firmwareToggleButtonAndDcc()
+    {
+        // input.cpp: a toggle input with a resistor-ladder button and a DCC address. DCC sets the state
+        // (straight = 1, curved = 0), the button toggles from that state: both stay in step.
+        Rig r; makeRig(r);
+        r.sim->setAnalogValue(0, 1023);                      // no ladder button pressed
+        InputConfig toggle;
+        toggle.type = Momentary; toggle.pin = 14; toggle.analog = AnalogAt; toggle.threshold = 296;
+        toggle.address = 5; toggle.outputId = 4;
+        r.sim->setInput(4, toggle);
+        QTest::qWait(150);                                   // the input reads 'released' first
+        auto state = [&] { return int(r.sim->output(4).state); };
+        auto press = [&] {                                   // one press of the ladder button
+            r.sim->setAnalogValue(0, 300);
+            QTest::qWait(250);
+            r.sim->setAnalogValue(0, 1023);
+            QTest::qWait(250);
+        };
+        const int lockout = 550;                             // DCC_LOCKOUT_MS + margin
+        QCOMPARE(state(), 0);
+
+        r.sim->dccAccessory(5, 1);                           // DCC on
+        QTRY_COMPARE(state(), 1);
+        QTest::qWait(lockout);
+        r.sim->dccAccessory(5, 1);                           // on again: stays on (was: toggled off)
+        QTest::qWait(200);
+        QCOMPARE(state(), 1);
+        press();                                             // the button toggles from on: off
+        QCOMPARE(state(), 0);
+        QTest::qWait(lockout);
+        r.sim->dccAccessory(5, 0);                           // off while off: stays off
+        QTest::qWait(200);
+        QCOMPARE(state(), 0);
+        press();                                             // button: on
+        QCOMPARE(state(), 1);
+        QTest::qWait(lockout);
+        r.sim->dccAccessory(5, 0);                           // DCC off after the button: off
+        QTRY_COMPARE(state(), 0);
+        press();                                             // and the button again from there: on
+        QCOMPARE(state(), 1);
+        QTRY_COMPARE(int(r.sim->pin(r.sim->output(4).pinA).level), 1);
+
+        InputConfig route = toggle;                          // a route on the same address: untouched,
+        route.type = Route; route.pin = PinNA; route.analog = AnalogNone;   // every command starts it
+        route.route = { RouteStep{ 4, 0, false, 0 } };
+        r.sim->setInput(4, route);
+        QTest::qWait(lockout);
+        r.sim->dccAccessory(5, 1);                           // 'straight' still starts the route
+        QTRY_COMPARE(state(), 0);
     }
 
     void firmwareDrivesPins()

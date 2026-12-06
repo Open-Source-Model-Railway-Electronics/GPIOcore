@@ -5,7 +5,7 @@ const int  NA               = 0x3F ;
 
 // ── Input types ───────────────────────────────────────────────────────────────
 // Input pins use INPUT_PULLUP: button / contact to GND, pressed = LOW = falling edge.
-const int  MOMENTARY        = 0 ;   // toggle the output on the falling edge (or on every DCC command)
+const int  MOMENTARY        = 0 ;   // toggle the output on the falling edge; a DCC command sets it (0 / 1)
 const int  LATCHING         = 1 ;   // output follows the input level (or the DCC direction)
 const int  ROUTE            = 2 ;   // set the route on the falling edge (press) or on any DCC command (0 and 1)
 const int  NOT_IN_USE       = 3 ;

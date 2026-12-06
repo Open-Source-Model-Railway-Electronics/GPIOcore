@@ -632,7 +632,6 @@ uint8_t callbackIsTurnout( uint8_t index )
 
 // ── DCC callbacks ─────────────────────────────────────────────────────────────
 
-// TODO: lockout time needed — 6 repeated DCC packets cause toggling issues on MOMENTARY
 void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t output )
 {
     if( output == 0 ) return ;
