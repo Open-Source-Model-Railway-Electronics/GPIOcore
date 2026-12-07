@@ -90,6 +90,13 @@ P17 (A6).
 
 ## Documentation
 
+- [ ] **Undo the "stall motor" mess** (wrong term and wrong explanation of the MTB MP1 in the Manual, the examples and
+      `stall-motors-4.png`): the owner corrects it, it is "point motor". Nobody else touches those texts and images.
+- [ ] **Redo the examples** (`docs/examples.md`, the example files and their wiring diagrams) with the owner's
+      specifications.
+- [ ] **Document the two new board options** (Manual, `PROTOCOL.md`, `EEPROM.md`): *Learn the DCC address with the config
+      button* (type byte bit 7, already described) and *Roco / Z21 address offset* (type byte bit 4: the received
+      address + 4 is the address of the inputs; its direction is not confirmed on a real Z21).
 - [ ] **Naming "Action"** (2026-12-07): the program and the user documents (Manual, examples, help texts, README) say
       *Action* where they said *route*. Firmware, protocol, `EEPROM.md`, the board file keys and the NX controller
       keep *route* (the NX routes are real routes). Still to do: new screenshots and diagrams that show the word
