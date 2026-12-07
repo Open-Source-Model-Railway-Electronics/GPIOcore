@@ -13,6 +13,10 @@ at a time, actions with only lights may run together.</li>
 button twice, then send any turnout command: that is the address of the first input that has a DCC address, the next
 inputs get the next addresses. Inputs without an address stay without. An action cannot have a DCC address then. Leave
 it off for anything complex.</li>
+<li><b>DCC address offset</b> (Advanced level and up): some command stations count the accessory addresses 4 off
+(Roco and Z21 in their factory addressing mode). The address received from the track plus this offset is the address
+of the inputs. If a turnout does not react at the address you expect, try <i>+4</i> or <i>&minus;4</i>, or set the
+Z21 to the RCN-213 addressing mode instead. The program's own test buttons are not shifted.</li>
 </ul>
 <p>Pins with a fixed job on every board: <b>D2</b> (DCC input and config button), <b>D13</b> (config LED), and
 <b>D0 / D1</b> (the serial line).</p>

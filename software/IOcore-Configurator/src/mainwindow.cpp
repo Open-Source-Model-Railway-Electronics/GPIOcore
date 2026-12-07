@@ -2692,11 +2692,22 @@ void MainWindow::editBoardSettings()
                          "your command station. That address goes to the first input with a DCC address, the next "
                          "inputs get the next addresses. Actions cannot have a DCC address then."));
     form->addRow(QString(), learn);
+    auto *offset = new QComboBox;
+    offset->addItem(tr("none"), 0);
+    offset->addItem(tr("+4"), 1);
+    offset->addItem(tr("−4"), 2);
+    offset->setCurrentIndex(m_edit.board.addressOffset);
+    offset->setToolTip(tr("For command stations that count the accessory addresses 4 off (Roco and Z21 in their "
+                          "factory addressing mode). The address received from the track plus this offset is the "
+                          "address of the inputs. If a turnout does not react at the address you expect, try +4 "
+                          "or −4, or set the Z21 to the RCN-213 addressing mode instead."));
+    form->addRow(tr("DCC address offset"), offset);
     if (isPortBoard(boardOptions().type))    // no D0/D1 on its terminals
         serialIo->hide();
     if (Ui::level() < Ui::Advanced)          // Beginner: name and board type only (the rest is kept as it is)
         for (QWidget *w : { static_cast<QWidget *>(timing), static_cast<QWidget *>(delay), static_cast<QWidget *>(interlock),
-                            static_cast<QWidget *>(blink), static_cast<QWidget *>(serialIo), static_cast<QWidget *>(learn) })
+                            static_cast<QWidget *>(blink), static_cast<QWidget *>(serialIo), static_cast<QWidget *>(learn),
+                            static_cast<QWidget *>(offset) })
         {
             w->hide();
             if (QWidget *label = form->labelForField(w)) label->hide();
@@ -2727,6 +2738,7 @@ void MainWindow::editBoardSettings()
     b.blockBlink = BoardSettings::blockBlinkFromHz(blink->value());
     b.serialPins = serialIo->isChecked();
     b.learnAddress = learn->isChecked();
+    b.addressOffset = quint8(offset->currentData().toInt());
     if (b.learnAddress && !m_edit.board.learnAddress)
     {
         BoardConfig probe = m_edit;

@@ -158,7 +158,7 @@ OPCODE( OPCODE_GET_INPUT_STATE )
 
 OPCODE( OPCODE_DCC_EXT )
 {
-    notifyDccSigOutputState( ( msg->payload[0] << 8 ) | msg->payload[1], msg->payload[2] ) ;
+    signalCommand( ( msg->payload[0] << 8 ) | msg->payload[1], msg->payload[2] ) ;     // as if received: no offset
 }
 
 OPCODE( OPCODE_SET_OUTPUT_STATE )

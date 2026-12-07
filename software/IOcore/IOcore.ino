@@ -344,8 +344,8 @@ void linkReceive()
         if( ( f[0] ^ f[1] ^ f[2] ) != f[3] || f[1] == 0 ) continue ;  // broken, or address 0
         uint8_t hops = f[0] & LINK_HOPS ;
         if( hops ) linkSend( f[0] & LINK_EXT, f[1], f[2], hops - 1 ) ;  // pass it on first: the next board starts at once
-        if( f[0] & LINK_EXT ) notifyDccSigOutputState( f[1], f[2] ) ;
-        else                  notifyDccAccTurnoutOutput( f[1], f[2] & 1, 1 ) ;
+        if( f[0] & LINK_EXT ) signalCommand( f[1], f[2] ) ;               // board link addresses: no offset
+        else                  accessoryCommand( f[1], f[2] & 1 ) ;
     }
 }
 
@@ -664,9 +664,28 @@ uint8_t callbackIsTurnout( uint8_t index )
 
 // ── DCC callbacks ─────────────────────────────────────────────────────────────
 
+// From the track: the address plus the board's offset is the address of the inputs (nothing outside 1-4094).
+uint16_t withOffset( uint16_t address )
+{
+    int16_t a = (int16_t)address + addressOffset() ;
+    return a < 1 || a > 4094 ? 0 : a ;
+}
+
 void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t output )
 {
     if( output == 0 ) return ;
+    address = withOffset( address ) ;
+    if( address ) accessoryCommand( address, direction ) ;
+}
+
+void notifyDccSigOutputState( uint16_t address, uint8_t state )
+{
+    address = withOffset( address ) ;
+    if( address ) signalCommand( address, state ) ;
+}
+
+void accessoryCommand( uint16_t address, uint8_t direction )
+{
     if( learnMode ) { learnAddress( address ) ; return ; }   // this command only sets the first address
     if( learnQuiet ) return ;                                 // and so do its repeats
 
@@ -676,7 +695,7 @@ void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t out
     }
 }
 
-void notifyDccSigOutputState( uint16_t address, uint8_t state )
+void signalCommand( uint16_t address, uint8_t state )
 {
     if( learnMode ) return ;
     for( int i = 0 ; i < 16 ; i++ )

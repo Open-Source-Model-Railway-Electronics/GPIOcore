@@ -1902,7 +1902,7 @@ private slots:
         };
         QCOMPARE(boardSettingsRows(), 2);                    // name, board type
         advanced->trigger();
-        QCOMPARE(boardSettingsRows(), 8);                    // + own wait time, wait time, interlocking, blink, D0/D1 as pins, learn address
+        QCOMPARE(boardSettingsRows(), 9);                    // + own wait time, wait time, interlocking, blink, D0/D1 as pins, learn address, offset
     }
 
     void learnedAddressesInTheWindow()
