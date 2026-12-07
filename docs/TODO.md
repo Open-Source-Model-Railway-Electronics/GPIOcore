@@ -92,6 +92,7 @@ P17 (A6).
 
 - [ ] **Undo the "stall motor" mess** (wrong term and wrong explanation of the MTB MP1 in the Manual, the examples and
       `stall-motors-4.png`): the owner corrects it, it is "point motor". Nobody else touches those texts and images.
+- Note for the docs: `docs/Board.md` is quite good as it is (owner, 2026-12-07): keep its structure and wording.
 - [ ] **Redo the examples** (`docs/examples.md`, the example files and their wiring diagrams) with the owner's
       specifications.
 - [ ] **Document the two new board options** (Manual, `PROTOCOL.md`, `EEPROM.md`): *Learn the DCC address with the config
