@@ -127,7 +127,7 @@ int outputTypeLevel(quint8 type)
 
 int inputTypeLevel(quint8 type)
 {
-    if (type == Sensor)                                   return Expert;
+    if (type == Sensor || type == Crossing)               return Expert;
     if (type == RouteStraight || type == RouteCurved)    return Advanced;   // 'Route starts on'
     return Beginner;
 }
@@ -192,10 +192,11 @@ QStringList levelFeatures(const BoardConfig &b, int above)
         if (i.type == InputNotInUse)
             continue;
         if (i.type == Sensor)                                  add(Expert, QObject::tr("sensors"));
+        if (i.type == Crossing)                                add(Expert, QObject::tr("level crossing"));
         if (i.type == RouteStraight || i.type == RouteCurved)  add(Advanced, QObject::tr("actions on straight or curved only"));
         if (i.isAnalog())                                      add(Advanced, QObject::tr("analog inputs"));
         if (i.hasCustomValues())                               add(Advanced, QObject::tr("custom values"));
-        if (b.board.timing && isRouteType(i.type))             add(Advanced, QObject::tr("own wait time per action step"));
+        if (b.board.timing && usesSteps(i.type))               add(Advanced, QObject::tr("own wait time per action step"));
     }
     return f;
 }
@@ -364,6 +365,7 @@ QColor inputTypeColor(quint8 type)
     case RouteCurved:   return QColor(0x8B, 0x5C, 0xF6);
     case InputNotInUse: return QColor(0xCB, 0xD5, 0xE1);
     case Sensor:        return QColor(0xF5, 0x9E, 0x0B);
+    case Crossing:      return QColor(0xEA, 0x58, 0x0C);
     }
     return QColor(0x94, 0xA3, 0xB8);
 }

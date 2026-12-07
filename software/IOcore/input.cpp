@@ -4,6 +4,15 @@
 extern uint16_t nextEEAddress ;
 extern Input    input[16] ;
 
+// Level crossing. All inputs of type CROSSING are the detectors of the crossing, one per track: the crossing is
+// occupied as soon as one of them is. The first of them holds the actions, its steps without STEP_OPEN are
+// the action 'a train comes', those with it 'all tracks free'. The crossing is free again once all detectors have
+// been free for CROSSING_HOLD_MS (a gap between two wagons is no free track). A new action stops the running one,
+// a crossing that opens closes again at once. After a start-up or a new setting the first look sets the crossing.
+const uint16_t CROSSING_HOLD_MS = 2000 ;
+static uint8_t  crossingState   = 2 ;       // 0 free, 1 occupied, 2 not known yet
+uint8_t         outputNoStore ;
+
 Input::Input() {}
 
 void Input::begin()
@@ -24,8 +33,6 @@ void Input::loadEEPROM()
 {
     EEPROM.get(eeAddress, eedata) ;
     setPinMode() ;
-
-    if( eedata.type == 5 ) eedata.type = NOT_IN_USE ;   // old feedback input
 }
 
 void Input::defaults()
@@ -44,6 +51,8 @@ void Input::set( InputSettings *data )
     setPinMode() ;
     saveEEPROM() ;
     rearm() ;                           // as at start-up: an absolute input follows its switch once
+    forced        = 0 ;
+    crossingState = 2 ;                 // the level crossing looks again
 }
 
 InputSettings* Input::get()
@@ -58,6 +67,7 @@ void Input::setDccAddress( uint16_t address, uint8_t direction )
     if( isFollowInput( eedata.pin )          ) return ;   // the voltage decides
     uint8_t press = direction == 2 ;                      // SET_INPUT_STATE only: a press of its button
     if( direction       >                 1 ) direction = 1 ;
+    if( eedata.type == CROSSING ) { forced = !direction ; return ; }   // a command 0 holds this detector occupied (closes the crossing), 1 lets go
 
     if( eedata.type == ROUTE_STRAIGHT && direction != 1 ) return ;   // this route only reacts to 'straight'
     if( eedata.type == ROUTE_CURVED   && direction != 0 ) return ;   // this route only reacts to 'curved'
@@ -217,7 +227,7 @@ void Input::startRoute()
 
     for( uint8_t i = 0 ; i < 16 ; i ++ )
     {
-        if( !input[i].settingOutputs ) continue ;
+        if( !input[i].settingOutputs || input[i].eedata.type == CROSSING ) continue ;   // the crossing never blocks a route
         if( mode == INTERLOCK_ON ) return ;                         // one route at a time
         if( mine && input[i].movesTurnout() ) return ;              // auto: one turnout route at a time
     }
@@ -228,9 +238,39 @@ void Input::startRoute()
     outputTimer.PT = 1 ;                    // first step right away
 }
 
+void Input::crossingUpdate()
+{
+    static uint16_t lastBusy ;
+    Input *first = 0 ;
+    uint8_t busy = 0 ;
+    for( uint8_t i = 0 ; i < 16 ; i ++ )
+    {
+        if( input[i].eedata.type != CROSSING ) continue ;
+        if( !first ) first = &input[i] ;
+        busy |= input[i].occupied() ;
+    }
+    if( !first ) { crossingState = 2 ; return ; }
+
+    uint16_t now = millis() ;
+    if( busy ) lastBusy = now ;
+    uint8_t want = busy || ( crossingState == 1 && (uint16_t)( now - lastBusy ) < CROSSING_HOLD_MS ) ;
+    if( want == crossingState ) return ;
+    crossingState = want ;
+    first->startCrossing( !want ) ;
+}
+
+void Input::startCrossing( uint8_t open )
+{
+    settingOutputs = 1 ;
+    opening        = open ;
+    lastRound      = 0 ;
+    index          = 0 ;
+    outputTimer.PT = 1 ;
+}
+
 void Input::triggerOutputs()
 {
-    if( !isRoute( eedata.type ) ) return ;
+    if( !isRoute( eedata.type ) && eedata.type != CROSSING ) return ;
 
     if( outputTimer.update( settingOutputs ) )
     {
@@ -241,11 +281,20 @@ void Input::triggerOutputs()
             uint8_t step[STEP_BYTES] ;
             readStep( route, index, step ) ;
 
+            if( eedata.type == CROSSING && ( ( step[0] & STEP_OPEN ) != 0 ) != opening )   // a step of the other action
+            {
+                outputTimer.PT = 1 ;
+                index ++ ;
+                return ;
+            }
+
             uint8_t id = step[0] & STEP_ID ;
-            routeExtra = step[4] ;                                                                   // board link: the address
+            routeExtra    = step[4] ;                                                                // board link: the address
+            outputNoStore = eedata.type == CROSSING ;                                                // an automatic action: no EEPROM wear
             if( step[0] & STEP_RAW ) { if( callbackRouteValue ) callbackRouteValue( id, step[1] ) ; }  // aspect, angle, PWM
             else                     { callbackInput( id, step[1], 0 ) ; }                            // curved / straight
-            routeExtra = 0 ;
+            routeExtra    = 0 ;
+            outputNoStore = 0 ;
 
             if( board.flags & BOARD_TIMING ) outputTimer.PT = ( ( (uint16_t)( step[3] & 0x3F ) << 8 ) | step[2] ) * 100UL ;
             else                             outputTimer.PT = board.delay * 100UL ;   // wait after this step, x 0.1 s

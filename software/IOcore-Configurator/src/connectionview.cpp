@@ -112,7 +112,7 @@ bool ConnectionView::analogValueInput(int i) const
 bool ConnectionView::sensorInput(int i) const
 {
     const InputConfig &c = m_board.inputs[i];
-    return m_frame == Frame::Simulate && c.type == Sensor && !c.isAnalog() && c.pin < NumPins;
+    return m_frame == Frame::Simulate && (c.type == Sensor || c.type == Crossing) && !c.isAnalog() && c.pin < NumPins;
 }
 
 bool ConnectionView::pinInput(int i) const
@@ -567,7 +567,7 @@ void ConnectionView::rebuildWires()
             }
             m_wires.append(w);
         }
-        else if (isRouteType(c.type))
+        else if (usesSteps(c.type))
         {
             const QVector<RouteStep> steps = routeSteps(c);
             for (int s = 0; s < steps.size(); ++s)
@@ -577,7 +577,7 @@ void ConnectionView::rebuildWires()
                 w.input = i; w.output = steps[s].output; w.step = s; w.data = steps[s];
                 w.path  = curve(inputPort(i), outputPort(w.output));
                 w.label = w.path.pointAtPercent(qMax(0.3, 0.82 - 0.14 * dup));
-                w.text  = QStringLiteral("%1 %2").arg(s + 1)
+                w.text  = QStringLiteral("%1%2 %3").arg(steps[s].open ? QStringLiteral("↑") : QString()).arg(s + 1)   // ↑: all tracks free
                               .arg(Ui::stepValueText(steps[s], m_board.outputs[w.output]));
                 const qreal tw = QFontMetricsF(smallFont()).horizontalAdvance(w.text) + 12;
                 w.labelRect = QRectF(w.label - QPointF(tw / 2, 9), QSizeF(tw, 18));
@@ -620,6 +620,8 @@ static QString inputModeText(const InputConfig &c)
 {
     if (c.type == Sensor)                // the full name does not fit on the badge
         return QCoreApplication::translate("ConnectionView", "Sensor");
+    if (c.type == Crossing)
+        return QCoreApplication::translate("ConnectionView", "Crossing");
     return inputTypeName(c.type);
 }
 

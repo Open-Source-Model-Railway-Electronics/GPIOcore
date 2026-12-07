@@ -34,6 +34,7 @@ public:
 
     void    setPinMode() ;
     void    startRoute() ;          // interlocking, PROTOCOL.md section 10: a refused route is ignored
+    static void crossingUpdate() ;  // every 50 ms: the level crossing closes or opens
 
     // learned address: a toggle / absolute input that has a DCC address (no route, sensor or follow input)
     uint8_t learnable() { return ( eedata.type == MOMENTARY || eedata.type == LATCHING ) && eedata.myAddress != 0
@@ -41,11 +42,12 @@ public:
 
     void    syncState( uint8_t outputState ) { state = outputState ; }   // after boot: toggle from the stored output state
     void    rearm() { trigger = Trigger() ; analogHit = 0 ; dccSeen = 0 ; }   // the next sample is a new starting level
-    uint8_t occupied() { return eedata.type != NOT_IN_USE && eedata.pin != NA && trigger.armed && !trigger.state ; }   // pressed / detector active
+    uint8_t occupied() { return forced || ( eedata.type != NOT_IN_USE && eedata.pin != NA && trigger.armed && !trigger.state ) ; }   // pressed / detector active
 
 private:
     void    triggerOutputs() ;
     void    switchOutput() ;          // toggle / absolute: the custom value of this state, or the state itself
+    void    startCrossing( uint8_t open ) ;   // the action of the level crossing, a running one is stopped
     uint8_t movesTurnout() ;
     uint8_t readPin() ;
     uint8_t readAnalog() ;
@@ -59,6 +61,8 @@ private:
     uint8_t         dccSeen        : 1 ;   // lastDcc is valid (follow input: lastFollow has been sent)
     uint8_t         analogHit      : 1 ;   // analog condition in the previous sample
     uint8_t         lastRound      : 1 ;   // repeating route: triggered again, stop after this round
+    uint8_t         opening        : 1 ;   // level crossing: the running action is 'all tracks free'
+    uint8_t         forced         : 1 ;   // level crossing: a DCC command holds this detector occupied
     union {
         uint16_t    lastDcc ;              // millis() of the last accepted DCC command (lockout)
         uint8_t     lastFollow ;           // follow input (no DCC): the value sent last

@@ -67,11 +67,13 @@ P17 (A6).
       the next accessory command is the first address of the toggle / absolute inputs that have one, consecutive in
       input order; inputs without an address are skipped; routes cannot have an address with the option on. Built
       in firmware and program. Flash is now 97 % (912 B free).
-- [ ] **Level crossing** feature (designed, not built; wanted): per track two detectors with direction memory, a close
-      route and an open route that aborts the close route, a second train closes at once and restarts the sound,
-      servos driven by the crossing do not store their position in EEPROM. Flash is 97 % full: measure first.
-- [ ] **Roco / Z21 address offset** (wanted): a board setting that corrects the accessory address of Roco / Z21
-      command stations (their addresses are 4 lower).
+- [x] **Level crossing** (2026-12-07), built on the original AHOB logic in a simple form: one detector per track (input
+      type 5), the crossing is occupied while at least one is, free again after all were free for 2 s. The first
+      detector holds two lists of steps (a train comes / all tracks free); a new action stops the running one; the
+      steps do not store output states in EEPROM; a DCC command 0 / 1 on a detector holds it occupied / lets go (the
+      original's override). Tested in the simulator only, not on a real crossing yet. Flash 98 % (444 B free).
+      Not built from the original: the two sensors per track with direction memory (use one occupancy detector per track).
+- [x] **Roco / Z21 address offset** (2026-12-07): board option, the received address plus 4 is the input's address.
 - [ ] **Parked: Mega** (everything about an Arduino Mega board: `#ifdef` constants for outputs, inputs and servo
       objects in firmware and program, soft PWM on every pin, more than 16 DCC addresses, 65 lamps like ArSigDec).
 - [ ] **Parked: thunder effect**: maybe a sequence / route can do it, try that first.

@@ -10,7 +10,7 @@ const int  LATCHING         = 1 ;   // output follows the input level (or the DC
 const int  ROUTE            = 2 ;   // set the route on the falling edge (press) or on any DCC command (0 and 1)
 const int  NOT_IN_USE       = 3 ;
 const int  SENSOR           = 4 ;   // occupancy detector: only reports its state (automatic block signals)
-//              5                     was the recorder's feedback input (removed): read as not in use
+const int  CROSSING         = 5 ;   // level crossing detector (an occupancy detector of the crossing, see input.cpp)
 const int  ROUTE_STRAIGHT   = 6 ;   // route on a button press, or on a DCC 'straight' (1) command only
 const int  ROUTE_CURVED     = 7 ;   // route on a button press, or on a DCC 'curved' (0) command only
 
@@ -95,6 +95,7 @@ const uint16_t CURRENT_RETRY_MS  = 5000 ;                      // off this long,
 const uint16_t CURRENT_STABLE_MS = 1000 ;                      // on this long without a trip: the count starts again
 const uint8_t  CURRENT_MAX_TRIPS = 3 ;                         // trips in a row: off until a reset
 extern uint8_t outputsOff ;                                    // 1 after a trip: output.cpp writes every output pin LOW
+extern uint8_t outputNoStore ;                                 // 1 while the level crossing sets outputs: their state is not stored
 
 // Half a blink period of the block signals in ms: 1 Hz by default, else n x 0.25 Hz
 inline uint16_t blockBlinkHalfMs() { uint8_t n = board.flags >> 4 ; return n ? 2000 / n : 500 ; }

@@ -7,6 +7,10 @@ for one turnout. Press it, the turnout moves.</li>
 “track 3 into the station”: turnout 1 straight, turnout 2 curved, signal to green. Up to 16 steps.</li>
 <li><b>Sensor (occupancy)</b> — an occupancy detector or other sensor. It switches nothing itself; a
 <b>block signal</b> or a servo used as a <b>semaphore arm</b> reads it to see whether its block is occupied.</li>
+<li><b>Level crossing detector</b> (Expert level) — one per track of a level crossing. The crossing closes as
+soon as one detector is occupied and opens when all have been free for 2 seconds. The first detector holds the
+steps: what happens when a train comes (for example lamps on, then the barrier down), and when all tracks are free
+again (barrier up, then lamps off). If a train comes while the crossing is opening, it closes again at once.</li>
 <li><b>Not in use</b> — the input does nothing. Use this for inputs you do not need.</li>
 </ul>
 <p><b>Tip:</b> you do not have to choose here first. Dragging an output onto an unused input makes it

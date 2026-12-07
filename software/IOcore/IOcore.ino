@@ -35,10 +35,7 @@ void notifyDccSigOutputState( uint16_t address, uint8_t state ) ;
 
 
 
-/* TODO: see docs/TODO.md
-    * Roco offset
-    * level crossing
-*/
+/* TODO: see docs/TODO.md */
 
 bool callbackAttach(   uint8_t pin )              { return servoManager.attach( pin ) ; }
 void callbackDetach(   uint8_t pin )              { servoManager.detach(   pin      ) ; }
@@ -453,6 +450,7 @@ void loop()
             input[i].update() ;
         }
         blockSignals() ;
+        Input::crossingUpdate() ;
         configUpdate() ;
         serialCheck() ;
     }

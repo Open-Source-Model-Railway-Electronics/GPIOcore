@@ -384,18 +384,7 @@ private slots:
 
     void removedRecorderAndFeedback()
     {
-        // input type 5 (feedback) is reserved: from the wire or an old file = not in use
-        for (quint8 type : { quint8(5) })
-        {
-            InputConfig c;
-            c.type = Momentary; c.pin = 8; c.outputId = 2;
-            QByteArray p = encodeInput(7, c);
-            p[4] = char(type);
-            int index = -1;
-            InputConfig d;
-            QVERIFY(decodeInput(p, index, d));
-            QCOMPARE(int(d.type), int(InputNotInUse));
-        }
+        // the recorder's feedback input is gone: its old file keys are not in use (type 5 is the level crossing now)
         QCOMPARE(int(InputConfig::fromJson(QJsonObject{ { "type", "recorder" }, { "pin", 20 } }).type), int(InputNotInUse));   // 4 was the recorder
         QCOMPARE(int(InputConfig::fromJson(QJsonObject{ { "type", "feedback" }, { "pin", 8 } }).type), int(InputNotInUse));
         BoardSettings b;
@@ -2454,6 +2443,109 @@ private slots:
         QTRY_COMPARE(state(), 1);
         r.sim->dccAccessory(5, 0);                           // back to normal
         QTRY_COMPARE(state(), 0);
+    }
+
+    void crossingModel()
+    {
+        // input type 5 = level crossing detector; a step bit 7 (STEP_OPEN) = the action 'all tracks free'
+        QCOMPARE(int(Crossing), 5);
+        QVERIFY(usesSteps(Crossing) && !isRouteType(Crossing));
+        InputConfig c;
+        c.type = Crossing; c.pin = 16;
+        RouteStep close{ 1, 1, false, 0 };
+        RouteStep open{ 1, 0, false, 5 };
+        open.open = true;
+        c.route = { close, open };
+        const QByteArray b = encodeStep(open);
+        QCOMPARE(int(quint8(b.at(0))), 0x80 | 1);
+        QVERIFY(decodeStep(b.constData()).open);
+        QVERIFY(!decodeStep(encodeStep(close).constData()).open);
+        QVERIFY(InputConfig::fromJson(c.toJson()) == c);                  // the flag survives a file
+        QVERIFY(InputConfig::fromJson(c.toJson()).route[1].open);
+        QVERIFY(c.normalized().route[1].open);
+        InputConfig other = c;
+        other.type = Route;
+        QVERIFY(!other.normalized().route[1].open);                       // only a crossing has the two actions
+        QVERIFY(inputConnected(c));
+        BoardConfig board;
+        board.inputs[0] = c;
+        QCOMPARE(totalRouteSteps(board), 2);
+        QVERIFY(!inputOnBoard(BoardPowerCore, Crossing, AnalogNone));
+    }
+
+    void firmwareLevelCrossing()
+    {
+        // IOcore: two detectors (one per track) of one crossing, output 0 = the lamps, output 1 = the arm.
+        // A train on either track closes it: lamps, then the arm. All tracks free for 2 s opens it: arm, then lamps.
+        Rig r; makeRig(r);
+        OutputConfig none;
+        for (int o = 2; o < NumOutputs; ++o)
+            r.sim->setOutput(o, none);
+        for (int i = 0; i < NumInputs; ++i)
+            r.sim->setInput(i, InputConfig());
+        BoardSettings b = r.sim->board();
+        b.delay = 5;                                         // 0.5 s after every step
+        r.link->writeBoard(b);
+        QTest::qWait(150);
+
+        auto step = [](int output, int value, bool open) { RouteStep s{ output, quint8(value), false, 0 }; s.open = open; return s; };
+        InputConfig track1;
+        track1.type = Crossing; track1.pin = 16;             // A2
+        track1.route = { step(0, 1, false), step(1, 1, false),     // a train comes: lamps on, then the arm down
+                         step(1, 0, true),  step(0, 0, true) };    // all free: the arm up, then the lamps off
+        InputConfig track2;
+        track2.type = Crossing; track2.pin = 17;             // A3
+        r.sim->setInput(0, track1);
+        r.sim->setInput(1, track2);
+        InputConfig dcc;                                     // no pin: only a DCC command holds it occupied
+        dcc.type = Crossing; dcc.address = 9;
+        r.sim->setInput(2, dcc);
+        auto lamps = [&r] { return int(r.sim->output(0).state); };
+        auto arm   = [&r] { return int(r.sim->output(1).state); };
+
+        // the first look at start-up / after setting: everything free, so the crossing is set open
+        QTest::qWait(300);
+        QCOMPARE(lamps(), 0);
+        QCOMPARE(arm(), 0);
+
+        r.sim->setPinLevel(16, false);                       // a train on track 1
+        QTRY_COMPARE(lamps(), 1);
+        QCOMPARE(arm(), 0);                                  // the lamps first
+        QTRY_COMPARE(arm(), 1);
+
+        r.sim->setPinLevel(17, false);                       // track 2 as well
+        r.sim->setPinLevel(16, true);                        // track 1 free: track 2 still holds it
+        QTest::qWait(3000);
+        QCOMPARE(arm(), 1);
+        QCOMPARE(lamps(), 1);
+
+        r.sim->setPinLevel(17, true);                        // all free: not at once (a gap between wagons)
+        QTest::qWait(1000);
+        QCOMPARE(arm(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(arm(), 0, 3000);           // after 2 s the arm goes up,
+        QCOMPARE(lamps(), 1);                                // the lamps stay on until it is up
+        QTRY_COMPARE(lamps(), 0);
+
+        // a train comes while the crossing is opening: it closes again, the open action is stopped
+        r.sim->setPinLevel(16, false);
+        QTRY_COMPARE(arm(), 1);
+        r.sim->setPinLevel(16, true);
+        QTRY_COMPARE_WITH_TIMEOUT(arm(), 0, 4000);           // opening (arm up, lamps still on for 0.5 s)
+        r.sim->setPinLevel(17, false);                       // track 2
+        QTest::qWait(3000);
+        QCOMPARE(lamps(), 1);                                // the lamps off step never came
+        QCOMPARE(arm(), 1);
+        r.sim->setPinLevel(17, true);
+        QTRY_COMPARE_WITH_TIMEOUT(lamps(), 0, 6000);
+        QCOMPARE(arm(), 0);
+
+        // a DCC command 0 for the detector without a pin holds the crossing closed, 1 lets go
+        r.sim->dccAccessory(9, 0);
+        QTRY_COMPARE(arm(), 1);
+        r.sim->dccAccessory(9, 1);
+        QTRY_COMPARE_WITH_TIMEOUT(lamps(), 0, 6000);
+        QCOMPARE(arm(), 0);
+        QCOMPARE(r.errors, 0);
     }
 
     void firmwareLearnAddress()
