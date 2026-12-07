@@ -2325,6 +2325,44 @@ private slots:
         QCOMPARE(r.errors, 0);
     }
 
+    void firmwareServoRelayAtStart()
+    {
+        // output.cpp loadEEPROM(): a servo does not move at power up, so its relay (unifrog, relay C) is set from the
+        // stored state at once, also with invertFrog: a relay that cuts the track in front of a semaphore
+        // must be right before the arm ever moves
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString eeprom = dir.filePath(QStringLiteral("eeprom.bin"));
+        for (bool invert : { false, true })
+            for (int state : { 1, 0 })
+            {
+                QFile::remove(eeprom);
+                {
+                    SimulatedDevice first;
+                    first.setEepromFile(eeprom);
+                    OutputConfig servo = first.output(1);        // output 1 had D4: free it for the relay
+                    servo.type = OutputNotInUse; servo.pinA = PinNA;
+                    first.setOutput(1, servo);
+                    servo = OutputConfig();
+                    servo.type = ServoType; servo.pinA = 3; servo.relayC = 4;
+                    servo.data = { { 30, 150, 2, 0 } };
+                    servo.state = quint8(state); servo.invertFrog = invert;
+                    first.setOutput(0, servo);
+                    QVERIFY(first.open(QIODevice::ReadWrite));
+                    QTest::qWait(300);
+                    first.close();                               // the EEPROM is saved when the program ends
+                }
+                SimulatedDevice second;                          // power up again: nothing is sent to it
+                second.setEepromFile(eeprom);
+                QVERIFY(second.open(QIODevice::ReadWrite));
+                QTest::qWait(300);
+                QCOMPARE(int(second.output(0).state), state);
+                QCOMPARE(int(second.pin(4).mode), 1);                              // OUTPUT
+                QCOMPARE(int(second.pin(4).level), state ^ int(invert));           // the relay is right at once
+                QCOMPARE(int((second.frogRelays(0) >> 2) & 1), state);             // logical: straight = on
+            }
+    }
+
     void firmwareAnalogNeedsTwoSamples()
     {
         // input.cpp readAnalog(): the condition must hold in two samples 50 ms apart, so a resistor

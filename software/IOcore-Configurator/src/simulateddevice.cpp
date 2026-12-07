@@ -103,7 +103,8 @@ bool SimulatedDevice::open(OpenMode mode)
     m_booted = false;
     m_fromHost.clear();
     m_rx.clear();
-    m_proc->start(program, QStringList(), QIODevice::ReadWrite);
+    m_proc->start(program, m_eepromFile.isEmpty() ? QStringList() : QStringList{ QStringLiteral("--eeprom"), m_eepromFile },
+                  QIODevice::ReadWrite);
     if (!m_proc->waitForStarted(5000))
     {
         setErrorString(tr("Could not start the firmware simulator: %1").arg(m_proc->errorString()));

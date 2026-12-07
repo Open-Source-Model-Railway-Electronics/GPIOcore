@@ -35,6 +35,7 @@ public:
     bool   isSequential() const override { return true; }
     qint64 bytesAvailable() const override { return m_rx.size() + QIODevice::bytesAvailable(); }
     bool   open(OpenMode mode) override;   // starts the firmware, returns when setup() is done
+    void   setEepromFile(const QString &path) { m_eepromFile = path; }   // before open(): keep the EEPROM in a file
     void   close() override;
 
     // ── The board's state, as the firmware has it ───────────────────────────
@@ -94,6 +95,7 @@ private:
     bool handleFrame(char type, const QByteArray &data);   // true: serial bytes for the DeviceLink
 
     QProcess  *m_proc = nullptr;
+    QString    m_eepromFile;
     bool       m_booted = false;
     QByteArray m_fromHost;            // not yet parsed
     QByteArray m_rx;                  // serial bytes, readable by the DeviceLink

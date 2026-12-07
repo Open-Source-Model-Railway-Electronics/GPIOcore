@@ -159,8 +159,12 @@ void Output::loadEEPROM()
             relayWrite( 0,  eedata.state ) ;
             relayWrite( 1, !eedata.state ) ;
         }
-        relayWrite( 2, eedata.state ) ;
     }
+
+    // a servo does not move at power up (it starts at its stored end position), so its relay is set here too:
+    // a relay that cuts the track in front of a semaphore must be right before the arm ever moves
+    if( eedata.type == singlePulse || eedata.type == doublePulse || eedata.type == servoType )
+        relayWrite( 2, eedata.state ) ;
 }
 
 // all frog relay writes go through here, so a change can be reported
