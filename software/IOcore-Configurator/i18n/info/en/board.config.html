@@ -18,6 +18,10 @@ for the next servo.</li>
 <li>Hold the config button for 2 seconds again: the LED stays on. Back to normal.</li>
 </ol>
 <p>The new positions are stored at once. Connect the program later and it reads them back.</p>
+<p><b>Learn the DCC address</b> (only when the board setting <i>Learn the DCC address with the config button</i> is on): press
+the config button <b>twice</b>, briefly. The LED flashes twice a second. Send any turnout command from your command
+station: that address goes to the first toggle / absolute input that has a DCC address, the next ones get the next
+addresses. The LED blinks three times. When there is no room, the LED is off for a second and nothing changes.</p>
 <p><b>Short press outside config mode = GUI mode.</b> 5 seconds after start-up without a program the serial line
 becomes the board link. A <b>brief</b> press on the config button (LED steady, not in config mode) gives it back to
 the program for 5 seconds and the board announces itself, so the program can connect without a reset, for example

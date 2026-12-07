@@ -229,6 +229,8 @@ struct InputConfig
     bool   isAnalog() const      { return analog != AnalogNone; }
     int    analogChannel() const { return pin - 14; }    // 0-7 = A0-A7
     bool   isFollow() const      { return analog == AnalogFollow; }
+    // Board option "learn the address": a toggle / absolute input with a DCC address takes part
+    bool   learnsAddress() const { return (type == Momentary || type == Latching) && address != AddrNone && address != 0 && !isFollow(); }
     int    followCurve() const   { return (threshold / 8) & 3; }
     int    followDeadZone() const { return (threshold / 8) >> 2 << 3; }   // 0-248 counts
     void   setFollow(int curve, int deadZone) { threshold = quint16(((curve & 3) | qBound(0, deadZone, FollowMaxDeadZone) / 8 << 2) * 8); }
@@ -278,6 +280,7 @@ struct BoardSettings
     quint8  delay     = DefaultStepDelay; // 0.1 s units, used when timing is off
     quint8  blockBlink = 0;             // block signals' blink rate x 0.25 Hz, 0 = 1 Hz (flags bits 4-7)
     bool    serialPins = false;         // flags bit0: D0/D1 are inputs / outputs (without a PC); no board link
+    bool    learnAddress = false;       // type byte bit7: the DCC addresses are learned with the config button (see learnRank)
 
     double  blockBlinkHz() const { return blockBlink ? blockBlink * 0.25 : 1.0; }
     int     blockBlinkHalfMs() const { return blockBlink ? 2000 / blockBlink : 500; }   // as the firmware
@@ -285,7 +288,8 @@ struct BoardSettings
 
     bool operator==(const BoardSettings &o) const
     { return name == o.name && type == o.type && timing == o.timing
-          && interlock == o.interlock && delay == o.delay && blockBlink == o.blockBlink && serialPins == o.serialPins; }
+          && interlock == o.interlock && delay == o.delay && blockBlink == o.blockBlink && serialPins == o.serialPins
+          && learnAddress == o.learnAddress; }
     bool operator!=(const BoardSettings &o) const { return !(*this == o); }
 
     QJsonObject toJson() const;
@@ -308,6 +312,13 @@ struct BoardConfig
     QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &o, BoardConfig &out, QString *error);
 };
+
+// Board option "learn the address with the config button": the toggle / absolute inputs that have a DCC address
+// (InputConfig::learnsAddress) take consecutive addresses in input order, from the first one. The board does the
+// same when the address is learned, so the program does it for every edit. Routes cannot have a DCC address then.
+int  learnRank(const BoardConfig &c, int input);     // learned inputs before this one: 0 = the first (its address is free)
+bool renumberLearned(BoardConfig &c);                // true: an address changed
+int  dropRouteAddresses(BoardConfig &c);             // routes lose their DCC address; how many had one
 
 // ── Board / pins (Arduino Nano, DCCnext, IO-Core Basic, Power-Core) ────────
 struct BoardOptions

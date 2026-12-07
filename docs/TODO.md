@@ -63,6 +63,10 @@ P17 (A6).
 - [x] **Docs: toggle input and DCC** (2026-12-07): Manual, PROTOCOL (.md + .html), GUI texts and help updated; the
       live "▶ press" button of a toggle input without a pin sends a press (SET_INPUT_STATE direction 2).
 
+- [x] **Learn the DCC address with the config button** (2026-12-07): board option (type byte bit 7), twice a short press,
+      the next accessory command is the first address of the toggle / absolute inputs that have one, consecutive in
+      input order; inputs without an address are skipped; routes cannot have an address with the option on. Built
+      in firmware and program. Flash is now 97 % (912 B free).
 - [ ] **Level crossing** feature (designed, not built): per track two detectors with direction memory, a close
       route and an open route that aborts the close route, a second train closes at once and restarts the sound,
       servos driven by the crossing do not store their position in EEPROM.

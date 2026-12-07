@@ -73,6 +73,10 @@ typedef struct                      // name[16] is not kept in RAM, it is read f
 
 extern BoardSettings board ;
 
+// type byte bit7: the DCC addresses of the simple inputs are learned with the config button (IOcore.ino)
+const uint8_t  BOARD_LEARN = 0x80 ;
+inline uint8_t boardType() { return board.type & ~BOARD_LEARN ; }
+
 // ── Power-Core over-current ───────────────────────────────────────────────────
 // The sources of all 16 output MOSFETs go to GND through a 0.1 ohm shunt; A6 reads it through 100R / 10 uF
 // (a 1 ms filter). analogRead against 5 V: 1 count = 49 mA. Only on a Power-Core: on the other boards A6 is

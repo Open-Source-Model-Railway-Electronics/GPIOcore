@@ -226,6 +226,8 @@ copy with **Save as**, remove everything else, and export that.
   may run together.
 - **Block signals flash at**: how fast flashing block signals blink. 1 Hz = once a second.
 - **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
+- **Learn the DCC address with the config button** (Advanced level and up): see
+  [Learn the DCC address](#learn-the-dcc-address).
 
 ## Phone remote
 
@@ -401,6 +403,27 @@ input) to GND.
 4. **Hold the button for 2 seconds** again to stop. The LED stays on.
 
 The new positions are stored at once. Connect the program later and it reads them back.
+
+### Learn the DCC address
+
+For a simple decoder, for example eight coil turnouts or servos with one address each, the board can learn its
+addresses from your command station. Switch it on in the board settings: **Learn the DCC address with the config
+button**. It is off by default; leave it off when the board has routes on DCC addresses or other complex things.
+
+- The inputs that take part are the **toggle** and **absolute** inputs that have a DCC address. An input without a
+  DCC address, a route, a sensor or a follow input is skipped. An input that starts without a DCC address stays
+  without one.
+- The addresses are **consecutive, in input order**: the first input that takes part has the address you learn, the
+  next one that address + 1, and so on. In the program you only type the first address; the others follow.
+- With this option on, a route cannot have a DCC address. A button still starts it.
+
+To learn: **press the config button twice** (short, not in config mode). The LED flashes twice a second. Now send
+any turnout command from your command station: that address is the first one. The LED blinks three times. If
+there is no room (the last address would be above 4094) or nothing takes part, the LED goes off for a second and
+nothing changes. After 30 seconds without a command, or when you press the button twice again, the board goes back
+to normal. The learning command itself switches nothing.
+
+Connect the program afterwards and it reads the new addresses back.
 
 ## PWM
 

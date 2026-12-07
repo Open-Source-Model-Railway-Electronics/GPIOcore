@@ -180,9 +180,30 @@ uint8_t configButtonDown()
     return 1 ;
 }
 
+// ── Learn the DCC address (board option, type byte bit 7) ─────────────────────
+// Press the config button twice (not in config mode): D13 flashes twice a second. The next accessory command sets
+// the first address; every toggle / absolute input that has a DCC address gets the next one, in input order.
+// Done: D13 blinks three times. Refused (no such inputs, or past 4094): D13 is off for 1 s. 30 s: back to normal.
+uint8_t  learnMode ;            // 1: waiting for an accessory command
+uint16_t learnSince ;           // millis() when it started
+uint8_t  learnQuiet ;           // 50 ms ticks left in which accessory commands are ignored (repeats of the learned one)
+uint8_t  ledFlash, ledError ;   // 50 ms ticks of a D13 pattern
+
+void learnAddress( uint16_t address )
+{
+    uint8_t n = 0 ;
+    for( uint8_t i = 0 ; i < 16 ; i ++ ) n += input[i].learnable() ;
+    learnMode = 0 ;
+    if( !n || address == 0 || address + n - 1 > 0xFFE ) { ledError = 20 ; return ; }
+    for( uint8_t i = 0 ; i < 16 ; i ++ )
+        if( input[i].learnable() ) { input[i].eedata.myAddress = address ++ ; input[i].saveEEPROM() ; }
+    ledFlash   = 12 ;
+    learnQuiet = 10 ;
+}
+
 void configUpdate()                                             // every 50 ms
 {
-    static uint8_t held, longDone, blink ;
+    static uint8_t held, longDone, blink, gap, phase ;
     if( configButtonDown() )
     {
         if( held < 255 ) held ++ ;
@@ -190,18 +211,32 @@ void configUpdate()                                             // every 50 ms
         {
             longDone   = 1 ;
             configMode = !configMode ;
+            learnMode  = 0 ;
             selServo   = -1 ;
             learnStep  = 0 ;
         }
     }
     else
     {
-        if( held && held < 40 ) { if( configMode ) selectNextServo() ; else guiMode() ; }   // short press
+        if( held && held < 40 )                                 // short press
+        {
+            if( configMode )                                selectNextServo() ;
+            else if( gap && ( board.type & BOARD_LEARN ) )  { gap = 0 ; learnMode = !learnMode ; learnSince = millis() ; }   // twice
+            else                                            { guiMode() ; gap = 10 ; }
+        }
         held = 0 ;
         longDone = 0 ;
     }
 
-    if( configMode || outputsOff ) { if( ++ blink >= ( configMode ? 5 : 1 ) ) { blink = 0 ; digitalWrite( CONFIG_LED_PIN, !digitalRead( CONFIG_LED_PIN ) ) ; } }
+    if( gap        ) gap -- ;
+    if( learnQuiet ) learnQuiet -- ;
+    if( learnMode && (uint16_t)( millis() - learnSince ) > 30000 ) learnMode = 0 ;   // 30 s
+    phase = phase >= 19 ? 0 : phase + 1 ;
+
+    if(      ledError  ) { ledError -- ; digitalWrite( CONFIG_LED_PIN, LOW ) ; }                       // refused: off for 1 s
+    else if( ledFlash  ) { ledFlash -- ; digitalWrite( CONFIG_LED_PIN, ( ledFlash / 2 ) & 1 ) ; }      // done: three blinks
+    else if( learnMode ) digitalWrite( CONFIG_LED_PIN, phase < 2 || ( phase >= 4 && phase < 6 ) ) ;    // waiting: two flashes a second
+    else if( configMode || outputsOff ) { if( ++ blink >= ( configMode ? 5 : 1 ) ) { blink = 0 ; digitalWrite( CONFIG_LED_PIN, !digitalRead( CONFIG_LED_PIN ) ) ; } }
     else             digitalWrite( CONFIG_LED_PIN, HIGH ) ;
 
     static uint8_t tick ;
@@ -457,7 +492,7 @@ void currentGuard()
     static uint8_t  lastMs, trips, over ;
     static uint16_t overSince ;         // millis() when the current went above CURRENT_LIMIT
     static uint16_t since ;             // millis() of the trip, or of switching on again
-    if( board.type != BOARD_POWER_CORE )
+    if( boardType() != BOARD_POWER_CORE )
     {
         if( outputsOff ) { outputsOff = 0 ; for( uint8_t i = 0 ; i < 16 ; i ++ ) output[i].restore() ; }   // type changed
         trips = over = 0 ;
@@ -635,6 +670,8 @@ uint8_t callbackIsTurnout( uint8_t index )
 void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t output )
 {
     if( output == 0 ) return ;
+    if( learnMode ) { learnAddress( address ) ; return ; }   // this command only sets the first address
+    if( learnQuiet ) return ;                                 // and so do its repeats
 
     for( int i = 0 ; i < 16 ; i++ )
     {
@@ -644,6 +681,7 @@ void notifyDccAccTurnoutOutput( uint16_t address, uint8_t direction, uint8_t out
 
 void notifyDccSigOutputState( uint16_t address, uint8_t state )
 {
+    if( learnMode ) return ;
     for( int i = 0 ; i < 16 ; i++ )
     {
         input[i].setDccAddressExt( address, state ) ;

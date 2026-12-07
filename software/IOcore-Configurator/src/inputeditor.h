@@ -33,6 +33,9 @@ public:
     void setOutputNames(const QStringList &names) { setOutputs(names, m_outputs); }
     void setRouteLimits(const Gpio::RouteLimits &limits, int stepsUsedElsewhere);
     void setTimingEnabled(bool on);         // board setting: own wait time per step
+    // Board option "learn the address": routes have no DCC address; 'follows' = not the first learned input,
+    // its address is the first one plus its place, so it cannot be typed
+    void setLearning(bool on, bool follows);
     // warnings (red) and a note (blue, information only, e.g. D0/D1)
     void setWarnings(const QStringList &warnings, const QString &note = QString());
     void refreshPinCombos();
@@ -98,6 +101,8 @@ private:
     QGroupBox    *m_srcBox  = nullptr;
     QCheckBox    *m_useAddr = nullptr;
     QSpinBox     *m_addr    = nullptr;
+    bool          m_learnOn      = false;
+    bool          m_learnFollows = false;
     QComboBox    *m_pin     = nullptr;
     QWidget      *m_pinRow  = nullptr;
     QComboBox    *m_readAs  = nullptr;    // digital, or analog below / above / at a value

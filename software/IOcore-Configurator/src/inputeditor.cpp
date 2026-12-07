@@ -477,6 +477,15 @@ void InputEditor::setInput(int index, const InputConfig &c)
     refresh();
 }
 
+void InputEditor::setLearning(bool on, bool follows)
+{
+    if (on == m_learnOn && follows == m_learnFollows)
+        return;
+    m_learnOn      = on;
+    m_learnFollows = follows;
+    refresh();
+}
+
 void InputEditor::setName(const QString &name)
 {
     m_cfg.name = name;
@@ -787,8 +796,16 @@ void InputEditor::refresh()
     const bool hasAddr = m_cfg.address != AddrNone && m_cfg.address != 0;
     m_useAddr->setChecked(hasAddr);
     m_addr->setValue(hasAddr ? m_cfg.address : qMax(1, m_index + 1));
-    m_addr->setEnabled(hasAddr);
-    m_useAddr->setEnabled(info.usesAddress && !m_cfg.isFollow());   // follow: the voltage decides, DCC is ignored
+    m_addr->setEnabled(hasAddr && !m_learnFollows);
+    m_addr->setToolTip(m_learnFollows ? tr("Learned address: the first address of this board plus the number of "
+                                           "inputs with an address before this one. Change the first one.")
+                                      : QString());
+    m_useAddr->setEnabled(info.usesAddress && !m_cfg.isFollow()     // follow: the voltage decides, DCC is ignored
+                          && !(m_learnOn && isRouteType(m_cfg.type)));   // learned addresses: no routes on DCC
+    if (m_learnOn && isRouteType(m_cfg.type))
+        m_useAddr->setToolTip(tr("This board learns its DCC addresses (board settings): a route has no DCC address."));
+    else
+        m_useAddr->setToolTip(QString());
     Ui::selectData(m_readAs, m_cfg.analog);
     if (m_cfg.isAnalog())
         Ui::selectData(m_channel, m_cfg.pin, QStringLiteral("⚠ %1").arg(pinName(m_cfg.pin)));
@@ -920,6 +937,8 @@ void InputEditor::collect()
     m_cfg.syncCustomValues();
     if (m_cfg.isFollow())
         m_cfg.address = AddrNone;                                     // follow: the voltage decides, no DCC
+    if (m_learnOn && isRouteType(m_cfg.type))
+        m_cfg.address = AddrNone;                                     // learned addresses: a route has none
     if (fn == FnSensor)
     {
         m_cfg.address = AddrNone;                                     // a sensor has no DCC address

@@ -88,6 +88,7 @@ private:
     void openPanel(OpenPanel which);
     void closePanels();
     void showInput(int index);              // refresh the input panel only when needed
+    void updateLearnState();                // board option "learn the address": renumber, tell the input editor
     void showOutput(int index);
     Gpio::RouteLimits routeLimits() const;
     void applyCapabilities();

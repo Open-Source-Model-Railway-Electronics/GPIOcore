@@ -425,6 +425,9 @@ device -> CF <len> <type> <flags> <delay> <name ...> (also SET_BOARD from host -
 len    : 4 + name length (name 0..16 ASCII bytes, no terminator)
 type   : 0 = Arduino Nano (also the Core Power Shield), 1 = DCCnext, 2 = IO-Core Basic, 3 = Power-Core
          (firmware config.h boardTypes; board files: "nano", "dccnext", "iocore-basic", "power-core")
+         bit7 (0x80) = learn the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
+         then the next accessory command is the first address of the toggle / absolute inputs that have one
+         (consecutive, input order); the other bits are the board type
 flags  : bit0   = D0/D1 as inputs / outputs without a PC; the board link is off (firmware 2026-11-23)
          bit1   = route step timing (per-step wait times stored)
          bit2-3 = route interlocking: 0 = off (all routes may run in parallel)

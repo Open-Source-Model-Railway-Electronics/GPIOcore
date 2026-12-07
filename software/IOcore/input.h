@@ -35,6 +35,10 @@ public:
     void    setPinMode() ;
     void    startRoute() ;          // interlocking, PROTOCOL.md section 10: a refused route is ignored
 
+    // learned address: a toggle / absolute input that has a DCC address (no route, sensor or follow input)
+    uint8_t learnable() { return ( eedata.type == MOMENTARY || eedata.type == LATCHING ) && eedata.myAddress != 0
+                               && eedata.myAddress != 0xFFF && !isFollowInput( eedata.pin ) ; }
+
     void    syncState( uint8_t outputState ) { state = outputState ; }   // after boot: toggle from the stored output state
     void    rearm() { trigger = Trigger() ; analogHit = 0 ; dccSeen = 0 ; }   // the next sample is a new starting level
     uint8_t occupied() { return eedata.type != NOT_IN_USE && eedata.pin != NA && trigger.armed && !trigger.state ; }   // pressed / detector active

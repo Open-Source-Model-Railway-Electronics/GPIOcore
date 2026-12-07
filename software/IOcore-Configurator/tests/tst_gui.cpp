@@ -1902,7 +1902,65 @@ private slots:
         };
         QCOMPARE(boardSettingsRows(), 2);                    // name, board type
         advanced->trigger();
-        QCOMPARE(boardSettingsRows(), 7);                    // + own wait time, wait time, interlocking, blink, D0/D1 as pins
+        QCOMPARE(boardSettingsRows(), 8);                    // + own wait time, wait time, interlocking, blink, D0/D1 as pins, learn address
+    }
+
+    void learnedAddressesInTheWindow()
+    {
+        // board settings: "learn the DCC address". On: the inputs with an address are numbered one after the other,
+        // a route loses its DCC address (asked), the editor does not let the others be typed
+        Ui::setLevel(Ui::Advanced);
+        MainWindow w;
+        ConnectionView *view = startDemo(w);
+        auto *ied = w.findChild<InputEditor *>();
+        QVERIFY(view && ied);
+        auto setInput = [&](int i, quint8 type, quint16 address) {
+            InputConfig c = view->board().inputs[i];
+            c.type = type; c.address = address; c.pin = PinNA; c.analog = AnalogNone;
+            if (type == Route) c.route = { RouteStep{ 1, 1, false, 3 } };
+            emit ied->changed(i, c);
+        };
+        for (int i = 0; i < NumInputs; ++i)
+            if (i > 3) setInput(i, InputNotInUse, AddrNone);
+        setInput(0, Latching, 10);
+        setInput(1, Latching, 40);
+        setInput(2, Route, 50);
+        setInput(3, Momentary, 60);
+
+        Popups popups;
+        popups.button = QMessageBox::Yes;
+        popups.onDialog = [](QDialog *d) {
+            auto *learn = d->findChild<QCheckBox *>(QStringLiteral("learnAddress"));
+            if (!learn || !d->isVisible()) return false;
+            learn->setChecked(true);
+            d->accept();
+            return true;
+        };
+        for (QAction *a : w.findChildren<QAction *>())
+            if (a->text() == QStringLiteral("Board settings…")) { a->trigger(); break; }
+        QVERIFY(view->board().board.learnAddress);
+        QVERIFY(popups.texts.join(QLatin1Char(' ')).contains(QLatin1String("route")));   // the question about the route
+        QCOMPARE(int(view->board().inputs[0].address), 10);
+        QCOMPARE(int(view->board().inputs[1].address), 11);
+        QCOMPARE(int(view->board().inputs[2].address), int(AddrNone));
+        QCOMPARE(int(view->board().inputs[3].address), 12);
+
+        auto addrSpin = [ied] {
+            for (QSpinBox *s : ied->findChildren<QSpinBox *>())
+                if (s->maximum() == 4094) return s;
+            return static_cast<QSpinBox *>(nullptr);
+        };
+        emit view->inputSelected(1);
+        QVERIFY(addrSpin());
+        QVERIFY(!addrSpin()->isEnabled());                   // it follows the first one
+        emit view->inputSelected(0);
+        QVERIFY(addrSpin()->isEnabled());                    // the first one is the base
+        InputConfig first = view->board().inputs[0];
+        first.address = 200;
+        emit ied->changed(0, first);
+        QCOMPARE(int(view->board().inputs[1].address), 201);
+        QCOMPARE(int(view->board().inputs[3].address), 202);
+        QCOMPARE(int(view->board().inputs[2].address), int(AddrNone));
     }
 
     void higherLevelFeaturesHidden()

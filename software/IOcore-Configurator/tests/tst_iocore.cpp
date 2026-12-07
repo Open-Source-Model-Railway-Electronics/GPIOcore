@@ -2363,6 +2363,137 @@ private slots:
             }
     }
 
+    void learnedAddressesModel()
+    {
+        // board option "learn the address": bit 7 of the type byte, consecutive addresses, no routes on DCC
+        BoardSettings b;
+        b.type = BoardIOcoreBasic; b.learnAddress = true;
+        QCOMPARE(int(quint8(encodeBoard(b).at(0))), 0x80 | int(BoardIOcoreBasic));
+        BoardSettings back;
+        QVERIFY(decodeBoard(encodeBoard(b), back));
+        QVERIFY(back.learnAddress);
+        QCOMPARE(int(back.type), int(BoardIOcoreBasic));
+        QVERIFY(BoardSettings::fromJson(b.toJson()).learnAddress);
+        QVERIFY(!BoardSettings::fromJson(BoardSettings().toJson()).learnAddress);
+
+        BoardConfig c;
+        auto in = [&c](int i, quint8 type, quint16 address) { c.inputs[i] = InputConfig(); c.inputs[i].type = type; c.inputs[i].address = address; };
+        in(0, Latching, 20);
+        in(1, Latching, AddrNone);                           // no address: skipped, stays without
+        in(2, Momentary, 77);
+        in(3, Route, 90);                                    // a route is not learned
+        in(4, Latching, 30);
+        in(5, InputNotInUse, AddrNone);
+        QCOMPARE(learnRank(c, 0), 0);
+        QCOMPARE(learnRank(c, 2), 1);
+        QCOMPARE(learnRank(c, 4), 2);
+        QVERIFY(renumberLearned(c));
+        QCOMPARE(int(c.inputs[0].address), 20);              // the first one is the base
+        QCOMPARE(int(c.inputs[1].address), int(AddrNone));
+        QCOMPARE(int(c.inputs[2].address), 21);
+        QCOMPARE(int(c.inputs[3].address), 90);
+        QCOMPARE(int(c.inputs[4].address), 22);
+        QVERIFY(!renumberLearned(c));                        // nothing left to do
+        c.inputs[0].address = 4094;                          // the last one must still fit
+        QVERIFY(renumberLearned(c));
+        QCOMPARE(int(c.inputs[0].address), 4092);
+        QCOMPARE(int(c.inputs[4].address), 4094);
+        QCOMPARE(dropRouteAddresses(c), 1);
+        QCOMPARE(int(c.inputs[3].address), int(AddrNone));
+        QCOMPARE(dropRouteAddresses(c), 0);
+    }
+
+    void firmwareLearnAddress()
+    {
+        // IOcore.ino learnAddress(): twice the config button, then any accessory command is the first address of
+        // the toggle / absolute inputs that have one (a route, a sensor and an input without address are skipped)
+        Rig r; makeRig(r);
+        for (int i = 0; i < NumInputs; ++i)
+            r.sim->setInput(i, InputConfig());
+        auto simple = [&r](int i, quint8 type, quint16 address) {
+            InputConfig c; c.type = type; c.address = address; c.outputId = quint8(i);
+            r.sim->setInput(i, c);
+        };
+        simple(0, Latching, 20);
+        simple(1, Latching, AddrNone);
+        simple(2, Momentary, 77);
+        InputConfig route; route.type = Route; route.address = 90; route.route = { RouteStep{ 4, 1, false, 0 } };
+        r.sim->setInput(3, route);
+        simple(4, Latching, 30);
+        InputConfig sensor; sensor.type = Sensor; sensor.pin = 8;
+        r.sim->setInput(5, sensor);
+
+        auto learnOption = [&r, this](bool on) {
+            BoardSettings b = r.sim->board();
+            b.learnAddress = on;
+            r.link->writeBoard(b);
+            waitFinished(r);
+        };
+        auto twice = [&r] {                                  // the config button, two short presses
+            for (int k = 0; k < 2; ++k)
+            {
+                r.sim->setPinLevel(2, false);
+                QTest::qWait(150);
+                r.sim->setPinLevel(2, true);
+                QTest::qWait(100);
+            }
+        };
+        auto address = [&r](int i) {
+            const int before = r.inputsSeen;
+            r.link->readInput(i);
+            QTest::qWaitFor([&] { return r.inputsSeen > before; }, 2000);
+            return int(r.inputs[i].address);
+        };
+        auto unchanged = [&] {
+            QCOMPARE(address(0), 20);
+            QCOMPARE(address(2), 77);
+            QCOMPARE(address(4), 30);
+        };
+
+        twice();                                             // option off: nothing to learn
+        r.sim->dccAccessory(100, 1);
+        QTest::qWait(300);
+        unchanged();
+
+        learnOption(true);
+        QCOMPARE(int(r.sim->board().learnAddress), 1);
+        twice();
+        r.sim->dccAccessory(77, 1);                          // 77 is also the old address of input 2 (output 2)
+        r.sim->dccAccessory(77, 1);                          // a repeat of the same command: ignored
+        QTest::qWait(300);
+        QCOMPARE(int(r.sim->output(0).state), 0);
+        QCOMPARE(int(r.sim->output(2).state), 0);            // the learning command switched nothing
+        QCOMPARE(address(0), 77);
+        QCOMPARE(address(1), int(AddrNone));                 // started without an address: stays without
+        QCOMPARE(address(2), 78);
+        QCOMPARE(address(3), 90);                            // the route
+        QCOMPARE(address(4), 79);
+        QCOMPARE(address(5), int(AddrNone));
+        r.sim->dccAccessory(77, 1);                          // later: input 0 has this address now
+        QTRY_COMPARE(int(r.sim->output(0).state), 1);
+
+        twice();                                             // no room: 4093 + 2 > 4094, nothing changes
+        r.sim->dccAccessory(4093, 1);
+        QTest::qWait(300);
+        QCOMPARE(address(0), 77);
+        QCOMPARE(address(2), 78);
+        QCOMPARE(address(4), 79);
+
+        twice();                                             // 30 s without a command: back to normal
+        r.sim->advanceClock(31000);
+        QTest::qWait(200);
+        r.sim->dccAccessory(300, 1);
+        QTest::qWait(300);
+        QCOMPARE(address(0), 77);
+        QCOMPARE(address(4), 79);
+
+        twice();                                             // the same button twice again leaves learn mode
+        twice();
+        r.sim->dccAccessory(300, 1);
+        QTest::qWait(300);
+        QCOMPARE(address(0), 77);
+    }
+
     void firmwareAnalogNeedsTwoSamples()
     {
         // input.cpp readAnalog(): the condition must hold in two samples 50 ms apart, so a resistor

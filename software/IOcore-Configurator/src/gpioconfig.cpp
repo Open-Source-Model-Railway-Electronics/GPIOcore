@@ -622,6 +622,50 @@ bool decodeInput(const QByteArray &p, int &index, InputConfig &c)
     return index >= 0 && index < NumInputs;
 }
 
+// ── Learned addresses ───────────────────────────────────────────────────────
+int learnRank(const BoardConfig &c, int input)
+{
+    int n = 0;
+    for (int i = 0; i < input && i < NumInputs; ++i)
+        n += c.inputs[i].learnsAddress();
+    return n;
+}
+
+bool renumberLearned(BoardConfig &c)
+{
+    int count = 0;
+    for (const InputConfig &in : c.inputs)
+        count += in.learnsAddress();
+    bool changed = false;
+    int next = -1;
+    for (InputConfig &in : c.inputs)
+    {
+        if (!in.learnsAddress())
+            continue;
+        if (next < 0)
+            next = qMin<int>(in.address, 4094 - count + 1);     // the last one must still fit
+        if (in.address != next)
+        {
+            in.address = quint16(next);
+            changed = true;
+        }
+        ++next;
+    }
+    return changed;
+}
+
+int dropRouteAddresses(BoardConfig &c)
+{
+    int n = 0;
+    for (InputConfig &in : c.inputs)
+        if (isRouteType(in.type) && in.address != AddrNone && in.address != 0)
+        {
+            in.address = AddrNone;
+            ++n;
+        }
+    return n;
+}
+
 // ── BoardConfig ─────────────────────────────────────────────────────────────
 QJsonObject BoardConfig::toJson() const
 {
@@ -719,6 +763,7 @@ QJsonObject BoardSettings::toJson() const
     o["delay"]     = int(delay);
     o["blockSignalBlinkHz"] = blockBlinkHz();
     if (serialPins) o["serialPinsAsIO"] = true;
+    if (learnAddress) o["learnAddress"] = true;
     return o;
 }
 
@@ -740,13 +785,14 @@ BoardSettings BoardSettings::fromJson(const QJsonObject &o)
     b.delay = quint8(qBound(0, o["delay"].toInt(DefaultStepDelay), 255));
     b.blockBlink = blockBlinkFromHz(o["blockSignalBlinkHz"].toDouble(1.0));
     b.serialPins = o["serialPinsAsIO"].toBool(false);
+    b.learnAddress = o["learnAddress"].toBool(false);
     return b;
 }
 
 QByteArray encodeBoard(const BoardSettings &b)
 {
     QByteArray p;
-    p.append(char(b.type));
+    p.append(char(b.type | (b.learnAddress ? 0x80 : 0)));
     p.append(char((b.serialPins ? 0x01 : 0) | (b.timing ? 0x02 : 0) | ((b.interlock & 0x03) << 2)
                   | ((b.blockBlink & 0x0F) << 4)));
     p.append(char(b.delay));
@@ -758,7 +804,9 @@ bool decodeBoard(const QByteArray &p, BoardSettings &b)
 {
     if (p.size() < 3)
         return false;
-    b.type      = quint8(p.at(0)) < BoardTypeCount ? quint8(p.at(0)) : quint8(BoardNano);
+    const quint8 type = quint8(p.at(0)) & 0x7F;
+    b.type      = type < BoardTypeCount ? type : quint8(BoardNano);
+    b.learnAddress = quint8(p.at(0)) & 0x80;
     b.serialPins = p.at(1) & 0x01;                   // D0/D1 as pins (was 'recorder on' long ago)
     b.timing    = p.at(1) & 0x02;
     b.interlock = quint8((p.at(1) >> 2) & 0x03);

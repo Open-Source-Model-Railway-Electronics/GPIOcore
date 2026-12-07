@@ -538,8 +538,19 @@ void MainWindow::buildUi()
         const QString name = m_edit.inputs[i].name;
         m_edit.inputs[i] = c;
         m_edit.inputs[i].name = name;
+        if (m_edit.board.learnAddress && renumberLearned(m_edit) && m_edit.inputs[i].address != c.address)
+            m_inEd->setInput(i, m_edit.inputs[i]);        // this input's own address was renumbered
         userEdited();
     });
+}
+
+void MainWindow::updateLearnState()
+{
+    if (m_edit.board.learnAddress)
+        renumberLearned(m_edit);
+    const int i = m_inEd->index();
+    m_inEd->setLearning(m_edit.board.learnAddress, learnRank(m_edit, i) > 0);
+    m_inEd->setInput(i, m_edit.inputs[i]);
 }
 
 void MainWindow::userEdited()
@@ -589,6 +600,7 @@ static QScrollArea *scrollOf(QWidget *w)
 
 void MainWindow::showInput(int i)
 {
+    m_inEd->setLearning(m_edit.board.learnAddress, learnRank(m_edit, i) > 0);
     if (m_inEd->index() == i && m_inEd->config().normalized() == m_edit.inputs[i].normalized())
         return;
     const bool same = m_inEd->index() == i;
@@ -2673,11 +2685,18 @@ void MainWindow::editBoardSettings()
     serialIo->setToolTip(tr("Without a PC, D0 and D1 are then normal pins, e.g. to pass a detector to the next "
                             "board. The board link is off."));
     form->addRow(QString(), serialIo);
+    auto *learn = new QCheckBox(tr("Learn the DCC address with the config button"));
+    learn->setObjectName(QStringLiteral("learnAddress"));
+    learn->setChecked(m_edit.board.learnAddress);
+    learn->setToolTip(tr("For a simple decoder: press the config button twice, then send any turnout command from "
+                         "your command station. That address goes to the first input with a DCC address, the next "
+                         "inputs get the next addresses. Routes cannot have a DCC address then."));
+    form->addRow(QString(), learn);
     if (isPortBoard(boardOptions().type))    // no D0/D1 on its terminals
         serialIo->hide();
     if (Ui::level() < Ui::Advanced)          // Beginner: name and board type only (the rest is kept as it is)
         for (QWidget *w : { static_cast<QWidget *>(timing), static_cast<QWidget *>(delay), static_cast<QWidget *>(interlock),
-                            static_cast<QWidget *>(blink), static_cast<QWidget *>(serialIo) })
+                            static_cast<QWidget *>(blink), static_cast<QWidget *>(serialIo), static_cast<QWidget *>(learn) })
         {
             w->hide();
             if (QWidget *label = form->labelForField(w)) label->hide();
@@ -2707,7 +2726,22 @@ void MainWindow::editBoardSettings()
     b.interlock = quint8(interlock->currentIndex());
     b.blockBlink = BoardSettings::blockBlinkFromHz(blink->value());
     b.serialPins = serialIo->isChecked();
+    b.learnAddress = learn->isChecked();
+    if (b.learnAddress && !m_edit.board.learnAddress)
+    {
+        BoardConfig probe = m_edit;
+        const int routes = dropRouteAddresses(probe);
+        if (routes > 0
+            && QMessageBox::question(this, windowTitle(),
+                   tr("%n route(s) start on a DCC address. With learned addresses a route has no DCC address: "
+                      "remove it from them? (A button still starts the route.)", nullptr, routes))
+                   != QMessageBox::Yes)
+            b.learnAddress = false;
+        else
+            dropRouteAddresses(m_edit);
+    }
     m_edit.board = b;
+    updateLearnState();
     setBoardType(b.type);
     m_inEd->setTimingEnabled(b.timing);
     if (m_link->isReady() && m_link->caps().boardSettings)
