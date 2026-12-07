@@ -35,12 +35,9 @@ void notifyDccSigOutputState( uint16_t address, uint8_t state ) ;
 
 
 
-/* TODO
-    * servo bouncing
-    * combination FLASHING + FADING
-    * random toggling of digital IO
+/* TODO: see docs/TODO.md
     * Roco offset
-    * DCC lockout (6 repeated packets cause toggle issues on MOMENTARY)
+    * level crossing
 */
 
 bool callbackAttach(   uint8_t pin )              { return servoManager.attach( pin ) ; }

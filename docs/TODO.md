@@ -67,20 +67,17 @@ P17 (A6).
       the next accessory command is the first address of the toggle / absolute inputs that have one, consecutive in
       input order; inputs without an address are skipped; routes cannot have an address with the option on. Built
       in firmware and program. Flash is now 97 % (912 B free).
-- [ ] **Level crossing** feature (designed, not built): per track two detectors with direction memory, a close
+- [ ] **Level crossing** feature (designed, not built; wanted): per track two detectors with direction memory, a close
       route and an open route that aborts the close route, a second train closes at once and restarts the sound,
-      servos driven by the crossing do not store their position in EEPROM.
-- [ ] Parked ideas: thunder effect, trip option.
-- [ ] **Soft PWM** (parked 2026-12-07; no per-signal dimming): PWM on any pin from a timer interrupt. If it is built, run
-      it at **about 70 Hz**. With 6-bit steps that is a tick of about 4.5 kHz (8-bit: about 18 kHz); every tick costs
-      CPU time next to DCC decoding (the DCC interrupt must keep priority) and the servo timer, so measure first.
-      Pros: any lamp pin can dim, fade in/out and a maximum brightness per lamp (what ArSigDec has).
-      Cons: flicker on a camera at 70 Hz, CPU load, flash / RAM (flash is 95 % full), no pin can then be used for
-      the DCC input timing without checking jitter.
-- [ ] **ArSigDec / DCCnext gaps** (manuals read 2026-12-07; what IOcore cannot do yet): lamps active low (common +
-      without the Block Addon), a different on and off time for flashing, the Roco / Z21 address offset, random
-      on / off, a timed step between two aspects (the yellow of a Dutch P-signal), fading and a maximum brightness per
-      lamp (soft PWM), a signal library as presets in the program, more than 16 DCC addresses per board.
+      servos driven by the crossing do not store their position in EEPROM. Flash is 97 % full: measure first.
+- [ ] **Roco / Z21 address offset** (wanted): a board setting that corrects the accessory address of Roco / Z21
+      command stations (their addresses are 4 lower).
+- [ ] **Parked: Mega** (everything about an Arduino Mega board: `#ifdef` constants for outputs, inputs and servo
+      objects in firmware and program, soft PWM on every pin, more than 16 DCC addresses, 65 lamps like ArSigDec).
+- [ ] **Parked: thunder effect**: maybe a sequence / route can do it, try that first.
+- Decided against (2026-12-07): lamps active low in software (solved in the settings / hardware), random on / off
+  (needs min and max parameters), a timed step between two aspects (P-signal yellow), soft PWM, fading and a maximum
+  brightness per lamp, the trip option.
 
 ## Program (GUI)
 
