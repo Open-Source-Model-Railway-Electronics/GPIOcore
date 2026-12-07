@@ -764,7 +764,7 @@ QJsonObject BoardSettings::toJson() const
     o["blockSignalBlinkHz"] = blockBlinkHz();
     if (serialPins) o["serialPinsAsIO"] = true;
     if (learnAddress) o["learnAddress"] = true;
-    if (addressOffset) o["dccAddressOffset"] = addressOffsetValue();
+    if (rocoOffset) o["rocoOffset"] = true;
     return o;
 }
 
@@ -787,15 +787,14 @@ BoardSettings BoardSettings::fromJson(const QJsonObject &o)
     b.blockBlink = blockBlinkFromHz(o["blockSignalBlinkHz"].toDouble(1.0));
     b.serialPins = o["serialPinsAsIO"].toBool(false);
     b.learnAddress = o["learnAddress"].toBool(false);
-    const int off = o["dccAddressOffset"].toInt(0);
-    b.addressOffset = off == 4 ? 1 : off == -4 ? 2 : 0;
+    b.rocoOffset = o["rocoOffset"].toBool(false);
     return b;
 }
 
 QByteArray encodeBoard(const BoardSettings &b)
 {
     QByteArray p;
-    p.append(char(b.type | (b.addressOffset << 4) | (b.learnAddress ? 0x80 : 0)));
+    p.append(char(b.type | (b.rocoOffset ? 0x10 : 0) | (b.learnAddress ? 0x80 : 0)));
     p.append(char((b.serialPins ? 0x01 : 0) | (b.timing ? 0x02 : 0) | ((b.interlock & 0x03) << 2)
                   | ((b.blockBlink & 0x0F) << 4)));
     p.append(char(b.delay));
@@ -810,8 +809,7 @@ bool decodeBoard(const QByteArray &p, BoardSettings &b)
     const quint8 type = quint8(p.at(0)) & 0x0F;
     b.type      = type < BoardTypeCount ? type : quint8(BoardNano);
     b.learnAddress = quint8(p.at(0)) & 0x80;
-    b.addressOffset = (quint8(p.at(0)) >> 4) & 0x03;
-    if (b.addressOffset > 2) b.addressOffset = 0;
+    b.rocoOffset = quint8(p.at(0)) & 0x10;
     b.serialPins = p.at(1) & 0x01;                   // D0/D1 as pins (was 'recorder on' long ago)
     b.timing    = p.at(1) & 0x02;
     b.interlock = quint8((p.at(1) >> 2) & 0x03);

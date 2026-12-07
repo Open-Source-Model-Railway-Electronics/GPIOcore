@@ -281,8 +281,7 @@ struct BoardSettings
     quint8  blockBlink = 0;             // block signals' blink rate x 0.25 Hz, 0 = 1 Hz (flags bits 4-7)
     bool    serialPins = false;         // flags bit0: D0/D1 are inputs / outputs (without a PC); no board link
     bool    learnAddress = false;       // type byte bit7: the DCC addresses are learned with the config button (see learnRank)
-    quint8  addressOffset = 0;          // type byte bit4-5: 0 none, 1 = +4, 2 = -4 (Roco / Z21 count 4 off): received address + offset
-    int     addressOffsetValue() const { return addressOffset == 1 ? 4 : addressOffset == 2 ? -4 : 0; }
+    bool    rocoOffset = false;         // type byte bit4: Roco / Z21 count 4 off: the received address + 4 is the input's
 
     double  blockBlinkHz() const { return blockBlink ? blockBlink * 0.25 : 1.0; }
     int     blockBlinkHalfMs() const { return blockBlink ? 2000 / blockBlink : 500; }   // as the firmware
@@ -291,7 +290,7 @@ struct BoardSettings
     bool operator==(const BoardSettings &o) const
     { return name == o.name && type == o.type && timing == o.timing
           && interlock == o.interlock && delay == o.delay && blockBlink == o.blockBlink && serialPins == o.serialPins
-          && learnAddress == o.learnAddress && addressOffset == o.addressOffset; }
+          && learnAddress == o.learnAddress && rocoOffset == o.rocoOffset; }
     bool operator!=(const BoardSettings &o) const { return !(*this == o); }
 
     QJsonObject toJson() const;

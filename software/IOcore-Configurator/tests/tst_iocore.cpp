@@ -2405,20 +2405,17 @@ private slots:
 
     void addressOffsetModel()
     {
-        // type byte: bit0-3 board type, bit4-5 address offset (0 none, 1 = +4, 2 = -4), bit7 learn
+        // type byte: bit0-3 board type, bit4 Roco / Z21 offset, bit7 learn
         BoardSettings b;
-        b.type = BoardPowerCore; b.addressOffset = 2; b.learnAddress = true;
-        QCOMPARE(int(quint8(encodeBoard(b).at(0))), 0x80 | 0x20 | int(BoardPowerCore));
+        b.type = BoardPowerCore; b.rocoOffset = true; b.learnAddress = true;
+        QCOMPARE(int(quint8(encodeBoard(b).at(0))), 0x80 | 0x10 | int(BoardPowerCore));
         BoardSettings back;
         QVERIFY(decodeBoard(encodeBoard(b), back));
-        QCOMPARE(int(back.addressOffset), 2);
-        QCOMPARE(back.addressOffsetValue(), -4);
+        QVERIFY(back.rocoOffset);
         QCOMPARE(int(back.type), int(BoardPowerCore));
         QVERIFY(back.learnAddress);
-        QCOMPARE(BoardSettings::fromJson(b.toJson()).addressOffsetValue(), -4);
-        b.addressOffset = 1;
-        QCOMPARE(BoardSettings::fromJson(b.toJson()).addressOffsetValue(), 4);
-        QCOMPARE(BoardSettings::fromJson(BoardSettings().toJson()).addressOffsetValue(), 0);
+        QVERIFY(BoardSettings::fromJson(b.toJson()).rocoOffset);
+        QVERIFY(!BoardSettings::fromJson(BoardSettings().toJson()).rocoOffset);
         QCOMPARE(int(quint8(encodeBoard(BoardSettings()).at(0))), int(BoardNano));
     }
 
@@ -2430,9 +2427,9 @@ private slots:
             r.sim->setInput(i, InputConfig());
         InputConfig c; c.type = Latching; c.address = 5; c.outputId = 0;
         r.sim->setInput(0, c);
-        auto offset = [&r](quint8 mode) {
+        auto offset = [&r](bool on) {
             BoardSettings b = r.sim->board();
-            b.addressOffset = mode;
+            b.rocoOffset = on;
             r.link->writeBoard(b);
             QTest::qWait(150);
         };
@@ -2441,21 +2438,20 @@ private slots:
         r.sim->dccAccessory(1, 1);                           // no offset: 1 is not 5
         QTest::qWait(200);
         QCOMPARE(state(), 0);
-        offset(1);                                           // +4: 1 + 4 = 5
+        offset(true);                                        // +4: 1 + 4 = 5
         r.sim->dccAccessory(1, 1);
         QTRY_COMPARE(state(), 1);
         r.sim->dccAccessory(5, 0);                           // 5 + 4 = 9: nobody
         QTest::qWait(200);
         QCOMPARE(state(), 1);
-        offset(2);                                           // -4: 9 - 4 = 5
-        r.sim->dccAccessory(9, 0);
-        QTRY_COMPARE(state(), 0);
-        r.sim->dccAccessory(3, 1);                           // 3 - 4 is below 1: ignored, no wrap-around
+        r.sim->dccAccessory(4094, 0);                        // 4094 + 4 is past 4094: ignored, no wrap-around
         QTest::qWait(200);
-        QCOMPARE(state(), 0);
-        r.link->triggerInput(0, 1);                          // the program's test command has no offset
+        QCOMPARE(state(), 1);
+        r.link->triggerInput(0, 0);                          // the program's test command has no offset
+        QTRY_COMPARE(state(), 0);
+        offset(false);
+        r.sim->dccAccessory(5, 1);
         QTRY_COMPARE(state(), 1);
-        offset(0);
         r.sim->dccAccessory(5, 0);                           // back to normal
         QTRY_COMPARE(state(), 0);
     }

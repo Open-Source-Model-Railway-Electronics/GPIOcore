@@ -75,11 +75,10 @@ extern BoardSettings board ;
 
 // type byte bit7: the DCC addresses of the simple inputs are learned with the config button (IOcore.ino)
 const uint8_t  BOARD_LEARN  = 0x80 ;
-// type byte bit4-5: DCC address offset for command stations that count 4 off (Roco / Z21): 0 none, 1 = +4, 2 = -4.
-// The address received from the track plus the offset is the address of the inputs.
-const uint8_t  BOARD_OFFSET = 0x30 ;
+// type byte bit4: Roco / Z21 address offset: the address received from the track plus 4 is the address of the inputs.
+const uint8_t  BOARD_OFFSET = 0x10 ;
 inline uint8_t boardType()      { return board.type & 0x0F ; }
-inline int8_t  addressOffset()  { uint8_t m = ( board.type & BOARD_OFFSET ) >> 4 ; return m == 1 ? 4 : m == 2 ? -4 : 0 ; }
+inline int8_t  addressOffset()  { return ( board.type & BOARD_OFFSET ) ? 4 : 0 ; }
 void accessoryCommand( uint16_t address, uint8_t direction ) ;   // a DCC accessory command, address as the inputs know it
 void signalCommand(    uint16_t address, uint8_t value     ) ;   // a DCC extended command, likewise
 
