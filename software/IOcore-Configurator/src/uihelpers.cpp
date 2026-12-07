@@ -192,10 +192,10 @@ QStringList levelFeatures(const BoardConfig &b, int above)
         if (i.type == InputNotInUse)
             continue;
         if (i.type == Sensor)                                  add(Expert, QObject::tr("sensors"));
-        if (i.type == RouteStraight || i.type == RouteCurved)  add(Advanced, QObject::tr("routes on straight or curved only"));
+        if (i.type == RouteStraight || i.type == RouteCurved)  add(Advanced, QObject::tr("actions on straight or curved only"));
         if (i.isAnalog())                                      add(Advanced, QObject::tr("analog inputs"));
         if (i.hasCustomValues())                               add(Advanced, QObject::tr("custom values"));
-        if (b.board.timing && isRouteType(i.type))             add(Advanced, QObject::tr("own wait time per route step"));
+        if (b.board.timing && isRouteType(i.type))             add(Advanced, QObject::tr("own wait time per action step"));
     }
     return f;
 }
@@ -682,7 +682,7 @@ QString inputSummaryTarget(const InputConfig &c)
 {
     const InputTypeInfo &info = inputTypeInfo(c.type);
     if (info.usesRoute)
-        return c.route.isEmpty() ? trGpio(QT_TRANSLATE_NOOP("Gpio", "(empty route)"))
+        return c.route.isEmpty() ? trGpio(QT_TRANSLATE_NOOP("Gpio", "(empty action)"))
                                  : trGpio(QT_TRANSLATE_NOOP("Gpio", "%1 steps")).arg(c.route.size());
     if (info.usesOutput)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "Output %1")).arg(c.outputId + 1);

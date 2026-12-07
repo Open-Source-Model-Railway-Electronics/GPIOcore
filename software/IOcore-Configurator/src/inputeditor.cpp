@@ -92,7 +92,7 @@ void InputEditor::buildUi()
     m_function = new QComboBox;
     m_function->setMinimumWidth(130);
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Latching)),      tr("Direct control"), int(FnDirect));
-    m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Route)),         tr("Route"),          int(FnRoute));
+    m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Route)),         tr("Action"),         int(FnRoute));
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Sensor)),        inputTypeName(Sensor), int(FnSensor));
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(InputNotInUse)), tr("Not in use"),     int(FnUnused));
     head->addWidget(m_title);
@@ -151,13 +151,13 @@ void InputEditor::buildUi()
     m_routeTrigger->addItem(Ui::swatchIcon(QColor(0x8B, 0x5C, 0xF6)), tr("any command (straight and curved)"), int(Route));
     m_routeTrigger->addItem(Ui::swatchIcon(QColor(0x25, 0x63, 0xEB)), tr("straight only"), int(RouteStraight));
     m_routeTrigger->addItem(Ui::swatchIcon(QColor(0xDC, 0x26, 0x26)), tr("curved only"), int(RouteCurved));
-    m_routeTrigger->setToolTip(tr("With 'straight only' and 'curved only' two routes can share one DCC address, "
-                                  "e.g. a level crossing: curved = close, straight = open. A button always starts the route."));
+    m_routeTrigger->setToolTip(tr("With 'straight only' and 'curved only' two actions can share one DCC address, "
+                                  "e.g. a level crossing: curved = close, straight = open. A button always starts the action."));
     m_routeTriggerRow = new QWidget;
     QHBoxLayout *trig = withInfo(m_routeTrigger, QStringLiteral("route.steps"));
     trig->setContentsMargins(0, 0, 0, 0);
     m_routeTriggerRow->setLayout(trig);
-    m_routeTriggerLabel = new QLabel(tr("Route starts on"));
+    m_routeTriggerLabel = new QLabel(tr("Action starts on"));
     srcForm->addRow(m_routeTriggerLabel, m_routeTriggerRow);
     auto rowWidget = [](QLayout *lay) {
         auto *w = new QWidget;
@@ -240,7 +240,7 @@ void InputEditor::buildUi()
     tf->addRow(tr("Output"), m_output);
     // custom values: per state a value like a route step (angle, aspect, PWM, sound track) instead of 0 / 1
     m_custom = new QCheckBox(tr("Custom values"));
-    m_custom->setToolTip(tr("Off / curved and on / straight each send their own value, like a route step"));
+    m_custom->setToolTip(tr("Off / curved and on / straight each send their own value, like an action step"));
     auto *customLay = new QHBoxLayout;
     customLay->setContentsMargins(0, 0, 0, 0);
     customLay->addWidget(m_custom, 1);
@@ -283,7 +283,7 @@ void InputEditor::buildUi()
     root->addWidget(m_targetBox);
 
     // Route steps
-    m_routeBox = new QGroupBox(tr("Route steps"));
+    m_routeBox = new QGroupBox(tr("Action steps"));
     auto *routeLay = new QVBoxLayout(m_routeBox);
     auto *routeHead = new QHBoxLayout;
     m_routeCount = new QLabel;
@@ -302,9 +302,9 @@ void InputEditor::buildUi()
     addRow->addStretch();
     routeLay->addLayout(addRow);
     m_repeat = new QCheckBox(tr("Repeat: start again after the last step"));
-    m_repeat->setToolTip(tr("After the last step and its wait time the route starts again. Triggered again "
+    m_repeat->setToolTip(tr("After the last step and its wait time the action starts again. Triggered again "
                             "(button, DCC command), it finishes the round it is in and stops. Set the wait after "
-                            "the last step for the pause between two rounds; that needs 'Own wait time per route "
+                            "the last step for the pause between two rounds; that needs 'Own wait time per action "
                             "step' in Board settings."));
     routeLay->addWidget(m_repeat);
     connect(m_repeat, &QCheckBox::toggled, this, [this](bool on) {
@@ -803,7 +803,7 @@ void InputEditor::refresh()
     m_useAddr->setEnabled(info.usesAddress && !m_cfg.isFollow()     // follow: the voltage decides, DCC is ignored
                           && !(m_learnOn && isRouteType(m_cfg.type)));   // learned addresses: no routes on DCC
     if (m_learnOn && isRouteType(m_cfg.type))
-        m_useAddr->setToolTip(tr("This board learns its DCC addresses (board settings): a route has no DCC address."));
+        m_useAddr->setToolTip(tr("This board learns its DCC addresses (board settings): an action has no DCC address."));
     else
         m_useAddr->setToolTip(QString());
     Ui::selectData(m_readAs, m_cfg.analog);

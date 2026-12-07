@@ -3,7 +3,7 @@
   "version": 2,
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "Ladder routes",
+    "name": "Ladder actions",
     "type": "iocore-basic",
     "timing": false,
     "interlock": "auto",
@@ -320,7 +320,7 @@
         "channel": 6,
         "threshold": 176
       },
-      "name": "Route 1 (P17 button 1)",
+      "name": "Action 1 (P17 button 1)",
       "index": 0
     },
     {
@@ -341,7 +341,7 @@
         "channel": 6,
         "threshold": 304
       },
-      "name": "Route 2 (P17 button 2)",
+      "name": "Action 2 (P17 button 2)",
       "index": 1
     },
     {
@@ -362,7 +362,7 @@
         "channel": 6,
         "threshold": 400
       },
-      "name": "Route 3 (P17 button 3)",
+      "name": "Action 3 (P17 button 3)",
       "index": 2
     },
     {
@@ -383,7 +383,7 @@
         "channel": 6,
         "threshold": 472
       },
-      "name": "Route 4 (P17 button 4)",
+      "name": "Action 4 (P17 button 4)",
       "index": 3
     },
     {
@@ -404,7 +404,7 @@
         "channel": 6,
         "threshold": 528
       },
-      "name": "Route 5 (P17 button 5)",
+      "name": "Action 5 (P17 button 5)",
       "index": 4
     },
     {
@@ -425,7 +425,7 @@
         "channel": 6,
         "threshold": 576
       },
-      "name": "Route 6 (P17 button 6)",
+      "name": "Action 6 (P17 button 6)",
       "index": 5
     },
     {
@@ -446,7 +446,7 @@
         "channel": 6,
         "threshold": 616
       },
-      "name": "Route 7 (P17 button 7)",
+      "name": "Action 7 (P17 button 7)",
       "index": 6
     },
     {
@@ -467,7 +467,7 @@
         "channel": 6,
         "threshold": 648
       },
-      "name": "Route 8 (P17 button 8)",
+      "name": "Action 8 (P17 button 8)",
       "index": 7
     },
     {
@@ -488,7 +488,7 @@
         "channel": 7,
         "threshold": 176
       },
-      "name": "Route 9 (P18 button 1)",
+      "name": "Action 9 (P18 button 1)",
       "index": 8
     },
     {
@@ -509,7 +509,7 @@
         "channel": 7,
         "threshold": 304
       },
-      "name": "Route 10 (P18 button 2)",
+      "name": "Action 10 (P18 button 2)",
       "index": 9
     },
     {
@@ -530,7 +530,7 @@
         "channel": 7,
         "threshold": 400
       },
-      "name": "Route 11 (P18 button 3)",
+      "name": "Action 11 (P18 button 3)",
       "index": 10
     },
     {
@@ -551,7 +551,7 @@
         "channel": 7,
         "threshold": 472
       },
-      "name": "Route 12 (P18 button 4)",
+      "name": "Action 12 (P18 button 4)",
       "index": 11
     },
     {
@@ -572,7 +572,7 @@
         "channel": 7,
         "threshold": 528
       },
-      "name": "Route 13 (P18 button 5)",
+      "name": "Action 13 (P18 button 5)",
       "index": 12
     },
     {
@@ -593,7 +593,7 @@
         "channel": 7,
         "threshold": 576
       },
-      "name": "Route 14 (P18 button 6)",
+      "name": "Action 14 (P18 button 6)",
       "index": 13
     },
     {
@@ -614,7 +614,7 @@
         "channel": 7,
         "threshold": 616
       },
-      "name": "Route 15 (P18 button 7)",
+      "name": "Action 15 (P18 button 7)",
       "index": 14
     },
     {
@@ -635,7 +635,7 @@
         "channel": 7,
         "threshold": 648
       },
-      "name": "Route 16 (P18 button 8)",
+      "name": "Action 16 (P18 button 8)",
       "index": 15
     }
   ]

@@ -1093,10 +1093,10 @@ void ConnectionView::contextMenuEvent(QContextMenuEvent *e)
             else
                 menu.addAction(tr("Edit value in the input panel"), this,
                                [this, wire] { emit inputSelected(wire.input); });
-            QAction *up = menu.addAction(tr("Move earlier in the route"), this,
+            QAction *up = menu.addAction(tr("Move earlier in the action"), this,
                                          [this, wire] { emit moveStepRequested(wire.input, wire.step, -1); });
             up->setEnabled(wire.step > 0);
-            QAction *down = menu.addAction(tr("Move later in the route"), this,
+            QAction *down = menu.addAction(tr("Move later in the action"), this,
                                            [this, wire] { emit moveStepRequested(wire.input, wire.step, +1); });
             down->setEnabled(wire.step < routeSteps(m_board.inputs[wire.input]).size() - 1);
         }

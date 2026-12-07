@@ -589,7 +589,7 @@ void DeviceLink::handleFrame(const Frame &f)
             c.analogSound   = f.byte(4) & HELLO_FLAG_ANALOG_SOUND;
             c.bluetooth     = f.byte(4) & HELLO_FLAG_BLUETOOTH;
             emit logMessage(QStringLiteral("INFO"),
-                            tr("Protocol v%1: %2 steps per route, %3 steps in total")
+                            tr("Protocol v%1: %2 steps per action, %3 steps in total")
                                 .arg(c.protocol).arg(c.maxRouteSteps).arg(c.stepPool));
             setCaps(c);
             complete(true);
@@ -712,8 +712,8 @@ QString DeviceLink::describe(const Txn &t) const
     case Kind::SetInput:  return tr("write input %1").arg(t.index + 1);
     case Kind::SetOutput: return tr("write output %1").arg(t.index + 1);
     case Kind::Hello:     return tr("hello");
-    case Kind::GetRoute:  return tr("read route %1").arg(t.index + 1);
-    case Kind::SetRoute:  return tr("write route %1").arg(t.index + 1);
+    case Kind::GetRoute:  return tr("read action %1").arg(t.index + 1);
+    case Kind::SetRoute:  return tr("write action %1").arg(t.index + 1);
     case Kind::ServoLive: return tr("live servo %1").arg(t.index + 1);
     case Kind::GetBoard:  return tr("read board settings");
     case Kind::SetBoard:  return tr("write board settings");

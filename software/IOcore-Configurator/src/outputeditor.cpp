@@ -312,7 +312,7 @@ void OutputEditor::buildUi()
         m_blinkHz->setKeyboardTracking(false);
         f->addRow(tr("Flashing"), m_blinkHz);
         auto *hint = new QLabel(tr("How fast flashing lamps blink (1 Hz = once per second). The aspect itself is "
-                                   "chosen with DCC extended or in a route."));
+                                   "chosen with DCC extended or in an action."));
         hint->setWordWrap(true);
         hint->setObjectName(QStringLiteral("help"));
         f->addRow(hint);
@@ -380,7 +380,7 @@ void OutputEditor::buildUi()
             connect(m_blockAspect[k], QOverload<int>::of(&QSpinBox::valueChanged), this, [this] { if (!m_loading) collect(); });
         }
         auto *blockHint = new QLabel(tr("The board chooses the aspect itself every 50 ms: unsafe while its own block is "
-                                        "occupied, caution while the next block is, otherwise safe. Inputs, routes and "
+                                        "occupied, caution while the next block is, otherwise safe. Inputs, actions and "
                                         "DCC cannot set it. Flashing lamps flash at 1 Hz."));
         blockHint->setWordWrap(true);
         blockHint->setObjectName(QStringLiteral("help"));
@@ -402,7 +402,7 @@ void OutputEditor::buildUi()
         row->addWidget(m_linkAddress, 1);
         row->addWidget(Info::button(QStringLiteral("output.link")));
         f->addRow(tr("Own address"), row);
-        m_linkNote = new QLabel(tr("Each route step chooses the address (1-255): curved, straight, or a value (DCC "
+        m_linkNote = new QLabel(tr("Each action step chooses the address (1-255): curved, straight, or a value (DCC "
                                    "extended). Switched on or off directly, it sends its own address, if set."));
         m_linkNote->setObjectName(QStringLiteral("help"));
         m_linkNote->setWordWrap(true);

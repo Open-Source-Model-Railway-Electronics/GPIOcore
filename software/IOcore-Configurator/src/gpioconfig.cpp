@@ -25,7 +25,7 @@ static const OutputTypeInfo kOutputTypes[OutputTypeCount + 1] =
     { "lightEffect",     QT_TRANSLATE_NOOP("Gpio", "Light effect"),      2, false, false, ParamKind::None,       0,
       QT_TRANSLATE_NOOP("Gpio", "A light effect: swing light, fireplace, TL tube, welder or photographer.") },
     { "boardLink",       QT_TRANSLATE_NOOP("Gpio", "Board link (TX)"),   1, false, false, ParamKind::Link,       0,
-      QT_TRANSLATE_NOOP("Gpio", "Sends commands to the next boards over TX (D1), board to board. Each route step chooses "
+      QT_TRANSLATE_NOOP("Gpio", "Sends commands to the next boards over TX (D1), board to board. Each action step chooses "
                                 "the address: curved or straight (a turnout command), or a value 0-255 (DCC extended: "
                                 "aspect, servo angle, PWM, track). Switched on / off it sends its own address, if set. "
                                 "Only without a PC connected.") },
@@ -34,7 +34,7 @@ static const OutputTypeInfo kOutputTypes[OutputTypeCount + 1] =
     { "unused9",         QT_TRANSLATE_NOOP("Gpio", "Not in use"),        0, false, false, ParamKind::None,       0,
       QT_TRANSLATE_NOOP("Gpio", "Output disabled.") },
     { "fourToneSignal",  QT_TRANSLATE_NOOP("Gpio", "4-aspect signal"),   4, false, false, ParamKind::FourTone,   0,
-      QT_TRANSLATE_NOOP("Gpio", "Four LEDs A-D. The aspect comes from DCC extended (signal) packets or a route; the board keeps the last aspect in EEPROM.") },
+      QT_TRANSLATE_NOOP("Gpio", "Four LEDs A-D. The aspect comes from DCC extended (signal) packets or an action; the board keeps the last aspect in EEPROM.") },
     { "servo",           QT_TRANSLATE_NOOP("Gpio", "Servo"),             1, true,  false, ParamKind::Servo,      0,
       QT_TRANSLATE_NOOP("Gpio", "Servo on pin A, sweeps between min and max.") },
     { "pwm",             QT_TRANSLATE_NOOP("Gpio", "PWM"),               1, false, true,  ParamKind::PwmValue,   0,
@@ -43,12 +43,12 @@ static const OutputTypeInfo kOutputTypes[OutputTypeCount + 1] =
       QT_TRANSLATE_NOOP("Gpio", "Output disabled.") },
     { "soundEffect",     QT_TRANSLATE_NOOP("Gpio", "Sound effect"),      1, false, false, ParamKind::None,       0,
       QT_TRANSLATE_NOOP("Gpio", "Plays an MP3 track on a DFPlayer Mini wired to TX (D1). The input chooses the track: its custom "
-                                "values, a route step or a DCC extended value (0 = stop); without custom values on = track 1, "
+                                "values, an action step or a DCC extended value (0 = stop); without custom values on = track 1, "
                                 "off = stop. It only plays when no PC is connected: with the GUI connected, D1 is the USB line "
                                 "and the board only reports the track.") },
     { "blockSignal",     QT_TRANSLATE_NOOP("Gpio", "Block signal"),      4, false, false, ParamKind::Block,      0,
       QT_TRANSLATE_NOOP("Gpio", "Automatic signal with lamps A-D (B-D optional). The board chooses the aspect itself from two "
-                                "block detectors: its own block and the next one. Inputs, routes and DCC cannot set it.") },
+                                "block detectors: its own block and the next one. Inputs, actions and DCC cannot set it.") },
     { "unknown",         QT_TRANSLATE_NOOP("Gpio", "Unknown type"),      4, true,  false, ParamKind::None,       0,
       QT_TRANSLATE_NOOP("Gpio", "Type value not known by this GUI.") },
 };
@@ -101,13 +101,13 @@ static const InputTypeInfo kInputTypes[InputTypeCount + 1] =
     // key          name          addr   output route
     { "momentary",  QT_TRANSLATE_NOOP("Gpio", "Toggle"),       true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "Each press (falling edge) toggles the output. A DCC command sets it: straight = on, curved = off.") },
     { "latching",   QT_TRANSLATE_NOOP("Gpio", "Absolute"),     true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "The output follows the input level or the DCC direction.") },
-    { "route",      QT_TRANSLATE_NOOP("Gpio", "Route"),        true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Sets up to 16 outputs one after another, each step with its own wait time. Starts when the button is pressed, or on any DCC command for its address (straight and curved).") },
+    { "route",      QT_TRANSLATE_NOOP("Gpio", "Action"),       true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Sets up to 16 outputs one after another, each step with its own wait time. Starts when the button is pressed, or on any DCC command for its address (straight and curved).") },
     { "notInUse",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
     { "sensor",     QT_TRANSLATE_NOOP("Gpio", "Sensor (occupancy)"), false, false, false, QT_TRANSLATE_NOOP("Gpio", "An occupancy detector or other sensor. It switches nothing itself; automatic block signals read it.") },
     // 5: reserved (was the recorder's feedback input); old files ("feedback", also "recorder") and boards load it as not in use
     { "feedback",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
-    { "routeStraight", QT_TRANSLATE_NOOP("Gpio", "Route"),     true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Route that starts on a button press, or only on a DCC 'straight' command for its address.") },
-    { "routeCurved",   QT_TRANSLATE_NOOP("Gpio", "Route"),     true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Route that starts on a button press, or only on a DCC 'curved' command for its address.") },
+    { "routeStraight", QT_TRANSLATE_NOOP("Gpio", "Action"),    true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Action that starts on a button press, or only on a DCC 'straight' command for its address.") },
+    { "routeCurved",   QT_TRANSLATE_NOOP("Gpio", "Action"),    true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Action that starts on a button press, or only on a DCC 'curved' command for its address.") },
     { "unknown",    QT_TRANSLATE_NOOP("Gpio", "Unknown"),      true,  true,  true,  QT_TRANSLATE_NOOP("Gpio", "Type value not known by this GUI.") },
 };
 
@@ -677,9 +677,9 @@ QJsonObject BoardConfig::toJson() const
         "Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. "
         "Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. "
         "An analog input has 'analog': {mode below / above / at, channel 0-7 = A0-A7, threshold 0-1016} instead of a pin. "
-        "A toggle / absolute input may have 'values': [off / curved, on / straight], each {value, raw} like a route step. "
+        "A toggle / absolute input may have 'values': [off / curved, on / straight], each {value, raw} like an action step. "
         "Output data[4] depends on the type, see PROTOCOL.md section 2.1 (PWM: data[0] brightness, data[1] fade time in s). Input address: DCC accessory address or null. "
-        "Route steps: output 0-15, value = 0 curved / 1 straight, or with raw = true an aspect / servo angle 10-170 / PWM 0-255, "
+        "Action steps: output 0-15, value = 0 curved / 1 straight, or with raw = true an aspect / servo angle 10-170 / PWM 0-255, "
         "delay = wait after the step in 0.1 s. 'name' fields are only kept in this file.");
     root["board"]   = board.toJson();
     QJsonArray outs, ins;
@@ -963,7 +963,7 @@ QString outputBoardProblem(quint8 boardType, const OutputConfig &c)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no sound (DFPlayer)."));
     case BlockSignal:
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no block signals: it has no inputs for block "
-                                                "detectors. Use a signal set by routes or DCC."));
+                                                "detectors. Use a signal set by actions or DCC."));
     default:
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no light effects: use steady, flashing or PWM."));
     }

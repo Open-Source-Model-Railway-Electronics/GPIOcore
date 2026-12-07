@@ -1939,7 +1939,7 @@ private slots:
         for (QAction *a : w.findChildren<QAction *>())
             if (a->text() == QStringLiteral("Board settings…")) { a->trigger(); break; }
         QVERIFY(view->board().board.learnAddress);
-        QVERIFY(popups.texts.join(QLatin1Char(' ')).contains(QLatin1String("route")));   // the question about the route
+        QVERIFY(popups.texts.join(QLatin1Char(' ')).contains(QLatin1String("action")));  // the question about the action
         QCOMPARE(int(view->board().inputs[0].address), 10);
         QCOMPARE(int(view->board().inputs[1].address), 11);
         QCOMPARE(int(view->board().inputs[2].address), int(AddrNone));

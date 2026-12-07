@@ -90,6 +90,10 @@ P17 (A6).
 
 ## Documentation
 
+- [ ] **Naming "Action"** (2026-12-07): the program and the user documents (Manual, examples, help texts, README) say
+      *Action* where they said *route*. Firmware, protocol, `EEPROM.md`, the board file keys and the NX controller
+      keep *route* (the NX routes are real routes). Still to do: new screenshots and diagrams that show the word
+      "Route" (`routes_explained.png` and others), and the translations (their source texts changed).
 - [ ] Wiring diagrams of the block signal examples on the Block Addon (the board is finished).
 - [x] Board pictures and wiring diagrams of IO-Core Basic and Power-Core (2026-12-05).
 - [ ] The example wiring diagrams (`docs/wiring/examples`) still show the prototype board: redraw them on the IO-Core

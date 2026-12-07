@@ -7,13 +7,13 @@
 <li><b>Caution</b> — when its own block is free but the next block is occupied (usually yellow),</li>
 <li><b>Safe</b> — when both blocks are free (usually green).</li>
 </ul>
-<p>Each aspect is chosen lamp by lamp with <b>▾</b>, like a route step: every lamp can be off, on or flashing.
+<p>Each aspect is chosen lamp by lamp with <b>▾</b>, like an action step: every lamp can be off, on or flashing.
 Flashing lamps flash at 1 Hz. The lamps are on pins A–D; only pin A is required, so a signal with two or three
 lamps simply leaves the other pins at “not used”.</p>
 <p>A detector is any input that is in use and has a pin: best a <b>Sensor (occupancy)</b> input, for example a
 current detector, a reed contact or a light barrier (pressed = LOW = occupied), or an analog condition. One
 detector may drive several signals.</p>
-<p>The aspect is only computed, never stored. Inputs, routes and DCC commands cannot set a block signal, so it
+<p>The aspect is only computed, never stored. Inputs, actions and DCC commands cannot set a block signal, so it
 cannot be chosen as a target in the input panel and an input cannot be dragged onto it.</p>
 
 <h4>Example 1: Dutch 3-aspect signals in a row</h4>

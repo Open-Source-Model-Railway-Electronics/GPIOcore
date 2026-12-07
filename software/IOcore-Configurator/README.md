@@ -1,7 +1,7 @@
 # IOcore Configurator (Qt)
 
 A desktop program to configure an IOcore decoder (IO-Core Basic, Power-Core, Arduino Nano or an ArCoMoRa DCCnext) for a model
-railway: outputs, inputs, routes, board settings, with a canvas to link inputs to outputs, pin
+railway: outputs, inputs, actions, board settings, with a canvas to link inputs to outputs, pin
 conflict checking, a simulator that runs the real firmware, a live test on the real board and a phone remote
 for servos. The program is in English for now (the translations stay in `i18n/` for later).
 
@@ -34,7 +34,7 @@ DCC address 1) that drives one output (single steady on D3), the *Empty* preset.
   next free one; **Remove** in a panel sets it to *not in use*. Unused blocks are hidden unless
   *View → Show unused inputs and outputs* is on.
 - **Drag an output onto an input** to link them. *Direct control* (toggle or absolute) drives one output; a
-  *Route* gets a step per dragged output (up to 16 per route, within the board's step pool), each with a value
+  *Action* gets a step per dragged output (up to 16 per action, within the board's step pool), each with a value
   (curved / straight, aspect, servo angle, PWM value, sound track) and, when the board setting is on, its own
   wait time. Every input has its own wire colour; an output takes the colour of the input that drives it.
 - Every **(i)** button explains the thing next to it; *Help → Getting started* (F1) is a guide for beginners.
@@ -53,8 +53,8 @@ DCC address 1) that drives one output (single steady on D3), the *Empty* preset.
 
 ### User levels (View menu)
 
-*Beginner* (servos, steady / pulse outputs, buttons, DCC addresses, simple routes), *Advanced* (+ light effects,
-4-aspect signal, PWM, sound, frog relays, analog inputs, custom values, route start choice, D0 / D1, wait time
+*Beginner* (servos, steady / pulse outputs, buttons, DCC addresses, simple actions), *Advanced* (+ light effects,
+4-aspect signal, PWM, sound, frog relays, analog inputs, custom values, action start choice, D0 / D1, wait time
 per step) and *Expert* (+ block signals, sensor inputs, semaphore arms). Features above the level are not shown.
 Opening a file or an example, importing or reading a board that needs a higher level raises the level (with a
 message); the level is never lowered by itself and never changes the configuration.
@@ -82,7 +82,7 @@ problem.
 - **Export…**: the in-use outputs, inputs and / or board settings in a board file of their own (other slots
   *not in use*), e.g. to make your own example. **Import…**: adds the in-use items of the ticked parts of a board
   file, either at the **same numbers** (the items replaced are listed first) or **into free slots** (links between
-  the imported items — input → output, route steps, custom values, block signal and semaphore arm detectors — are
+  the imported items — input → output, action steps, custom values, block signal and semaphore arm detectors — are
   renumbered). A pin already in use goes to the imported item; your own item keeps its function, loses the pin,
   and is listed afterwards. The import is one edit: written live when connected, the file becomes unsaved.
 
@@ -102,7 +102,7 @@ A preset is a normal board file, so *File → Open* reads it too.
 ## Board menu and more
 
 *Connect / Disconnect*, *Read board*, *Write changes*, *Revert*, *Board settings…* (name, board type, wait time
-per step, route interlocking), *Apply a preset…*, *Flash firmware…* (avrdude in `tools/avrdude`, default
+per step, action interlocking), *Apply a preset…*, *Flash firmware…* (avrdude in `tools/avrdude`, default
 `release/IOcore.hex`) and *Phone remote…* (a web page with a QR code to adjust servos from a phone on the same
 Wi-Fi). *View → Theme* (automatic, light, dark).
 
@@ -125,7 +125,7 @@ settings stay as they are; without `--demo` / `--port` it takes the picture offl
 `docs/images`.
 
 **Inputs and pins:** the pins are `INPUT_PULLUP`, a button or contact goes to GND (pressed = low).
-*Toggle* switches when pressed (DCC sets it: straight = on, curved = off), *Absolute* follows the level, a *Route* starts when pressed or on a DCC
+*Toggle* switches when pressed (DCC sets it: straight = on, curved = off), *Absolute* follows the level, an *Action* starts when pressed or on a DCC
 command (any, or straight / curved only).
 
 ## Structure
@@ -134,7 +134,7 @@ command (any, or straight / curved only).
 |------------------------------|--------------------------------------------------------------------------------------|
 | `src/protocol.*`             | framing (opcode / length nibble, checksum, ACK / NACK)                               |
 | `src/gpioconfig.*`           | output / input / board model, bitfield widths, JSON, pins and pin names per board    |
-| `src/connections.*`          | linking logic input → output(s): direct / route, steps                               |
+| `src/connections.*`          | linking logic input → output(s): direct / action, steps                               |
 | `src/boardtools.*`           | partial export / import (renumbering)                                                |
 | `src/devicelink.*`           | request / response queue, timeouts, retries, live writing                            |
 | `src/simulateddevice.*`      | the simulator: starts `iocore_fw_host` (the real firmware) and talks to it          |

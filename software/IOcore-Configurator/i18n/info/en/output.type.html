@@ -12,12 +12,12 @@ crossing lights), <b>fireplace</b>, <b>TL tube</b> (a fluorescent tube that flic
 flashes), <b>photographer</b> (a camera flash now and then), <b>rotating beacon</b>, <b>double flash</b> or
 <b>police / ambulance</b> (a double flash on A, then on B). Fireplace, TL tube and rotating beacon need PWM
 pins.</li>
-<li><b>4-aspect signal</b> — four LEDs (A green, B yellow, C white, D red), set by DCC signal commands or by a route.</li>
+<li><b>4-aspect signal</b> — four LEDs (A green, B yellow, C white, D red), set by DCC signal commands or by an action.</li>
 <li><b>Servo</b> — a model servo as turnout motor. Slow, realistic movement.</li>
 <li><b>PWM</b> — a brightness for a lamp or LED string, optionally fading slowly (day and night).</li>
 <li><b>Block signal</b> — an automatic signal (lamps A–D): the board chooses the aspect itself from the detectors of its own block and the next block.</li>
 <li><b>Sound effect</b> — an MP3 player (DFPlayer Mini) on D1: a bell, a whistle, an announcement. The input chooses the track. Plays only when no PC is connected.</li>
-<li><b>Board link (TX)</b> — sends commands to other boards over TX (D1): each route step a DCC address with curved / straight or a value. Works only when no PC is connected.</li>
+<li><b>Board link (TX)</b> — sends commands to other boards over TX (D1): each action step a DCC address with curved / straight or a value. Works only when no PC is connected.</li>
 <li><b>Not in use</b> — nothing connected.</li>
 </ul>
 <p><b>Important for coils:</b> an Arduino pin cannot drive a coil directly. Use a Power-Core, or a driver board

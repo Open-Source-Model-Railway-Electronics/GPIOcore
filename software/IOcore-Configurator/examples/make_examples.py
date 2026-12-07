@@ -234,12 +234,12 @@ LADDER = [round(1023 * k / (k + 4.7) / 8) * 8 for k in range(1, 9)]     # 176 30
 def ladder_input(k, address=None, route=()):
     channel, button = (6, k + 1) if k < 8 else (7, k - 7)
     where = f"P{channel + 11} button {button}"     # A6 = P17, A7 = P18
-    name = f"Route {k + 1} ({where}" + (f", DCC {address})" if address else ")")
+    name = f"Action {k + 1} ({where}" + (f", DCC {address})" if address else ")")
     return inp("route", address, None, route=route, name=name,
                analog={"mode": "at", "channel": channel, "threshold": LADDER[button - 1]})
 
 
-save("ladder-16-routes-a6-a7.json", board("Ladder routes",
+save("ladder-16-routes-a6-a7.json", board("Ladder actions",
      [out("singleSteady", None, name="Your output")],
      [ladder_input(k, route=[step(0, 1)]) for k in range(16)]))
 
@@ -305,7 +305,7 @@ for k in range(4):
 save("block-signals-semaphore.json", board("Semaphores", outs, detectors(PINS[8:12])))
 
 # ── A bit of everything on the IO-Core Basic: servo turnouts, a signal, a lamp and a crane, with two routes ─
-save("routes-demo.json", board("Routes demo",
+save("routes-demo.json", board("Actions demo",
      [out("servo", 3, ra=5, rb=6, data=(70, 110, 20, 0), name="Turnout 1 (electrofrog)"),    # relays P3-P5:
       out("servo", 4, rc=7, data=(60, 120, 15, 0), name="Turnout 2 (unifrog)"),         # one 4-channel module
       out("servo", 8, data=SERVO, name="Turnout 3"),

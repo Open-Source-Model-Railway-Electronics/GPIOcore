@@ -4,15 +4,15 @@ IOcore consists of two pieces of software: the **firmware** that runs on the dec
 configurator) that runs on your PC. The firmware runs on an IOcore board (IO-Core Basic or Power-Core), an Arduino Nano (also on the Core Power
 Shield) or a DCCnext.
 
-With it one board can do almost anything on your model railway: from one lamp to servos and complete routes. There
-are light effects, signals, sound, routes, and an automatic block system that can be functional or just for show.
+With it one board can do almost anything on your model railway: from one lamp to servos and complete actions. There
+are light effects, signals, sound, actions, and an automatic block system that can be functional or just for show.
 
 Everything is one chain: **trigger → input → output → actuator**.
 
 | | What it is | Examples |
 |---|---|---|
 | **Trigger** | something that happens | a DCC command, a push on a button, a train on a sensor, a turn of a knob or a joystick |
-| **Input** | the board notices the trigger and decides what to do | toggle, follow the level, start a route, follow a knob |
+| **Input** | the board notices the trigger and decides what to do | toggle, follow the level, start an action, follow a knob |
 | **Output** | the board switches one or more pins in the right way | on / off, a pulse, flashing, a servo movement, a PWM level |
 | **Actuator** | the thing on your layout that does the work | turnout coils, motors, servos, lamps, relays, a loudspeaker |
 
@@ -29,7 +29,7 @@ diagram: see [examples](examples.md).
 2. [The program](#2-the-program)
 3. [Outputs](#3-outputs)
 4. [Inputs](#4-inputs)
-5. [Routes and sequences](#5-routes-and-sequences)
+5. [Actions](#5-actions)
 6. [Advanced features](#6-advanced-features)
 7. [Limits](#7-limits)
 8. [When something doesn't work](#8-when-something-doesnt-work)
@@ -122,7 +122,7 @@ higher level. Switching down never deletes settings.
 
 | Level | Shows |
 |---|---|
-| **Beginner** | servos, lights, turnout coils, buttons, DCC addresses and simple routes |
+| **Beginner** | servos, lights, turnout coils, buttons, DCC addresses and simple actions |
 | **Advanced** | also light effects, signals, PWM, sound, frog relays, analog inputs, custom values, own wait time per step, interlocking |
 | **Expert** | also automatic block signals, sensor inputs, semaphore arms and servo bounce |
 
@@ -181,7 +181,7 @@ together again.
 **Export** (*File → Export…*)
 
 1. Tick what you want to save: **Outputs**, **Inputs** and / or **Board settings**.
-2. Choose a file name. The file is a normal board file, with the names, settings and routes of everything that is
+2. Choose a file name. The file is a normal board file, with the names, settings and actions of everything that is
    in use.
 
 Tip: export takes all outputs or all inputs in use. Want only a part, for example just the level crossing? Save a
@@ -219,10 +219,10 @@ copy with **Save as**, remove everything else, and export that.
   on the board (P17 = A6, P18 = A7). On a **Power-Core** P1–P16 are outputs only, P17 is not free (it measures the
   output current) and P18 takes buttons only; there are no servos, no sound, no light effects and no block signals. When you open a
   file with something the board cannot do, the program lists it.
-- **Own wait time per route step**: off = every route step waits the same time (*Wait time per step*, 0.3 s by
+- **Own wait time per action step**: off = every action step waits the same time (*Wait time per step*, 0.3 s by
   default). On = every step has its own wait time, but the board has room for fewer steps.
-- **Route interlocking**: what happens when a route starts while another one is still running. *Off* = both run.
-  *On* = the second one is ignored. *Automatic* = routes with turnouts run one at a time, routes with only lights
+- **Action interlocking**: what happens when an action starts while another one is still running. *Off* = both run.
+  *On* = the second one is ignored. *Automatic* = actions with turnouts run one at a time, actions with only lights
   may run together.
 - **Block signals flash at**: how fast flashing block signals blink. 1 Hz = once a second.
 - **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
@@ -346,7 +346,7 @@ works on another pin, but then it is a short blink instead of a beam.
 ## 4-aspect signal
 
 A signal with up to four lamps: **A green, B yellow, C white, D red**. Red (stop) is always on D, also on a 2- or
-3-lamp signal. Which aspect it shows is set by your train program (with a DCC extended command) or by a route. A
+3-lamp signal. Which aspect it shows is set by your train program (with a DCC extended command) or by an action. A
 normal turnout command shows red (curved) or green (straight).
 
 At the top you choose the colours of the lamps. They are only used in the program, so you can see what you are
@@ -354,7 +354,7 @@ doing. A lamp can also flash; you set the speed in blinks per second (Hz).
 
 The **Aspect numbers** button opens a small window. Choose for each lamp: on, off, flashing or flashing in counter
 phase. The window shows the DCC extended number for that aspect: lamp A = 1, B = 2, C = 4, D = 8, added up
-(flashing: 16, 32, 64, 128). Put that number in your train program or in a route.
+(flashing: 16, 32, 64, 128). Put that number in your train program or in an action.
 
 ![](./images/4-aspect-signal.png)
 
@@ -374,7 +374,7 @@ that has to move... except the trains themselves.
 - The **speed** is set in ms per degree; the total time of a move is shown next to it. Higher = slower.
 - Position 0 may be larger than position 1: the servo then simply turns the other way.
 - A servo also listens to DCC extended commands: then it goes straight to the angle you send (10°–170°). You can
-  also do this in a route.
+  also do this in an action.
 - **Follows a detector (semaphore arm)** (Expert level): the servo follows a sensor input. See
   [Block signals](#block-signals).
 - **Bounce** (Expert level): tick *Bounces at position 0* and / or *at position 1*. When the servo reaches that
@@ -408,14 +408,14 @@ The new positions are stored at once. Connect the program later and it reads the
 
 For a simple decoder, for example eight coil turnouts or servos with one address each, the board can learn its
 addresses from your command station. Switch it on in the board settings: **Learn the DCC address with the config
-button**. It is off by default; leave it off when the board has routes on DCC addresses or other complex things.
+button**. It is off by default; leave it off when the board has actions on DCC addresses or other complex things.
 
 - The inputs that take part are the **toggle** and **absolute** inputs that have a DCC address. An input without a
-  DCC address, a route, a sensor or a follow input is skipped. An input that starts without a DCC address stays
+  DCC address, an action, a sensor or a follow input is skipped. An input that starts without a DCC address stays
   without one.
 - The addresses are **consecutive, in input order**: the first input that takes part has the address you learn, the
   next one that address + 1, and so on. In the program you only type the first address; the others follow.
-- With this option on, a route cannot have a DCC address. A button still starts it.
+- With this option on, an action cannot have a DCC address. A button still starts it.
 
 To learn: **press the config button twice** (short, not in config mode). The LED flashes twice a second. Now send
 any turnout command from your command station: that address is the first one. The LED blinks three times. If
@@ -432,7 +432,7 @@ sets the speed of a motor.
 
 ![](./images/PWM.png)
 
-- You set the level (0–255) with DCC extended commands, a route, custom values, or a **knob or joystick** (a
+- You set the level (0–255) with DCC extended commands, an action, custom values, or a **knob or joystick** (a
   *follow* input, see [Follow](#follow-a-knob-or-a-joystick)).
 - The **fade time** is the time a change from 0 to 255 takes, so a light changes slowly and a motor speeds up and
   slows down gently.
@@ -465,7 +465,7 @@ Plays MP3 files (a bell, an announcement, a whistle) with a **DFPlayer Mini** MP
 **In the program:** add one output of type **Sound effect**. It has no settings: whatever starts the sound
 chooses the track:
 
-- a **route step** with the track number;
+- an **action step** with the track number;
 - a **Direct control** input with **Custom values** (for example off = stop, on = track 3). These are ticked by
   themselves when you connect an input to a sound output;
 - a **DCC extended** command with the track number.
@@ -509,7 +509,7 @@ Every input has a **function**:
 | Function | What it does |
 |---|---|
 | **Direct control** | drives one output: one button for one turnout |
-| **Route** | does several things one after another: one button for "track 3 into the station" |
+| **Action** | does several things one after another: one button for "track 3 into the station" |
 | **Sensor (occupancy)** | switches nothing itself; block signals and semaphore arms read it |
 | **Not in use** | does nothing |
 
@@ -523,9 +523,9 @@ program and still have buttons on the panel.
 **DCC address:** tick the box and type the accessory address you use on your throttle or in your computer
 program. When the command station switches that address, the input reacts.
 
-- A command station sends every command a few times. A toggle input and a route take the first one and ignore the
+- A command station sends every command a few times. A toggle input and an action take the first one and ignore the
   same address for half a second.
-- Two inputs with the same address both react. That can be on purpose (two routes on one address), but usually
+- Two inputs with the same address both react. That can be on purpose (two actions on one address), but usually
   it is a typo.
 
 **Pin:** one wire of the button to the TTL pin, the other to GND. No resistor needed: the board has a pull-up on
@@ -556,7 +556,7 @@ A push button and DCC on the same input: **Toggle**.
 ## Custom values
 
 Normally an input switches its output to curved / off (0) or straight / on (1). With **Custom values** each of the
-two states sends its own value instead, like a route step:
+two states sends its own value instead, like an action step:
 
 | Output | Custom value |
 |---|---|
@@ -566,7 +566,7 @@ two states sends its own value instead, like a route step:
 | Sound effect | a track; stop (0) stops playing |
 | Other outputs | curved or straight per state, for example the other way round |
 
-The two values take two steps of the board's route memory. DCC extended commands still send their own value.
+The two values take two steps of the board's action memory. DCC extended commands still send their own value.
 
 ## Analog inputs
 
@@ -647,24 +647,24 @@ and semaphore servos read it, so they know what to do. Apart from the trigger th
 
 ---
 
-# 5. Routes and sequences
+# 5. Actions
 
-One of the best features of this board: set a complete route or a sequence, each step with its own value and, if
+One of the best features of this board: set an action, a series of steps, each step with its own value and, if
 you want, its own wait time.
 
 This lets you make a small program that does anything:
 
 - A level crossing started by a DCC command.
-- Routes for turnouts: choose a track with a DCC command or a button, and set up to 16 turnouts.
+- Actions for turnouts: choose a track with a DCC command or a button, and set up to 16 turnouts.
 - An animation for a crane with servos.
 - An LED strip with day and night.
 - Lights in houses that go on and off one by one.
 
-## Making a route
+## Making an action
 
 ![](./images/routes_explained.png)
 
-1. Set the **Function** of the input to **Route**.
+1. Set the **Function** of the input to **Action**.
 2. Draw lines from the input to the outputs you want: each line is a step. Or choose an output in the first line
    and click **+ Add step** for the next one.
 3. Set the **value** of each step:
@@ -674,55 +674,55 @@ This lets you make a small program that does anything:
    - PWM: a level 0–255;
    - sound: a track number (0 = stop);
    - board link: an address with curved, straight or a value.
-4. Set the **wait time** after each step. Without *Own wait time per route step* every step waits the board's
+4. Set the **wait time** after each step. Without *Own wait time per action step* every step waits the board's
    fixed time (0.3 s by default).
 5. Use ▲ ▼ to change the order and the bin to delete a step. For turnouts the order hardly matters, but for a
    level crossing the order and timing matter a lot.
 
-Up to **16 steps** per route. The same output may appear more than once, for example a servo that first goes to
+Up to **16 steps** per action. The same output may appear more than once, for example a servo that first goes to
 45° and then to 135°.
 
 ![](./images/route-aspect.png)
 
-## When does a route start?
+## When does an action start?
 
 - When the button on the input's pin is **pressed** (not when you let go). A switch starts it when you switch it
   on.
-- On a DCC command for the input's address. **Route starts on** chooses which command: *any command*, *straight
-  only* or *curved only*. So two routes can share one address: a level crossing on address 50 closes on
+- On a DCC command for the input's address. **Action starts on** chooses which command: *any command*, *straight
+  only* or *curved only*. So two actions can share one address: a level crossing on address 50 closes on
   *straight* and opens on *curved*.
 
-**A route always finishes.** Once it has started, it runs to its last step. Triggering it again while it runs
-does nothing (a repeating route: see below).
+**An action always finishes.** Once it has started, it runs to its last step. Triggering it again while it runs
+does nothing (a repeating action: see below).
 
-## Repeating a route
+## Repeating an action
 
-Tick **Repeat: start again after the last step** under the steps. After the last step and its wait time the route
+Tick **Repeat: start again after the last step** under the steps. After the last step and its wait time the action
 starts again from the first step, over and over: a day that runs by itself, a crane that keeps working, a church
 bell every quarter of an hour.
 
 - **The pause between two rounds** is the wait time of the last step. To set it, switch on *Own wait time per
-  route step* in **Board settings**.
-- **Stopping:** trigger the route again (the button, the DCC command). It **finishes the round it is in** and then
+  action step* in **Board settings**.
+- **Stopping:** trigger the action again (the button, the DCC command). It **finishes the round it is in** and then
   stops, so your outputs always end the way the last step leaves them. Trigger it once more before the end and it
   goes on after all.
 - A switch starts it when you switch it on; switching it off does nothing. Switch it off and on again to stop it.
-- With **Route interlocking: On** a running route blocks all other routes, and a repeating route keeps running.
-  Use *Automatic* or *Off* when you have repeating routes.
+- With **Action interlocking: On** a running action blocks all other actions, and a repeating action keeps running.
+  Use *Automatic* or *Off* when you have repeating actions.
 
 ## Interlocking
 
-What if you start a route while another one is still running? You choose that in **Board settings → Route
+What if you start an action while another one is still running? You choose that in **Board settings → Action
 interlocking**:
 
-- **Off**: both routes run at the same time. Fast on a large yard, but if two routes use the same turnout, you
+- **Off**: both actions run at the same time. Fast on a large yard, but if two actions use the same turnout, you
   get a mess.
-- **On**: one route at a time; the second one is ignored.
-- **Automatic**: routes with turnouts run one at a time, routes with only lights may run together.
+- **On**: one action at a time; the second one is ignored.
+- **Automatic**: actions with turnouts run one at a time, actions with only lights may run together.
 
-## Routes on other boards
+## Actions on other boards
 
-A route can also set turnouts and signals on other boards that are linked to this one. Not only straight or
+An action can also set turnouts and signals on other boards that are linked to this one. Not only straight or
 curved, but custom values as well: an aspect on a signal of another board, or a 3-position semaphore. See
 [Board link](#board-link-let-boards-work-together).
 
@@ -751,12 +751,12 @@ One board with all the buttons, and the turnouts and signals on other boards? Li
 **The first board (the one that sends)**
 
 1. Add an output of type **Board link (TX)**.
-2. Add an input of type **Route**. Each step to the board link gets:
+2. Add an input of type **Action**. Each step to the board link gets:
    - an **address** (#1–#255), and
    - **Curved**, **Straight**, or **Value** (0–255: a signal aspect, a servo angle, a PWM value, a sound track).
 3. The **wait time** of each step is also the time between the commands. So the turnouts move one by one.
 
-**Own address:** give the board link output an address, and you can also use it without a route. A direct control
+**Own address:** give the board link output an address, and you can also use it without an action. A direct control
 input then sends straight or curved to that address. One button, one turnout on another board.
 
 **The other boards (the ones that receive)**
@@ -791,7 +791,7 @@ connected these two pins belong to the USB connection.
 
 ![](./images/blockSignals_explained.png)
 
-A **Block signal** output sets its own aspect from track occupancy, without DCC or a route. You choose:
+A **Block signal** output sets its own aspect from track occupancy, without DCC or an action. You choose:
 
 - **Own block:** the detector input of the block behind the signal;
 - **Next block:** the detector input of the block after that, or *none*;
@@ -799,7 +799,7 @@ A **Block signal** output sets its own aspect from track occupancy, without DCC 
   *both free*.
 
 The board looks at the detectors every 50 ms, so the signals are right again straight after power-up. Inputs,
-routes and DCC cannot set a block signal.
+actions and DCC cannot set a block signal.
 
 | Signal | Own block | Next block | Occupied | Next occupied | Free |
 |---|---|---|---|---|---|
@@ -829,16 +829,16 @@ common + or a common −. See the [board guide](Board.md#add-on-boards).
 |---|---|
 | Outputs | 16 |
 | Inputs | 16 |
-| Steps per route | 16 |
-| Route steps on the board in total | about 250 (fixed wait time) or about 150 (own wait time per step) |
+| Steps per action | 16 |
+| Action steps on the board in total | about 250 (fixed wait time) or about 150 (own wait time per step) |
 | Wait time per step | 0.1 s to about 27 minutes (own wait time per step) |
-| Servo angle in a route or DCC command | 10°–170° |
+| Servo angle in an action or DCC command | 10°–170° |
 | Board name | 16 letters |
 | Boards on one board link | 1 sending + up to 16 |
 | Board link addresses | 1–255 |
 | Current from one pin | 20 mA (an LED, a servo signal, a relay module input) |
 
-Custom values of an input take two steps of the route memory.
+Custom values of an input take two steps of the action memory.
 
 ---
 
@@ -856,8 +856,8 @@ Custom values of an input take two steps of the route memory.
 | A relay module switches the wrong way round | Frog relays: tick **Relays switch on LOW**. A plain relay: set the module's H / L jumper to **H**. |
 | LEDs on the IO-Core Basic are dim or the board restarts | Too many LEDs on at the same time: see the [board guide](Board.md#the-pin-header). |
 | No sound | Sound only plays without the PC connected. Check the folder and file names (`MP3/0001.mp3`), the speaker on **SPK**, and on a bare Nano the 1 kΩ resistor. |
-| A repeating route does not stop at once | That is on purpose: it finishes its round first. |
-| A second route does nothing | Route interlocking is *On* or *Automatic* and another route is still running. |
+| A repeating action does not stop at once | That is on purpose: it finishes its round first. |
+| A second action does nothing | Action interlocking is *On* or *Automatic* and another action is still running. |
 | The joystick is in the middle, but the motor creeps | Make the dead zone larger, or use a 1–2 kΩ knob (see *Follow*). |
 | A button on a resistor ladder triggers the wrong input | Use the live reading and **Use this value** for every button; keep at least ~40 between the values. |
 | The board link does nothing | It only works without a PC connected. Check the two wires LINK OUT → LINK IN of the next board (either way round, no common GND needed), the DCC addresses on the receiving board, and that no Bluetooth module is in the socket. |
@@ -877,10 +877,10 @@ Custom values of an input take two steps of the route memory.
 | **DFPlayer** | the small MP3 player that plays the sounds |
 | **Electrofrog / unifrog** | live-frog turnouts that need two or one relay for the frog |
 | **Firmware** | the program that runs on the board |
-| **Interlocking** | only one route at a time (or one turnout route at a time) |
+| **Interlocking** | only one action at a time (or one turnout action at a time) |
 | **OUT / VCC (+)** | the amplified output terminals of the Power-Core and their + |
 | **Preset** | a ready-made configuration you can apply in one click |
 | **PWM** | switching very fast to make a lamp dim or a motor slower |
-| **Route** | a list of steps the board does one after another |
+| **Action** | a list of steps the board does one after another |
 | **Toggle** | every press switches the output over |
 | **TTL** | the signal pin of a port on the pin header, 0 V or 5 V |

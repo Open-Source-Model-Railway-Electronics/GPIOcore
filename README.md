@@ -15,10 +15,10 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 - **Turnouts:** servos with adjustable speed, coil turnouts, stall motors, and frog relays so locos never stall.
 - **Lights:** on/off, blinking, level crossing lights, fireplace, TL tube, welder, photographer's flash,
   rotating beacons, police lights, and slow fading for day and night.
-- **Signals:** up to four lamps, any aspect, set by DCC or a route. Automatic **block signals** that set themselves
+- **Signals:** up to four lamps, any aspect, set by DCC or an action. Automatic **block signals** that set themselves
   from track occupancy.
-- **Routes:** one button or one DCC command does up to 16 things one after another. A station entry, a level
-  crossing, a crane. A route can also repeat by itself: a day that runs on its own.
+- **Actions:** one button or one DCC command does up to 16 things one after another. A station entry, a level
+  crossing, a crane. An action can also repeat by itself: a day that runs on its own.
 - **Sound:** plays MP3 files (bell, announcement, whistle) with a DFPlayer Mini. 15 free sounds included.
 - **Sensors:** light sensors, reed switches, or many buttons on one analog pin.
 - **Knobs and joysticks:** a potentiometer drives a motor (through an H-bridge), a lamp or a servo in
@@ -44,7 +44,7 @@ No board yet? Everything works offline and in the simulator.
 | | |
 |---|---|
 | **[IOcore boards](docs/Board.md)** | IO-Core Basic, Power-Core, Core Power Shield, Button Addon, NX board: which one you need, what to connect where, power, safety |
-| **[Manual](docs/Manual.md)** | The program, all outputs and inputs, routes, board link, block signals |
+| **[Manual](docs/Manual.md)** | The program, all outputs and inputs, actions, board link, block signals |
 | **[Examples](docs/examples.md)** | 23 ready-made examples for the IO-Core Basic and the Power-Core, and step-by-step recipes |
 | **[Wiring diagrams](docs/wiring/README.md)** | Wiring diagrams for every board, and the draw.io library to draw your own |
 | **[NX-Editor](https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/)** | Draw an NX control panel and its routes, online, and write them to the board over USB |

@@ -449,12 +449,12 @@ void MainWindow::buildUi()
                                                                      Ui::outputDisplayName(m_edit.outputs[out], out)), 3000);
             break;
         case ConnectResult::RouteFull:
-            statusBar()->showMessage(tr("The route of %1 already has %2 steps (maximum)")
+            statusBar()->showMessage(tr("The action of %1 already has %2 steps (maximum)")
                                          .arg(Ui::inputDisplayName(m_edit.inputs[in], in),
                                               QString::number(routeLimits().maxSteps)), 4000);
             break;
         case ConnectResult::PoolFull:
-            statusBar()->showMessage(tr("The board has no room for more route steps (%1 in total)")
+            statusBar()->showMessage(tr("The board has no room for more action steps (%1 in total)")
                                          .arg(routeLimits().pool), 4000);
             break;
         case ConnectResult::NotConnectable:
@@ -830,7 +830,7 @@ void MainWindow::buildToolbar()
     // user level: decides what is offered, never changes the configuration
     auto *levels = new QActionGroup(view);
     levels->setExclusive(true);
-    const QString levelTips[3] = { tr("Servos, lights and turnout coils; buttons, DCC addresses and simple routes"),
+    const QString levelTips[3] = { tr("Servos, lights and turnout coils; buttons, DCC addresses and simple actions"),
                                    tr("Also light effects, signals, PWM, sound, frog relays, analog inputs and custom values"),
                                    tr("Also automatic block signals, sensor inputs and semaphore arms") };
     for (int l = Ui::Beginner; l <= Ui::Expert; ++l)
@@ -1302,7 +1302,7 @@ void MainWindow::applyPreset()
     if (path.isEmpty())
         return;
     QMessageBox box(QMessageBox::Question, windowTitle(),
-                    tr("Apply preset \"%1\"?\n\nThis replaces all outputs and inputs (and their routes).").arg(name),
+                    tr("Apply preset \"%1\"?\n\nThis replaces all outputs and inputs (and their actions).").arg(name),
                     QMessageBox::Yes | QMessageBox::No, this);
     auto *clear = new QCheckBox(tr("Also clear the names of inputs and outputs (recommended)"));
     clear->setChecked(true);
@@ -1540,7 +1540,7 @@ static QVector<QCheckBox *> sectionBoxes(QFormLayout *form, int outputs, int inp
     const QVector<QCheckBox *> boxes {
         new QCheckBox(QCoreApplication::translate("MainWindow", "Outputs (%1 in use)").arg(outputs)),
         new QCheckBox(QCoreApplication::translate("MainWindow", "Inputs (%1 in use)").arg(inputs)),
-        new QCheckBox(QCoreApplication::translate("MainWindow", "Board settings (type, route timing, interlocking)")),
+        new QCheckBox(QCoreApplication::translate("MainWindow", "Board settings (type, action timing, interlocking)")),
     };
     const char *const names[3] = { "partOutputs", "partInputs", "partBoard" };
     for (int k = 0; k < 3; ++k)
@@ -1597,7 +1597,7 @@ void MainWindow::exportDialog()
     d.setWindowTitle(tr("Export"));
     auto *form = new QFormLayout(&d);
     auto *intro = new QLabel(tr("Save the items in use of the parts you tick in a board file of their own, with their "
-                                "names, settings and routes, e.g. to make your own example. Import adds them to "
+                                "names, settings and actions, e.g. to make your own example. Import adds them to "
                                 "another board."));
     intro->setWordWrap(true);
     form->addRow(intro);
@@ -2078,15 +2078,15 @@ QStringList MainWindow::inputWarnings(int i) const
         {
             const int o = c.route[s].output;
             if (m_edit.outputs[o].type == OutputNotInUse)
-                w << tr("Route step %1 sets %2, which is not in use.").arg(QString::number(s + 1),
+                w << tr("Action step %1 sets %2, which is not in use.").arg(QString::number(s + 1),
                                                                           Ui::outputDisplayName(m_edit.outputs[o], o));
             if (m_edit.outputs[o].type == BlockSignal)
-                w << tr("Route step %1 sets %2, a block signal: it ignores the step.").arg(QString::number(s + 1),
+                w << tr("Action step %1 sets %2, a block signal: it ignores the step.").arg(QString::number(s + 1),
                                                                                           Ui::outputDisplayName(m_edit.outputs[o], o));
         }
         const RouteLimits l = routeLimits();
         if (totalRouteSteps(m_edit) > l.pool)
-            w << tr("All routes together use %1 steps; the board has room for %2.").arg(totalRouteSteps(m_edit)).arg(l.pool);
+            w << tr("All actions together use %1 steps; the board has room for %2.").arg(totalRouteSteps(m_edit)).arg(l.pool);
     }
     if (info.usesOutput && m_edit.outputs[c.outputId].type == OutputNotInUse)
         w << tr("%1 is not in use.").arg(Ui::outputDisplayName(m_edit.outputs[c.outputId], c.outputId));
@@ -2651,9 +2651,9 @@ void MainWindow::editBoardSettings()
     auto *type = new QComboBox;
     for (int t = 0; t < BoardTypeCount; ++t) type->addItem(boardTypeName(quint8(t)), t);
     type->setCurrentIndex(type->findData(int(m_edit.board.type)));
-    auto *timing = new QCheckBox(tr("Own wait time per route step"));
+    auto *timing = new QCheckBox(tr("Own wait time per action step"));
     timing->setChecked(m_edit.board.timing);
-    timing->setToolTip(tr("Off: every step waits the same time and routes need half the memory"));
+    timing->setToolTip(tr("Off: every step waits the same time and actions need half the memory"));
     auto *delay = new QDoubleSpinBox;
     delay->setRange(0.0, 25.5);
     delay->setSingleStep(0.1);
@@ -2661,9 +2661,9 @@ void MainWindow::editBoardSettings()
     delay->setSuffix(tr(" s"));
     delay->setValue(m_edit.board.delay / 10.0);
     auto *interlock = new QComboBox;
-    interlock->addItem(tr("Off — routes may run at the same time"));
-    interlock->addItem(tr("On — one route at a time"));
-    interlock->addItem(tr("Automatic — turnout routes one at a time, lights in parallel"));
+    interlock->addItem(tr("Off — actions may run at the same time"));
+    interlock->addItem(tr("On — one action at a time"));
+    interlock->addItem(tr("Automatic — turnout actions one at a time, lights in parallel"));
     interlock->setCurrentIndex(m_edit.board.interlock);
     auto *blink = new QDoubleSpinBox;                 // all block signals of this board blink alike
     blink->setRange(0.25, 3.75);
@@ -2677,7 +2677,7 @@ void MainWindow::editBoardSettings()
     form->addRow(tr("Board type"), type);
     form->addRow(QString(), timing);
     form->addRow(tr("Wait time per step"), delay);
-    form->addRow(tr("Route interlocking"), interlock);
+    form->addRow(tr("Action interlocking"), interlock);
     form->addRow(tr("Block signals flash at"), blink);
     auto *serialIo = new QCheckBox(tr("D0 / D1 as inputs and outputs (no board link)"));
     serialIo->setObjectName(QStringLiteral("serialPinsAsIO"));
@@ -2690,7 +2690,7 @@ void MainWindow::editBoardSettings()
     learn->setChecked(m_edit.board.learnAddress);
     learn->setToolTip(tr("For a simple decoder: press the config button twice, then send any turnout command from "
                          "your command station. That address goes to the first input with a DCC address, the next "
-                         "inputs get the next addresses. Routes cannot have a DCC address then."));
+                         "inputs get the next addresses. Actions cannot have a DCC address then."));
     form->addRow(QString(), learn);
     if (isPortBoard(boardOptions().type))    // no D0/D1 on its terminals
         serialIo->hide();
@@ -2733,8 +2733,8 @@ void MainWindow::editBoardSettings()
         const int routes = dropRouteAddresses(probe);
         if (routes > 0
             && QMessageBox::question(this, windowTitle(),
-                   tr("%n route(s) start on a DCC address. With learned addresses a route has no DCC address: "
-                      "remove it from them? (A button still starts the route.)", nullptr, routes))
+                   tr("%n action(s) start on a DCC address. With learned addresses an action has no DCC address: "
+                      "remove it from them? (A button still starts the action.)", nullptr, routes))
                    != QMessageBox::Yes)
             b.learnAddress = false;
         else

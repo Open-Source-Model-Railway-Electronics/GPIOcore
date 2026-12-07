@@ -1,7 +1,7 @@
 # IOcore examples: what you can build with it
 
 Ready-made ideas, from simple to clever. Each example says **what you need**, **how to wire it** and
-**what to set in the IOcore program**. Words like *input*, *output* and *route* are explained in the
+**what to set in the IOcore program**. Words like *input*, *output* and *action* are explained in the
 [manual](Manual.md); where the wires go on the board is in the [board guide](Board.md).
 
 Quick reminder:
@@ -9,7 +9,7 @@ Quick reminder:
 - An **output** is something the board switches: a servo, a lamp, a turnout coil, a sound.
 - An **input** is something that tells the board to act: a push button, a switch, a sensor, or a DCC
   address from your command station.
-- A **route** is a list of steps the board does one after another, with a wait time after each step.
+- An **action** is a list of steps the board does one after another, with a wait time after each step.
   Think of it as a little script.
 
 > **No DCC? No problem.** Every example works with only buttons and sensors. DCC is optional.
@@ -24,7 +24,7 @@ Quick reminder:
   [3. Coil decoder](#3-coil-decoder) ·
   [4. Coils with frog relays](#4-coils-with-frog-relays) ·
   [5. Stall motors](#5-stall-motors-mtb-mp1-and-similar) ·
-  [6. A route of turnouts](#6-set-a-whole-route-of-turnouts-with-one-button) ·
+  [6. Several turnouts with one button](#6-throw-several-turnouts-with-one-button) ·
   [7. Many buttons on one pin](#7-many-buttons-on-one-pin-resistor-ladder) ·
   [8. Water crane](#8-water-crane-a-train-arrives-the-crane-swings-out-and-back) ·
   [9. Engine shed doors](#9-engine-shed-doors-that-open-and-close-by-themselves) ·
@@ -70,12 +70,12 @@ do. Pins are called P1–P18, like on the board.
 | `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 | IO-Core Basic | [servos][B-srv], [LEDs][B-led] |
 | `level-crossing-be` | Belgium: a white light flashes while open; closing: red lights in turn, bell, barriers | 53 | IO-Core Basic | [servos][B-srv], [LEDs][B-led] |
 | `joystick-motor-servo` | A joystick: P17 drives a motor through a motor driver (forward on P1, reverse on P9), P18 a crane servo | – | IO-Core Basic | [recipe 19](#19-a-joystick-drives-a-motor-and-a-crane) |
-| `ladder-16-routes-a6-a7` | 16 routes from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [Button Addons][B-btn] |
-| `controller-board-link` | A controller for linked boards: the same 16 ladder routes, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [Button Addons][B-btn] |
+| `ladder-16-routes-a6-a7` | 16 actions from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [Button Addons][B-btn] |
+| `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [Button Addons][B-btn] |
 | `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
-| `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two routes | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
+| `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
 
 [B-srv]: wiring/io-core-basic/servos-16.png
 [B-rel]: wiring/io-core-basic/relays-16.png
@@ -219,19 +219,19 @@ so the motor keeps its direction.
 
 ---
 
-## 6. Set a whole route of turnouts with one button
+## 6. Throw several turnouts with one button
 
 **What it does:** you press one button on your control panel (or send one DCC address) and the board throws
 several turnouts one after another, for example "track 3 into the station".
 
 **In the program:**
 
-1. Click an input, set **Function** to **Route**.
+1. Click an input, set **Function** to **Action**.
 2. Add steps: *Out 1 straight*, *Out 2 curved*, *Out 5 curved* …
 3. Set the wait time after each step (0.3 s is fine for servos and keeps the power supply calm).
 
-> Several routes may share turnouts. Under *Board settings* you can choose that only one route at a time may run
-> (**interlocking**), so two routes don't fight over the same turnout.
+> Several actions may share turnouts. Under *Board settings* you can choose that only one action at a time may run
+> (**interlocking**), so two actions don't fight over the same turnout.
 
 ---
 
@@ -258,7 +258,7 @@ No button pressed: the pin reads about 1023. Each button pulls it down to its ow
 
 1. **Read as:** *Analog – at a value (resistor ladder)*, **Analog pin:** P17 (all buttons of this ladder).
 2. Press the real button and look at **Live reading**, for example "Now: 93". Click **Use this value**.
-3. Choose what the button does: **Direct control** (Toggle or Absolute) of an output, or a **Route**.
+3. Choose what the button does: **Direct control** (Toggle or Absolute) of an output, or an **Action**.
 
 The board accepts the value ±10, so the values of two buttons must be at least about 40 apart. Resistors and
 wires make every ladder a little different: **always use the live reading**, not a calculator.
@@ -277,9 +277,9 @@ detector).
 
 **In the program:**
 
-1. *Board settings…* → tick **Own wait time per route step** (otherwise every step waits the same time).
+1. *Board settings…* → tick **Own wait time per action step** (otherwise every step waits the same time).
 2. Output: **Servo** for the crane arm. Straight = parked, curved = over the tender.
-3. An input on the sensor's pin, **Function: Route**, with these steps:
+3. An input on the sensor's pin, **Function: Action**, with these steps:
 
 | Step | Output | Value | Wait after |
 |---|---|---|---|
@@ -308,7 +308,7 @@ close.
 Absolute means: the door follows the sensor. Sensor covered → door opens, sensor free → door closes. Give the
 right door a slightly different threshold if you want the doors to move one after the other.
 
-> With DCC instead of a sensor: two route inputs on the same DCC address. One with **Route starts on: straight
+> With DCC instead of a sensor: two action inputs on the same DCC address. One with **Action starts on: straight
 > only** (close both doors), one with **curved only** (open both doors).
 
 ---
@@ -319,7 +319,7 @@ right door a slightly different threshold if you want the doors to move one afte
 
 **You need:** two or three servos (turn, boom up/down, hook).
 
-**In the program:** one **Route** (from a button or a DCC address) with steps that set **angles** directly (the
+**In the program:** one **Action** (from a button or a DCC address) with steps that set **angles** directly (the
 value of a step can be an angle instead of straight / curved):
 
 | Step | Output | Value | Wait after |
@@ -382,7 +382,7 @@ example 13), and two track sensors: one before and one after the crossing.
 
 **Inputs:**
 
-Sensor before the crossing → **Route** "close":
+Sensor before the crossing → **Action** "close":
 
 | Step | Output | Value | Wait after |
 |---|---|---|---|
@@ -391,7 +391,7 @@ Sensor before the crossing → **Route** "close":
 | 3 | Barrier left | curved (down) | 0.5 s |
 | 4 | Barrier right | curved (down) | 0 s |
 
-Sensor after the crossing → **Route** "open":
+Sensor after the crossing → **Action** "open":
 
 | Step | Output | Value | Wait after |
 |---|---|---|---|
@@ -419,7 +419,7 @@ the track; the order in which you copy them does not matter. MP3 only. IOcore co
 
 **In the program:** one output of type **Sound effect**. Then choose the track where you start it:
 
-- a **route step** with the track number (0 = stop);
+- an **action step** with the track number (0 = stop);
 - a **Direct control** input (Toggle or Absolute) with **Custom values**, for example *off = stop*, *on = track
   3* (ticked by themselves when the input is linked to a sound output);
 - a **DCC extended** command with the track number.
@@ -431,7 +431,7 @@ the track; the order in which you copy them does not matter. MP3 only. IOcore co
 
 ## 14. Light effects
 
-Every output can be a little light show, controlled like any other output (button, DCC or route):
+Every output can be a little light show, controlled like any other output (button, DCC or action):
 
 | Type | Looks like | Pins |
 |---|---|---|
@@ -460,7 +460,7 @@ PWM pins on the IOcore board: **P1, P3, P4, P7, P8, P9**.
 pin.
 
 **In the program:** output type **4-aspect signal**, lamps on pins A–D. The command station sends the aspect with
-**DCC extended**, or a route step sets it (click the aspect picker next to the value and tick the lamps). Lamps
+**DCC extended**, or an action step sets it (click the aspect picker next to the value and tick the lamps). Lamps
 can also flash; set the blink rate once per signal.
 
 ---
@@ -483,7 +483,7 @@ P9. On a bare Nano you need a MOSFET module per strip.
    60 s. A half change takes half that time.
 2. An input (a switch, a button or a DCC address) with **Direct control** and **Custom values**: *Off / curved* =
    0, *On / straight* = 255. Every change now fades instead of jumping.
-3. For a real evening, use a **route** that sets several outputs to different brightnesses with wait times in
+3. For a real evening, use an **action** that sets several outputs to different brightnesses with wait times in
    between:
 
 | Step | Output | Value | Wait after |
@@ -492,7 +492,7 @@ P9. On a bare Nano you need a MOSFET module per strip.
 | 2 | Street lights | PWM 255 | 20 s |
 | 3 | Daylight | PWM 0 (night) | 0 s |
 
-A second route does the morning the other way round. With a light sensor (example 11) the room light can even
+A second action does the morning the other way round. With a light sensor (example 11) the room light can even
 start the evening by itself. The example file `day-night-rgbw` does all this with an RGBW strip on a Power-Core. For sound with it, add
 an IO-Core Basic on the board link.
 
@@ -573,9 +573,9 @@ crickets), and a button.
 
 **In the program:**
 
-1. **Board settings:** switch on *Own wait time per route step*.
+1. **Board settings:** switch on *Own wait time per action step*.
 2. A **PWM** output for the strip, fade time 60 s; a **Sound effect** output.
-3. An input with function **Route**, started by the button, with the steps:
+3. An input with function **Action**, started by the button, with the steps:
    - strip → 120 (dawn), sound → track 7, wait 2 min;
    - strip → 255 (day), wait 10 min;
    - strip → 80 (evening), wait 2 min;
@@ -601,9 +601,9 @@ the driver from VCC (+), GND of the driver to GND. The detectors on two other TT
 
 1. Two **PWM** outputs on P1 and P9, fade time 3 s (that is the braking and speeding up), **H-bridge pair** with
    each other.
-2. Detector at end A, function **Route**: forward → 0 (the train brakes), wait 20 s, reverse → 150.
-3. Detector at end B, function **Route**: reverse → 0, wait 20 s, forward → 150.
-4. To start: a button with a route forward → 150.
+2. Detector at end A, function **Action**: forward → 0 (the train brakes), wait 20 s, reverse → 150.
+3. Detector at end B, function **Action**: reverse → 0, wait 20 s, forward → 150.
+4. To start: a button with an action forward → 150.
 
 The H-bridge pair makes sure the train always stops before it changes direction.
 
