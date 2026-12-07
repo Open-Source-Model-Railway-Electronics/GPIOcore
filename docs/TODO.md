@@ -77,7 +77,8 @@ P17 (A6).
 - [ ] **Parked: thunder effect**: maybe a sequence / route can do it, try that first.
 - Decided against (2026-12-07): lamps active low in software (solved in the settings / hardware), random on / off
   (needs min and max parameters), a timed step between two aspects (P-signal yellow), soft PWM, fading and a maximum
-  brightness per lamp, the trip option.
+  brightness per lamp.
+- [ ] Parked: trip option.
 
 ## Program (GUI)
 
