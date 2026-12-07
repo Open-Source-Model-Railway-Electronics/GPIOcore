@@ -51,7 +51,7 @@ checksum : XOR of command and all payload bytes</code></pre>
 <tr><td><code>2E</code> SET_OUTPUT_DATA</td><td>↔</td><td><code>index pinA pinB pinC pinD relayA relayB relayC type state data[4]</code> (14 B), see §2.1</td></tr>
 <tr><td><code>21</code> GET_OUTPUT_DATA</td><td>→</td><td><code>index</code> → reply <code>2E</code></td></tr>
 <tr><td><code>50</code> REQ_VERSION</td><td>→</td><td>– → reply <code>5n</code> + version text (<code>src/version.h</code>, now <code>v0.0.0</code>)</td></tr>
-<tr><td><code>32</code> SET_INPUT_STATE</td><td>→</td><td><code>index direction</code> — acts as if a DCC command for the address of this input arrives (toggle, absolute, route). For testing and simulation</td></tr>
+<tr><td><code>32</code> SET_INPUT_STATE</td><td>→</td><td><code>index direction</code> — acts as if a DCC command for the address of this input arrives (toggle, absolute, route); direction 2 = a press of the button of a toggle input (it switches over). For testing and simulation</td></tr>
 <tr><td><code>31</code> GET_INPUT_STATE</td><td>→</td><td><code>index</code> — <b>reserved</b>, only <code>ACK</code></td></tr>
 <tr><td><code>42</code> SET_OUTPUT_STATE</td><td>→</td><td><code>index state</code> — <b>reserved</b>, only <code>ACK</code></td></tr>
 <tr><td><code>33</code> DCC_EXT</td><td>→</td><td><code>addrH addrL value</code> — acts as if a DCC extended accessory packet (signal aspect) for that address arrives. Only direct inputs respond</td></tr>
@@ -132,7 +132,8 @@ checksum : XOR of command and all payload bytes</code></pre>
 <p>The firmware reads every 50 ms and counts a change only after two equal readings. "Pressed" works exactly like a button to GND (LOW): toggle switches when pressed, absolute follows (pressed = 0), all three route types start when pressed. The rules of the real pin apply to the channel (A7 = config button, A6 only on the Nano) and an analog code as an output gives <code>NACK 5</code>. Several analog inputs may share one channel (resistor ladder); a digital input or an output on that pin is a conflict.</p>
 <p>Input types:</p>
 <ul><li>
-0 toggle — switches when the button is pressed (falling edge) or on every DCC command;
+0 toggle — switches when the button is pressed (falling edge); a DCC command sets it (direction 1 = on,
+  0 = off), so a button and DCC on one input stay in step;
 </li><li>
 1 absolute — follows the level (closed = 0) or the DCC direction;
 </li><li>

@@ -207,7 +207,7 @@ void DeviceLink::triggerInput(int index, int direction)
 {
     QByteArray p;
     p.append(char(index));
-    p.append(char(direction ? 1 : 0));
+    p.append(char(direction == 2 ? 2 : direction ? 1 : 0));   // 2 = a press of a toggle input's button
     enqueue(Kind::TriggerInput, SET_INPUT_STATE, p, index, timeoutMs);
 }
 

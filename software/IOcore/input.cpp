@@ -56,6 +56,7 @@ void Input::setDccAddress( uint16_t address, uint8_t direction )
 {
     if( address         != eedata.myAddress ) return ;
     if( isFollowInput( eedata.pin )          ) return ;   // the voltage decides
+    uint8_t press = direction == 2 ;                      // SET_INPUT_STATE only: a press of its button
     if( direction       >                 1 ) direction = 1 ;
 
     if( eedata.type == ROUTE_STRAIGHT && direction != 1 ) return ;   // this route only reacts to 'straight'
@@ -70,7 +71,7 @@ void Input::setDccAddress( uint16_t address, uint8_t direction )
     }
 
     if( isRoute( eedata.type ) ) { startRoute() ; return ; }
-    if( eedata.type == MOMENTARY ) state  = direction ;   // DCC sets the state, its button toggles from there
+    if( eedata.type == MOMENTARY ) state  = press ? !state : direction ;   // DCC sets the state, a press toggles
     if( eedata.type == LATCHING  ) state   = direction ;
 
     if( eedata.type == MOMENTARY || eedata.type == LATCHING ) switchOutput() ;

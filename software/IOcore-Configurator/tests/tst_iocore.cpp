@@ -1850,6 +1850,13 @@ private slots:
         QCOMPARE(state(), 1);
         QTRY_COMPARE(int(r.sim->pin(r.sim->output(4).pinA).level), 1);
 
+        QTest::qWait(lockout);
+        r.link->triggerInput(4, 2);                          // the live button of a toggle: a press switches over
+        QTRY_COMPARE(state(), 0);
+        QTest::qWait(lockout);
+        r.link->triggerInput(4, 2);
+        QTRY_COMPARE(state(), 1);
+
         InputConfig route = toggle;                          // a route on the same address: untouched,
         route.type = Route; route.pin = PinNA; route.analog = AnalogNone;   // every command starts it
         route.route = { RouteStep{ 4, 0, false, 0 } };

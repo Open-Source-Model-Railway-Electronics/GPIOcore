@@ -501,7 +501,7 @@ program and still have buttons on the panel.
 program. When the command station switches that address, the input reacts.
 
 - A command station sends every command a few times. A toggle input and a route take the first one and ignore the
-  same address for half a second, so a toggle does not flip back.
+  same address for half a second.
 - Two inputs with the same address both react. That can be on purpose (two routes on one address), but usually
   it is a typo.
 
@@ -520,13 +520,15 @@ Connect an input to an output by drawing a line between them, or choose the outp
 **Controls**. Then choose the **behaviour**:
 
 - **Toggle:** every press switches the output over: straight → curved → straight. Use this for a push button. The
-  output changes when you press, not when you let go. With DCC every command for the address switches it over.
+  output changes when you press, not when you let go. With DCC, the command sets the state ("straight" = on,
+  "curved" = off) and the button switches over from there, so a button and DCC on one input stay in step.
 - **Absolute:** the output follows the input, like a light switch. Use this for a toggle switch, or for DCC: the
   command station says "straight" or "curved" and the output does exactly that. With a switch: contact closed =
   state 0 (curved / off), contact open = state 1 (straight / on). A switch that was moved while the power was off
   is followed at start-up.
 
 Not sure? DCC from a throttle or a computer program: **Absolute**. One push button on a panel: **Toggle**.
+A push button and DCC on the same input: **Toggle**.
 
 ## Custom values
 

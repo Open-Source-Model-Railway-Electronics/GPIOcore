@@ -60,11 +60,8 @@ P17 (A6).
 
 ## Firmware
 
-- [ ] **Docs: toggle input and DCC** (firmware changed 2026-12-06): a toggle input now takes the DCC direction
-      (straight = on, curved = off) instead of toggling on every command; its button still toggles, from that
-      state. Update docs/Manual.md, docs/PROTOCOL.md (+ .html), the GUI texts (gpioconfig.cpp/.h, inputeditor.cpp,
-      the input help in i18n/info/en) and the live test hint (the ◀ / ▶ buttons of a toggle input without a pin
-      are now off / on).
+- [x] **Docs: toggle input and DCC** (2026-12-07): Manual, PROTOCOL (.md + .html), GUI texts and help updated; the
+      live "▶ press" button of a toggle input without a pin sends a press (SET_INPUT_STATE direction 2).
 
 - [ ] **Level crossing** feature (designed, not built): per track two detectors with direction memory, a close
       route and an open route that aborts the close route, a second train closes at once and restarts the sound,

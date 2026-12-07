@@ -132,7 +132,7 @@ bool       decodeOutput(const QByteArray &payload, int &index, OutputConfig &c);
 // Values as in config.h. Pins use INPUT_PULLUP: pressed = LOW = falling edge.
 enum InputType : quint8
 {
-    Momentary,      // "toggle": toggles the output on the falling edge / every DCC command
+    Momentary,      // "toggle": toggles the output on the falling edge; a DCC command sets it (0 / 1)
     Latching,       // "absolute": output follows the input level / DCC direction
     Route,          // route on a button press (falling edge) / any DCC command (0 and 1)
     InputNotInUse,

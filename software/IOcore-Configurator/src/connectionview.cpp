@@ -957,7 +957,8 @@ void ConnectionView::mousePressEvent(QMouseEvent *e)
                         emit sensorRequested(i, true);
                         QTimer::singleShot(150, this, [this, i] { emit sensorRequested(i, false); });
                     }
-                    else                        emit liveTriggerRequested(i, dir);   // no pin: like a DCC command
+                    else                        emit liveTriggerRequested(i, m_board.inputs[i].type == Momentary ? 2 : dir);
+                                                                                    // no pin: a toggle is pressed, others get a DCC command
                     return;
                 }
     }

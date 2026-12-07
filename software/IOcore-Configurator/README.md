@@ -125,7 +125,7 @@ settings stay as they are; without `--demo` / `--port` it takes the picture offl
 `docs/images`.
 
 **Inputs and pins:** the pins are `INPUT_PULLUP`, a button or contact goes to GND (pressed = low).
-*Toggle* switches when pressed, *Absolute* follows the level, a *Route* starts when pressed or on a DCC
+*Toggle* switches when pressed (DCC sets it: straight = on, curved = off), *Absolute* follows the level, a *Route* starts when pressed or on a DCC
 command (any, or straight / curved only).
 
 ## Structure

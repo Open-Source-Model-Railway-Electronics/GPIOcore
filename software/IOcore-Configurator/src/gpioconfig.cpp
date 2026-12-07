@@ -99,7 +99,7 @@ const OutputTypeInfo &outputTypeInfo(const OutputConfig &c)
 static const InputTypeInfo kInputTypes[InputTypeCount + 1] =
 {
     // key          name          addr   output route
-    { "momentary",  QT_TRANSLATE_NOOP("Gpio", "Toggle"),       true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "Each press (falling edge) or DCC command toggles the output.") },
+    { "momentary",  QT_TRANSLATE_NOOP("Gpio", "Toggle"),       true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "Each press (falling edge) toggles the output. A DCC command sets it: straight = on, curved = off.") },
     { "latching",   QT_TRANSLATE_NOOP("Gpio", "Absolute"),     true,  true,  false, QT_TRANSLATE_NOOP("Gpio", "The output follows the input level or the DCC direction.") },
     { "route",      QT_TRANSLATE_NOOP("Gpio", "Route"),        true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Sets up to 16 outputs one after another, each step with its own wait time. Starts when the button is pressed, or on any DCC command for its address (straight and curved).") },
     { "notInUse",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },

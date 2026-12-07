@@ -62,7 +62,7 @@ public:
     void writeRoute(int route, const QVector<Gpio::RouteStep> &steps);
     void servoLive(int output, int angle);   // coalesced: only the latest angle is sent
     void readBoard();                        // boards with board settings only
-    void triggerInput(int index, int direction);   // as if a DCC command for this input arrived
+    void triggerInput(int index, int direction);   // as if a DCC command arrived (0 / 1); 2 = a press of a toggle input
     void readOutputState(int output);              // answered with an outputEvent
     void dccExt(int address, int value);           // as if a DCC extended accessory packet arrived
     void writeBoard(const Gpio::BoardSettings &b);

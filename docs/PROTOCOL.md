@@ -50,7 +50,7 @@ A GET first gets the data reply and then that `ACK`.
 | `2E` SET_OUTPUT_DATA | ↔ | `index pinA pinB pinC pinD relayA relayB relayC type state data[4]` (14 B), see §2.1 |
 | `21` GET_OUTPUT_DATA | → | `index` → reply `2E` |
 | `50` REQ_VERSION | → | – → reply `5n` + version text (`src/version.h`, now `v0.0.0`) |
-| `32` SET_INPUT_STATE | → | `index direction` — acts as if a DCC command for the address of this input arrives (toggle, absolute, route). For testing and simulation |
+| `32` SET_INPUT_STATE | → | `index direction` — acts as if a DCC command for the address of this input arrives (toggle, absolute, route); direction 2 = a press of the button of a toggle input (it switches over). For testing and simulation |
 | `31` GET_INPUT_STATE | → | `index` — **reserved**, only `ACK` |
 | `42` SET_OUTPUT_STATE | → | `index state` — **reserved**, only `ACK` |
 | `33` DCC_EXT | → | `addrH addrL value` — acts as if a DCC extended accessory packet (signal aspect) for that address arrives. Only direct inputs respond |
@@ -192,7 +192,8 @@ output gives `NACK 5`. Several analog inputs may share one channel (resistor lad
 an output on that pin is a conflict.
 
 Input types:
-- 0 toggle — switches when the button is pressed (falling edge) or on every DCC command;
+- 0 toggle — switches when the button is pressed (falling edge); a DCC command sets it (direction 1 = on,
+  0 = off), so a button and DCC on one input stay in step;
 - 1 absolute — follows the level (closed = 0) or the DCC direction;
 - 2 route — starts when the button is pressed (falling edge) or on **every** DCC command for the address,
   direction 0 and 1;
