@@ -67,6 +67,16 @@ P17 (A6).
       route and an open route that aborts the close route, a second train closes at once and restarts the sound,
       servos driven by the crossing do not store their position in EEPROM.
 - [ ] Parked ideas: thunder effect, trip option.
+- [ ] **Soft PWM** (parked 2026-12-07; no per-signal dimming): PWM on any pin from a timer interrupt. If it is built, run
+      it at **about 70 Hz**. With 6-bit steps that is a tick of about 4.5 kHz (8-bit: about 18 kHz); every tick costs
+      CPU time next to DCC decoding (the DCC interrupt must keep priority) and the servo timer, so measure first.
+      Pros: any lamp pin can dim, fade in/out and a maximum brightness per lamp (what ArSigDec has).
+      Cons: flicker on a camera at 70 Hz, CPU load, flash / RAM (flash is 95 % full), no pin can then be used for
+      the DCC input timing without checking jitter.
+- [ ] **ArSigDec / DCCnext gaps** (manuals read 2026-12-07; what IOcore cannot do yet): lamps active low (common +
+      without the Block Addon), a different on and off time for flashing, the Roco / Z21 address offset, random
+      on / off, a timed step between two aspects (the yellow of a Dutch P-signal), fading and a maximum brightness per
+      lamp (soft PWM), a signal library as presets in the program, more than 16 DCC addresses per board.
 
 ## Program (GUI)
 
