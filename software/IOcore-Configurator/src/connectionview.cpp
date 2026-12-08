@@ -623,6 +623,13 @@ static QString inputModeText(const InputConfig &c)
     return inputTypeName(c.type);
 }
 
+// An input in use that has neither a DCC address nor a pin never does anything: its card says so in red
+static bool noTrigger(const InputConfig &c)
+{
+    const bool address = c.address != AddrNone && inputTypeInfo(c.type).usesAddress;
+    return c.type != InputNotInUse && !address && c.pin >= NumPins;
+}
+
 static QString inputSubtitle(const InputConfig &c)
 {
     QStringList parts;
@@ -692,7 +699,7 @@ void ConnectionView::drawInput(QPainter &p, int i)
     drawBadge(p, QRectF(r.right() - 96, r.top() + 6, 84, 17), inputModeText(c),
               idle ? Ui::themed(QColor(0xF1, 0xF5, 0xF9)) : Ui::inputTypeColor(c.type).lighter(185),
               idle ? kMuted : Ui::inputTypeColor(c.type).darker(170));
-    p.setPen(m_inConflict.value(i) ? kRed : kMuted);
+    p.setPen(m_inConflict.value(i) || noTrigger(c) ? kRed : kMuted);
     QString sub = inputSubtitle(c);
     if (m_live && c.isAnalog() && !analogValueInput(i) && m_analogNow.value(c.analogChannel(), -1) >= 0)
     {

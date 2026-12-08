@@ -1225,6 +1225,39 @@ private slots:
         QVERIFY(ied->findChild<QComboBox *>(QStringLiteral("firstStep")));
     }
 
+    void noTriggerIsRed()
+    {
+        // an input in use without a DCC address and without a pin says "no trigger" in red; an unused one does not
+        MainWindow w;
+        ConnectionView *view = startDemo(w);
+        auto *ied = w.findChild<InputEditor *>();
+        auto redPixels = [view](int input) {
+            const QImage img = view->grab().toImage();
+            const QRect r = view->inputRect(input).toRect().adjusted(14, 22, -100, -4);   // the subtitle line
+            int n = 0;
+            for (int y = r.top(); y < r.bottom(); ++y)
+                for (int x = r.left(); x < r.right(); ++x)
+                {
+                    const QColor c = img.pixelColor(x, y);
+                    n += c.red() > 170 && c.green() < 110 && c.blue() < 110;
+                }
+            return n;
+        };
+        InputConfig c = view->board().inputs[6];
+        c.type = Latching; c.address = 7; c.pin = PinNA; c.analog = AnalogNone;
+        emit ied->changed(6, c);
+        QCoreApplication::processEvents();
+        QCOMPARE(redPixels(6), 0);                           // DCC 7: there is a trigger
+        c.address = AddrNone;
+        emit ied->changed(6, c);
+        QCoreApplication::processEvents();
+        QVERIFY(redPixels(6) > 20);                          // "no trigger"
+        c.type = InputNotInUse;
+        emit ied->changed(6, c);
+        QCoreApplication::processEvents();
+        QCOMPARE(redPixels(6), 0);                           // not in use: nothing to warn about
+    }
+
     void namesReplaceNumbers()
     {
         // the user's name replaces "In n" / "Out n" everywhere; without a name the number is shown
