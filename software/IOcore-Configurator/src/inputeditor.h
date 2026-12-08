@@ -138,6 +138,7 @@ private:
     QLabel       *m_routeCount = nullptr;
     QCheckBox    *m_repeat = nullptr;     // the route starts again after its last step
     QGridLayout  *m_stepGrid = nullptr;
+    QLabel       *m_addrHead = nullptr, *m_waitHead = nullptr;   // column heads shown only when a column is
     QPushButton  *m_addStep = nullptr;
     QVector<StepRow> m_rows;
 };

@@ -1225,6 +1225,25 @@ private slots:
         QVERIFY(ied->findChild<QComboBox *>(QStringLiteral("firstStep")));
     }
 
+    void actionStepColumnHeads()
+    {
+        // 'Wait after' only with the board setting 'own wait time per step'; 'Address' only over board link steps
+        MainWindow w;
+        ConnectionView *view = startDemo(w);
+        auto *ied = w.findChild<InputEditor *>();
+        click(view, view->inputRect(6).center());
+        InputConfig c = view->board().inputs[6];
+        c.type = Route; c.route = { RouteStep{ 0, 1, false, 5 } };
+        ied->setTimingEnabled(true);
+        emit ied->changed(6, c);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(visibleLabel(ied, QStringLiteral("Wait after")));
+        QVERIFY(!visibleLabel(ied, QStringLiteral("Address")));      // output 1 is no board link
+        ied->setTimingEnabled(false);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(!visibleLabel(ied, QStringLiteral("Wait after")));
+    }
+
     void noTriggerIsRed()
     {
         // an input in use without a DCC address and without a pin says "no trigger" in red; an unused one does not

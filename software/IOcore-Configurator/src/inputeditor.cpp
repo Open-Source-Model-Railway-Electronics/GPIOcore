@@ -523,12 +523,14 @@ void InputEditor::rebuildSteps()
     }
     m_rows.clear();
 
-    const QString heads[4] = { tr("#"), tr("Output"), tr("Value"), tr("Wait after") };
-    for (int c = 0; c < 4; ++c)
+    const QString heads[5] = { tr("#"), tr("Output"), tr("Value"), tr("Address"), tr("Wait after") };
+    for (int c = 0; c < 5; ++c)
     {
         auto *h = new QLabel(heads[c]);
         h->setObjectName(QStringLiteral("help"));
         m_stepGrid->addWidget(h, 0, c);
+        if (c == 3) m_addrHead = h;                 // only over board link steps
+        if (c == 4) m_waitHead = h;                 // only with 'own wait time per action step'
     }
 
     if (m_cfg.route.isEmpty())
@@ -543,7 +545,7 @@ void InputEditor::rebuildSteps()
         hint->setObjectName(QStringLiteral("help"));
         m_stepGrid->addWidget(number, 1, 0);
         m_stepGrid->addWidget(pick,   1, 1);
-        m_stepGrid->addWidget(hint,   1, 2, 1, 5);
+        m_stepGrid->addWidget(hint,   1, 2, 1, 6);
         connect(pick, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, pick] {
             const int out = pick->currentData().toInt();
             if (m_loading || out < 0) return;
@@ -593,7 +595,6 @@ void InputEditor::rebuildSteps()
         vl->setContentsMargins(0, 0, 0, 0);
         vl->setSpacing(4);
         vl->addWidget(r.mode);
-        vl->addWidget(r.addr);
         vl->addWidget(r.value);
         r.pick = new QToolButton;
         r.pick->setText(QStringLiteral("▾"));
@@ -609,10 +610,11 @@ void InputEditor::rebuildSteps()
         m_stepGrid->addWidget(r.number, row, 0);
         m_stepGrid->addWidget(r.output, row, 1);
         m_stepGrid->addWidget(valueBox, row, 2);
-        m_stepGrid->addWidget(r.wait,   row, 3);
-        m_stepGrid->addWidget(r.up,     row, 4);
-        m_stepGrid->addWidget(r.down,   row, 5);
-        m_stepGrid->addWidget(r.remove, row, 6);
+        m_stepGrid->addWidget(r.addr,   row, 3);
+        m_stepGrid->addWidget(r.wait,   row, 4);
+        m_stepGrid->addWidget(r.up,     row, 5);
+        m_stepGrid->addWidget(r.down,   row, 6);
+        m_stepGrid->addWidget(r.remove, row, 7);
         m_rows.append(r);
 
         auto onEdit = [this] { if (!m_loading) collect(); };
@@ -657,6 +659,11 @@ void InputEditor::updateSteps()
         r.up->setEnabled(i > 0);
         r.down->setEnabled(i + 1 < n);
     }
+    bool anyLink = false;
+    for (const RouteStep &s : m_cfg.route)
+        anyLink |= outputKind(s.output) == StepKind::Link;
+    if (m_waitHead) m_waitHead->setVisible(m_timing && n > 0);
+    if (m_addrHead) m_addrHead->setVisible(anyLink);
 
     const int maxSteps = qMin(m_limits.maxSteps, MaxRouteSteps);
     const int total = m_stepsElsewhere + n;
