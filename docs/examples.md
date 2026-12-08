@@ -4,6 +4,9 @@ Ready-made ideas, from simple to clever. Each example says **what you need**, **
 **what to set in the IOcore program**. Words like *input*, *output* and *action* are explained in the
 [manual](Manual.md); where the wires go on the board is in the [board guide](Board.md).
 
+**New here?** Follow the [tutorial](Tutorial.md): ten lessons from a single coil turnout to signals and joysticks.
+All possibilities on one page: [Features](Features.md).
+
 Quick reminder:
 
 - An **output** is something the board switches: a servo, a lamp, a turnout coil, a sound.
@@ -39,7 +42,11 @@ Quick reminder:
   [18. Semaphores](#18-semaphore-signals-that-follow-the-track) ·
   [19. Joystick](#19-a-joystick-drives-a-motor-and-a-crane) ·
   [20. A day that runs by itself](#20-a-day-that-runs-by-itself) ·
-  [21. Analog shuttle train](#21-an-analog-shuttle-train)
+  [21. Analog shuttle train](#21-an-analog-shuttle-train) ·
+  [22. Two servos on a joystick](#22-two-servos-on-a-joystick-pan-and-tilt) ·
+  [23. Servo turnouts and a joystick on one board](#23-servo-turnouts-and-a-joystick-on-one-board) ·
+  [24. A Dutch signal with a turnout](#24-a-dutch-signal-with-a-turnout) ·
+  [25. An Austrian main signal](#25-an-austrian-main-signal-two-outputs-for-one-aspect)
 - [Wiring diagrams](#wiring-diagrams)
 
 ---
@@ -75,6 +82,13 @@ do. Pins are called P1–P18, like on the board.
 | `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
+| `tutorial-1-coils-dcc` | Tutorial lesson 1: 4 coil turnouts on DCC 1–4 | 1–4 | Power-Core | [coils][P-coil], [lesson 1](Tutorial.md#lesson-1-four-coil-turnouts-on-dcc-addresses) |
+| `tutorial-2-coils-ladder` | Lesson 2: the same, each also with a button of a ladder on P18 | 1–4 | Power-Core | [Button Addon][P-btn], [lesson 2](Tutorial.md#lesson-2-add-push-buttons-on-one-pin) |
+| `tutorial-3-servo-turnouts` | Lessons 3–6: servo turnouts with a unifrog and an electrofrog relay, a bouncing semaphore arm, a crane with DCC extended angle and two actions | 1–5, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [lesson 3](Tutorial.md#lesson-3-servo-turnouts) |
+| `tutorial-4-signal-nl` | Lesson 7: a Dutch 3-aspect signal and a coil turnout; two actions set them in the right order | 1, 2, 10 | Power-Core | [recipe 24](#24-a-dutch-signal-with-a-turnout) |
+| `tutorial-5-signal-austria` | Lesson 8: an Austrian main signal on two outputs and a distant signal; **lamp assignment is an assumption** | 20–23, 30 | Power-Core | [recipe 25](#25-an-austrian-main-signal-two-outputs-for-one-aspect) |
+| `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [recipe 22](#22-two-servos-on-a-joystick-pan-and-tilt) |
+| `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [recipe 23](#23-servo-turnouts-and-a-joystick-on-one-board) |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
 
 [B-srv]: wiring/io-core-basic/servos-16.png
@@ -85,6 +99,7 @@ do. Pins are called P1–P18, like on the board.
 [P-rel]: wiring/power-core/bistable-relays-8.png
 [P-mp1]: wiring/power-core/stall-motors-4.png
 [P-led]: wiring/power-core/led-strips.png
+[P-btn]: wiring/power-core/button-addon.png
 
 The *Wiring* links show how each kind of part goes on the board (all [wiring diagrams](wiring/README.md)). Want
 sound with the day and night, or servos next to coils? Use an IO-Core Basic and a Power-Core and link them with
@@ -606,6 +621,80 @@ the driver from VCC (+), GND of the driver to GND. The detectors on two other TT
 4. To start: a button with an action forward → 150.
 
 The H-bridge pair makes sure the train always stops before it changes direction.
+
+---
+
+## 22. Two servos on a joystick (pan and tilt)
+
+**What it does:** a joystick moves a camera, a searchlight or a crane arm in two directions: one servo for left and
+right (pan), one for up and down (tilt).
+
+**You need:** a joystick module (two potentiometers) and two servos.
+
+**Wiring:** joystick X on the TTL pin of **P17**, Y on **P18**, its + and − on 5V and GND. Pan servo on **P1**, tilt
+servo on **P2**.
+
+**In the program:** open the example `joystick-2-servos-pan-tilt`, or:
+
+1. Two **Servo** outputs on P1 (pan, 30° to 150°) and P2 (tilt, 60° to 120°), 10 ms per degree.
+2. Two inputs, **Read as → Analog — follow**, *Whole range*, dead zone 0: P17 → pan, P18 → tilt.
+
+A smaller range between the two positions gives a finer control. The servo goes to the same part of the way as the
+joystick, at its own speed.
+
+---
+
+## 23. Servo turnouts and a joystick on one board
+
+**What it does:** one IO-Core Basic drives two servo turnouts from DCC and, on the side, a motor and a crane from a
+joystick.
+
+**You need:** two turnouts with servos, a joystick, a motor driver with two inputs and a servo for the crane.
+
+**Wiring:** servo turnouts on **P2** and **P3**, crane servo on **P7**, motor driver IN1 on **P1** and IN2 on **P9**,
+joystick X on **P17** and Y on **P18**. The motor outputs need **PWM** pins (P1, P9); a servo on P7 or P8 takes
+those away from dimming.
+
+**In the program:** open the example `servos-2-turnouts-joystick`:
+
+- Outputs 1 and 2: PWM on P1 and P9, **H-bridge pair**. Inputs: P17 *upper half* → output 1, *lower half* → output 2.
+- Outputs 3 and 4: servos with DCC 1 and 2, as in [recipe 1](#1-servo-decoder).
+- Output 5: the crane servo, P18 *whole range*.
+
+The turnouts and the joystick do not get in each other's way: every input has its own trigger and its own output.
+
+---
+
+## 24. A Dutch signal with a turnout
+
+**What it does:** a 3-lamp signal (green, yellow, red) at a turnout. One DCC address sets the whole route: the signal
+goes red, the turnout moves, then the signal shows green (straight) or yellow (diverging, proceed slowly).
+
+**You need:** a Power-Core, a coil turnout, a 3-lamp signal with a common +.
+
+**Wiring:** the turnout on **P1 / P2**, the signal's common wire on **VCC (+)**, green on **P3**, yellow on **P4**, red
+on **P5**.
+
+**In the program:** open the example `tutorial-4-signal-nl`: a *4-aspect signal* with lamps A (green), B (yellow) and D
+(red); two **actions** on address 10, one *straight only* (red → turnout straight → green), one *curved only* (red →
+turnout curved → yellow). The aspect numbers are green 1, yellow 2, red 8. The full explanation is in
+[lesson 7](Tutorial.md#lesson-7-a-dutch-3-aspect-signal).
+
+---
+
+## 25. An Austrian main signal: two outputs for one aspect
+
+**What it does:** a main signal with more lamps than one signal output has. Two outputs (head 1 and head 2) together
+show one aspect; one action per aspect sets both. A distant signal with two yellow or two green lamps sits on its own
+output.
+
+**Assumption:** the lamps follow the terminal list of the Roco Z21 signal decoder for the ÖBB main signal and have
+**not** been checked against the official ÖBB signal catalogue. Check them against the signal you copy.
+
+**In the program:** open the example `tutorial-5-signal-austria`: *Halt* (DCC 20) = red; *Frei* (21) = green;
+*Frei mit 40 km/h* (22) = yellow; *Frei mit 60 km/h* (23) = green on head 1 **and** on head 2. Every action sets **both**
+heads, so no lamp stays on from the aspect before. The distant signal is DCC 30. Explained in
+[lesson 8](Tutorial.md#lesson-8-an-austrian-main-signal-two-outputs-for-one-aspect).
 
 ---
 

@@ -1,0 +1,449 @@
+{
+  "format": "IOcore-config",
+  "version": 2,
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
+  "board": {
+    "name": "Pan tilt",
+    "type": "iocore-basic",
+    "timing": false,
+    "interlock": "auto",
+    "delay": 3,
+    "blockSignalBlinkHz": 1.0
+  },
+  "outputs": [
+    {
+      "type": "servo",
+      "pinA": 3,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        30,
+        150,
+        10,
+        0
+      ],
+      "name": "Pan",
+      "index": 0
+    },
+    {
+      "type": "servo",
+      "pinA": 4,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        60,
+        120,
+        10,
+        0
+      ],
+      "name": "Tilt",
+      "index": 1
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 2
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 3
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 4
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 5
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 6
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 7
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 8
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 9
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 10
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 11
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 12
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 13
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 14
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 15
+    }
+  ],
+  "inputs": [
+    {
+      "type": "latching",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "analog": {
+        "mode": "follow",
+        "channel": 6,
+        "curve": "full",
+        "deadZone": 0
+      },
+      "name": "Joystick X pan",
+      "index": 0
+    },
+    {
+      "type": "latching",
+      "address": null,
+      "pin": null,
+      "output": 1,
+      "route": [],
+      "analog": {
+        "mode": "follow",
+        "channel": 7,
+        "curve": "full",
+        "deadZone": 0
+      },
+      "name": "Joystick Y tilt",
+      "index": 1
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 2
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 3
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 4
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 5
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 6
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 7
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 8
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 9
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 10
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 11
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 12
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 13
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 14
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 15
+    }
+  ]
+}

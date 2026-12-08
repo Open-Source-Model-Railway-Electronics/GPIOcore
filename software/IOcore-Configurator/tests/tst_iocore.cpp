@@ -2751,6 +2751,41 @@ private slots:
             sim.dccAccessory(101, 1);
             QTRY_VERIFY(sim.pin(3).pwm > 0);
         }
+        {   // tutorial 2: a button on the ladder (A7, button 2) toggles turnout 2, DCC sets it
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("tutorial-2-coils-ladder.json"));
+            sim.dccAccessory(2, 1);
+            QTRY_COMPARE(int(sim.output(1).state), 1);
+            sim.setAnalogValue(7, 304);                      // button 2 pressed: toggles
+            QTRY_COMPARE(int(sim.output(1).state), 0);
+        }
+        {   // tutorial 4: "straight" = signal red, turnout, signal green; "curved" ends on yellow
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("tutorial-4-signal-nl.json"));
+            sim.dccAccessory(10, 1);
+            QTRY_VERIFY_WITH_TIMEOUT(sim.pin(7).level, 2000);               // red (D on D7) first
+            sim.advanceClock(1500);
+            QTRY_VERIFY_WITH_TIMEOUT(sim.pin(5).level && !sim.pin(7).level, 3000);   // then green (A on D5)
+            sim.advanceClock(1000);
+            sim.dccAccessory(10, 0);
+            QTRY_VERIFY_WITH_TIMEOUT(sim.pin(7).level, 2000);
+            sim.advanceClock(1500);
+            QTRY_VERIFY_WITH_TIMEOUT(sim.pin(6).level && !sim.pin(7).level && !sim.pin(5).level, 3000);   // yellow
+        }
+        {   // tutorial 5: Austrian main signal, one aspect on two outputs: "Frei mit 60" = green on head 1 AND head 2
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            loadExample(sim, example("tutorial-5-signal-austria.json"));
+            QTRY_VERIFY(sim.pin(5).level && !sim.pin(6).level);             // start: red on head 1, head 2 dark
+            sim.dccAccessory(23, 1);
+            QTRY_VERIFY(sim.pin(3).level && sim.pin(6).level && !sim.pin(5).level);
+            sim.dccAccessory(21, 1);                         // Frei: head 2 goes dark again
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);
+            sim.dccAccessory(30, 1);                         // distant: Frei = the two green lamps
+            QTRY_VERIFY(sim.pin(8).level && sim.pin(10).level && !sim.pin(9).level);
+        }
         {   // controller: A6 button 2 starts route 2, which sends "#2 straight" over the board link
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));

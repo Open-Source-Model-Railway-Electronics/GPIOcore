@@ -320,3 +320,78 @@ save("routes-demo.json", board("Actions demo",
       inp("route", 11, None, route=[step(0, 0), step(3, 1), step(4, LAMP_D, True)], name="Back to normal (DCC 11)"),
       inp("latching", 3, None, 5, name="Platform lamp (DCC 3)"),
       inp("momentary", None, 19, 6, name="Crane button")], timing=True))
+
+# ═══ Tutorial files (docs/Tutorial.md): the board as it is at the end of a lesson ═══════════════════════════════
+# Lesson 1: four coil turnouts with DCC addresses 1-4 (Power-Core)
+coils = [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(4)]
+save("tutorial-1-coils-dcc.json", board("Tut 1 coils", list(coils), dcc_inputs(4), type_=POWER))
+
+# Lesson 2: the same turnouts, now also with four buttons on one pin (a resistor ladder on A7 = P18). One input per
+# turnout holds both triggers: the DCC address and the button. A toggle input: DCC sets the state, the button
+# toggles from there.
+ins = [inp("momentary", k + 1, None, k, name=f"Turnout {k + 1} (DCC {k + 1}, button {k + 1})",
+           analog={"mode": "at", "channel": 7, "threshold": LADDER[k]}) for k in range(4)]
+save("tutorial-2-coils-ladder.json", board("Tut 2 ladder", list(coils), ins, type_=POWER))
+
+# Lesson 3: servo turnouts, frog relays, bounce, a crane with an angle and two actions (IO-Core Basic)
+BOUNCE0 = 0x10                                           # data[3] bit 4: bounces at position 0
+outs = [out("servo", 3, rc=7, data=(80, 100, 20, 0), name="Turnout 1 (unifrog)"),
+        out("servo", 4, ra=8, rb=9, data=(80, 100, 20, 0), name="Turnout 2 (electrofrog)"),
+        out("servo", 5, data=(70, 110, 50, 0), name="Turnout 3 (slow)"),
+        out("servo", 6, data=(90, 135, 15, BOUNCE0), name="Semaphore arm (bounces at stop)"),
+        out("servo", 10, data=(30, 150, 10, 0), name="Crane")]
+ins = [inp("momentary", 1, 14, 0, name="Turnout 1 (DCC 1, button on P11)"),
+       inp("latching", 2, None, 1, name="Turnout 2 (DCC 2)"),
+       inp("latching", 3, None, 2, name="Turnout 3 (DCC 3)"),
+       inp("latching", 4, None, 3, name="Semaphore arm (DCC 4)"),
+       inp("latching", 5, None, 4, name="Crane angle (DCC 5, extended 10-170)"),
+       inp("route", 10, None, route=[step(4, 45, True, 30), step(4, 135, True, 30), step(4, 90, True, 0)],
+           name="Crane: out and back (DCC 10)"),
+       inp("route", 11, None, route=[step(0, 1, delay=10), step(1, 1, delay=10), step(2, 1)],
+           name="All turnouts straight (DCC 11)")]
+save("tutorial-3-servo-turnouts.json", board("Tut 3 servos", outs, ins, timing=True))
+
+# Lesson 4: a Dutch 3-aspect signal (green, yellow, red) and a coil turnout; two actions (Power-Core)
+# Signal lamps: A green = 1, B yellow = 2, D red = 8
+outs = [out("doublePulse", 3, 4, data=COIL, name="Turnout"),
+        out("fourToneSignal", *signal_pins([5, 6, 7], "ABD"), data=(LAMP_D, 10, 0, 0), lamps=COLORS, name="Entry signal")]
+ins = [inp("latching", 1, None, 0, name="Turnout (DCC 1)"),
+       inp("latching", 2, None, 1, values=(LAMP_D, LAMP_A), name="Signal red / green (DCC 2, extended 2 = yellow)"),
+       inp("routeStraight", 10, None, name="Straight ahead (DCC 10 straight)",
+           route=[step(1, LAMP_D, True, 5), step(0, 1, delay=10), step(1, LAMP_A, True, 0)]),
+       inp("routeCurved", 10, None, name="Diverging (DCC 10 curved)",
+           route=[step(1, LAMP_D, True, 5), step(0, 0, delay=10), step(1, LAMP_B, True, 0)])]
+save("tutorial-4-signal-nl.json", board("Tut 4 NL signal", outs, ins, timing=True, type_=POWER))
+
+# Lesson 5: an Austrian main signal (OeBB): more lamps than one 4-lamp signal output has, so two outputs show ONE
+# aspect. ASSUMPTION: the lamp assignment follows the terminal list of the Roco Z21 signal decoder (head 1: red,
+# green, yellow; head 2: second green, white); check it against the OeBB signal catalogue before you copy it.
+# The distant signal (two yellow = Vorsicht, two green = Frei) is a separate output: it belongs to the NEXT main signal.
+outs = [out("fourToneSignal", *signal_pins([3, 4, 5], "ABD"), data=(LAMP_D, 10, 0, 0), lamps=COLORS,
+            name="Main signal, head 1"),
+        out("fourToneSignal", *signal_pins([6, 7], "AC"), data=(0, 10, 0, 0), lamps=COLORS,
+            name="Main signal, head 2"),
+        out("fourToneSignal", 8, 9, 10, 11, data=(10, 10, 0, 0), lamps=(GREEN, YELLOW, GREEN, YELLOW),
+            name="Distant signal")]
+ins = [inp("route", 20, None, name="Halt (DCC 20)", route=[step(0, LAMP_D, True, 0), step(1, 0, True, 0)]),
+       inp("route", 21, None, name="Frei (DCC 21)", route=[step(0, LAMP_A, True, 0), step(1, 0, True, 0)]),
+       inp("route", 22, None, name="Frei mit 40 km/h (DCC 22)", route=[step(0, LAMP_B, True, 0), step(1, 0, True, 0)]),
+       inp("route", 23, None, name="Frei mit 60 km/h (DCC 23)", route=[step(0, LAMP_A, True, 0), step(1, LAMP_A, True, 0)]),
+       inp("latching", 30, None, 2, values=(LAMP_B | LAMP_D, LAMP_A | LAMP_C), name="Distant: Vorsicht / Frei (DCC 30)")]
+save("tutorial-5-signal-austria.json", board("Tut 5 AT signal", outs, ins, timing=True, type_=POWER))
+
+# Joysticks: two servos (pan and tilt) on A6 and A7
+save("joystick-2-servos-pan-tilt.json", board("Pan tilt",
+     [out("servo", 3, data=(30, 150, 10, 0), name="Pan"), out("servo", 4, data=(60, 120, 10, 0), name="Tilt")],
+     [follow(6, "full", 0, "Joystick X pan", dead=0), follow(7, "full", 1, "Joystick Y tilt", dead=0)]))
+
+# Two servo turnouts on DCC 1 and 2, a joystick on A6 that drives a motor and a joystick on A7 for a crane servo
+save("servos-2-turnouts-joystick.json", board("2 servos + stick",
+     [out("pwm", 3, data=(0, 1, 0x80 | 1, 0), name="Motor forward (IN1)"),
+      out("pwm", 11, data=(0, 1, 0x80 | 0, 0), name="Motor reverse (IN2)"),
+      out("servo", 4, data=SERVO, name="Turnout 1"),
+      out("servo", 5, data=SERVO, name="Turnout 2"),
+      out("servo", 9, data=(30, 150, 10, 0), name="Crane")],
+     [follow(6, "up", 0, "Joystick X forward"), follow(6, "down", 1, "Joystick X reverse"),
+      inp("latching", 1, None, 2, name="Turnout 1 (DCC 1)"), inp("latching", 2, None, 3, name="Turnout 2 (DCC 2)"),
+      follow(7, "full", 4, "Joystick Y crane", dead=0)]))

@@ -23,6 +23,9 @@ outputs.
 **Where do the wires go?** That is in the [board guide](Board.md). Every example also has a complete wiring
 diagram: see [examples](examples.md).
 
+**Learning it?** Follow the [tutorial](Tutorial.md): ten lessons from one coil turnout to signals and joysticks. All
+possibilities on one page: [Features](Features.md).
+
 ## Contents
 
 1. [Install and connect](#1-install-and-connect)

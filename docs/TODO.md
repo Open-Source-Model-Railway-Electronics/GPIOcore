@@ -99,6 +99,14 @@ P17 (A6).
 - [x] **Document the two new board options** (2026-12-08; Manual, `PROTOCOL.md/.html`, `EEPROM.md`): *Learn the DCC address with the config
       button* (type byte bit 7, already described) and *Roco / Z21 address offset* (type byte bit 4: the received
       address + 4 is the address of the inputs; its direction is not confirmed on a real Z21).
+- [x] **Tutorial and feature overview** (2026-12-09): `Tutorial.md` (10 lessons, files `tutorial-*`, `joystick-2-servos-pan-tilt`,
+      `servos-2-turnouts-joystick`), `Features.md`, recipes 22–25 in `examples.md`.
+- [ ] **Check the Austrian (ÖBB) signal** in lesson 8 / `tutorial-5-signal-austria` against the official signal catalogue
+      (Anlage 5 of the Austrian EisbBBV): the lamp assignment follows the Roco Z21 terminal list and is unverified (how
+      many green lamps *Frei* has, how *Frei mit 40 / 60 km/h* and the distant signal are shown, whether the distant
+      signal shares the mast). Then drop the "assumption" notes.
+- [ ] Screenshots for the tutorial lessons (ladder *at a value* with Live reading, frog relay choice, the aspect picker, two
+      actions on one address).
 - [ ] **Naming "Action"** (2026-12-07): the program and the user documents (Manual, examples, help texts, README) say
       *Action* where they said *route*. Firmware, protocol, `EEPROM.md`, the board file keys and the NX controller
       keep *route* (the NX routes are real routes). Still to do: new screenshots and diagrams that show the word
