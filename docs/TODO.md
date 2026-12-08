@@ -96,7 +96,7 @@ P17 (A6).
 - Note for the docs: `docs/Board.md` is quite good as it is (owner, 2026-12-07): keep its structure and wording.
 - [ ] **Redo the examples** (`docs/examples.md`, the example files and their wiring diagrams) with the owner's
       specifications.
-- [ ] **Document the two new board options** (Manual, `PROTOCOL.md`, `EEPROM.md`): *Learn the DCC address with the config
+- [x] **Document the two new board options** (2026-12-08; Manual, `PROTOCOL.md/.html`, `EEPROM.md`): *Learn the DCC address with the config
       button* (type byte bit 7, already described) and *Roco / Z21 address offset* (type byte bit 4: the received
       address + 4 is the address of the inputs; its direction is not confirmed on a real Z21).
 - [ ] **Naming "Action"** (2026-12-07): the program and the user documents (Manual, examples, help texts, README) say

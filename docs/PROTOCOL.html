@@ -314,6 +314,8 @@ device -&gt; CF &lt;len&gt; &lt;type&gt; &lt;flags&gt; &lt;delay&gt; &lt;name ..
 len    : 4 + name length (name 0..16 ASCII bytes, no terminator)
 type   : 0 = Arduino Uno (no longer offered: the GUI reads it as a Nano), 1 = Arduino Nano, 2 = DCCnext,
          3 = IOcore board
+         bit4 (0x10) = Roco / Z21 address offset (firmware BOARD_OFFSET): the address received from the track
+         plus 4 is the address of the inputs (nothing outside 1-4094); not applied to board link frames
          bit7 (0x80) = learn the DCC address with the config button (firmware BOARD_LEARN): twice a short press,
          then the next accessory command is the first address of the toggle / absolute inputs that have one
          (consecutive, input order); the other bits are the board type

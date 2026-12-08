@@ -228,6 +228,10 @@ copy with **Save as**, remove everything else, and export that.
 - **D0 / D1 as inputs and outputs (no board link)**: see [D0 / D1 as normal pins](#d0--d1-as-normal-pins).
 - **Learn the DCC address with the config button** (Advanced level and up): see
   [Learn the DCC address](#learn-the-dcc-address).
+- **Roco / Z21 address offset** (Advanced level and up): a Roco or Z21 command station in its factory addressing
+  mode counts the accessory addresses 4 off. Tick this and the board adds 4 to every address it receives, so the
+  address you type on your throttle is the address of the input. Or set the Z21 to the RCN-213 addressing mode and
+  leave this off. The test buttons in the program are not shifted.
 
 ## Phone remote
 
@@ -499,12 +503,18 @@ A signal that sets its own aspect from the track occupancy. See [Block signals](
 
 # 4. Inputs
 
-An output does nothing on its own. An input tells it what to do. And we control the inputs: we push buttons, send
-DCC commands, our trains drive over sensors. A board has **16 inputs**.
+An output does nothing on its own. An input tells it what to do. A board has **16 inputs**, and every input has two
+sides: what **triggers** it, and what it **controls**.
+
+```text
+trigger                      input                    output
+button, switch, sensor  -->  Direct control      -->  one output
+DCC address             -->  Action              -->  several outputs, one after another
+```
 
 ![](./images/inputs_explained.png)
 
-Every input has a **function**:
+The **function** of an input says what it does with its trigger:
 
 | Function | What it does |
 |---|---|
@@ -515,25 +525,45 @@ Every input has a **function**:
 
 Tip: you do not have to choose first. Dragging an output onto an unused input makes it *Direct control*.
 
-## Triggered by: DCC, a pin, or both
+## What triggers an input
 
-Every input can listen to a **DCC address**, a **pin**, or both. So you can run your layout with a computer
-program and still have buttons on the panel.
+An input does nothing until it gets a signal. That signal, the trigger, is a **DCC address**, a **pin**, or both.
+Both is useful: your computer program runs the layout through the DCC address, and a small control panel with
+buttons on the pins still works for the same turnouts.
 
-**DCC address:** tick the box and type the accessory address you use on your throttle or in your computer
-program. When the command station switches that address, the input reacts.
+Not every function uses every trigger. A *Sensor* has a pin and no DCC address, and a *follow* input (a knob or
+a joystick) has a pin and ignores DCC.
 
+### A DCC address
+
+Tick the box and type the accessory address you use on your throttle or in your computer program. When the command
+station switches that address, the input reacts.
+
+- A DCC accessory command is either **straight (1)** or **curved (0)**: the green and the red button of a throttle.
+  *Direct control* hands this on to its output, *Action* starts its steps (see
+  [When does an action start?](#when-does-an-action-start)).
 - A command station sends every command a few times. A toggle input and an action take the first one and ignore the
   same address for half a second.
 - Two inputs with the same address both react. That can be on purpose (two actions on one address), but usually
   it is a typo.
+- Besides straight and curved there is the **DCC extended** command: a number between 0 and 255. It is made for
+  signals with more than two aspects, so one address is enough instead of many. *Direct control* hands the number
+  on to its output: a signal shows that aspect, a servo goes to that angle, a PWM output to that level, a sound
+  output plays that track. For other outputs a number means nothing: use straight and curved. An *Action* has no
+  single output, so it ignores the number.
 
-**Pin:** one wire of the button to the TTL pin, the other to GND. No resistor needed: the board has a pull-up on
-every pin. Never connect a button to 5 V or 12 V.
+### A pin
+
+A pin can read a **digital** signal: a push button, a toggle switch, or an occupancy detector. One wire goes to the
+TTL pin, the other to GND. No resistor needed: the board has a pull-up on every pin. Never connect a button to 5 V
+or 12 V.
 
 ```text
 P7 (TTL) ---[ button ]--- GND
 ```
+
+A pin can also read a **voltage** (an *analog* input): a light sensor, up to a handful of buttons on one pin, a
+knob or a joystick. See [Analog inputs](#analog-inputs).
 
 ## Direct control: toggle or absolute
 
