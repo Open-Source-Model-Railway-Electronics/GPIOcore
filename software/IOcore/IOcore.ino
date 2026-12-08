@@ -450,7 +450,6 @@ void loop()
             input[i].update() ;
         }
         blockSignals() ;
-        Input::crossingUpdate() ;
         configUpdate() ;
         serialCheck() ;
     }

@@ -23,7 +23,7 @@
 
 using namespace Gpio;
 
-enum Function { FnDirect, FnRoute, FnUnused, FnSensor, FnCrossing };
+enum Function { FnDirect, FnRoute, FnUnused, FnSensor };
 enum StepMode { ModeCurved, ModeStraight, ModeAngle };   // ModeAngle is 'Value' for a board link
 
 static Function functionOf(quint8 type)
@@ -31,7 +31,6 @@ static Function functionOf(quint8 type)
     if (isDirectType(type))    return FnDirect;
     if (isRouteType(type))     return FnRoute;
     if (type == Sensor)        return FnSensor;
-    if (type == Crossing)      return FnCrossing;
     return FnUnused;
 }
 
@@ -95,7 +94,6 @@ void InputEditor::buildUi()
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Latching)),      tr("Direct control"), int(FnDirect));
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Route)),         tr("Action"),         int(FnRoute));
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Sensor)),        inputTypeName(Sensor), int(FnSensor));
-    m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(Crossing)),      inputTypeName(Crossing), int(FnCrossing));
     m_function->addItem(Ui::swatchIcon(Ui::inputTypeColor(InputNotInUse)), tr("Not in use"),     int(FnUnused));
     head->addWidget(m_title);
     head->addStretch();
@@ -346,9 +344,7 @@ void InputEditor::buildUi()
     }
     connect(m_addStep, &QPushButton::clicked, this, [this] {
         const int out = m_cfg.route.isEmpty() ? 0 : m_cfg.route.last().output;
-        const bool open = m_cfg.type == Crossing && !m_cfg.route.isEmpty() && m_cfg.route.last().open;
         m_cfg.route.append(defaultStep(out, outputCfg(out)));
-        m_cfg.route.last().open = open;
         refresh();
         emit changed(m_index, m_cfg);
     });
@@ -527,9 +523,8 @@ void InputEditor::rebuildSteps()
     }
     m_rows.clear();
 
-    const bool crossing = m_cfg.type == Crossing;
-    const QString heads[5] = { tr("#"), tr("Output"), tr("Value"), tr("Wait after"), tr("When") };
-    for (int c = 0; c < (crossing ? 5 : 4); ++c)
+    const QString heads[4] = { tr("#"), tr("Output"), tr("Value"), tr("Wait after") };
+    for (int c = 0; c < 4; ++c)
     {
         auto *h = new QLabel(heads[c]);
         h->setObjectName(QStringLiteral("help"));
@@ -586,13 +581,6 @@ void InputEditor::rebuildSteps()
         r.wait->setSuffix(tr(" s"));
         r.wait->setMinimumWidth(80);
         r.wait->setKeyboardTracking(false);
-        r.when   = new QComboBox;
-        r.when->setObjectName(QStringLiteral("when"));
-        r.when->addItem(tr("A train comes"),    0);
-        r.when->addItem(tr("All tracks free"),  1);
-        r.when->setToolTip(tr("Level crossing: the steps of 'a train comes' run when the first track is occupied, "
-                              "the steps of 'all tracks free' when all tracks have been free for 2 s. A new action "
-                              "stops the one that is running."));
         r.up     = new QToolButton; r.up->setText(QStringLiteral("▲"));     r.up->setToolTip(tr("Earlier"));
         r.down   = new QToolButton; r.down->setText(QStringLiteral("▼"));   r.down->setToolTip(tr("Later"));
         r.remove = new QToolButton;
@@ -622,10 +610,9 @@ void InputEditor::rebuildSteps()
         m_stepGrid->addWidget(r.output, row, 1);
         m_stepGrid->addWidget(valueBox, row, 2);
         m_stepGrid->addWidget(r.wait,   row, 3);
-        m_stepGrid->addWidget(r.when,   row, 4);
-        m_stepGrid->addWidget(r.up,     row, 5);
-        m_stepGrid->addWidget(r.down,   row, 6);
-        m_stepGrid->addWidget(r.remove, row, 7);
+        m_stepGrid->addWidget(r.up,     row, 4);
+        m_stepGrid->addWidget(r.down,   row, 5);
+        m_stepGrid->addWidget(r.remove, row, 6);
         m_rows.append(r);
 
         auto onEdit = [this] { if (!m_loading) collect(); };
@@ -634,7 +621,6 @@ void InputEditor::rebuildSteps()
         connect(r.value,  QOverload<int>::of(&QSpinBox::valueChanged),         this, onEdit);
         connect(r.addr,   QOverload<int>::of(&QSpinBox::valueChanged),         this, onEdit);
         connect(r.wait,   QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, onEdit);
-        connect(r.when,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, onEdit);
         connect(r.up, &QToolButton::clicked, this, [this, i] {
             if (i == 0) return;
             std::swap(m_cfg.route[i], m_cfg.route[i - 1]);
@@ -668,8 +654,6 @@ void InputEditor::updateSteps()
         showStepValue(r.mode, r.value, r.pick, r.addr, s, kind);
         r.wait->setValue(s.delay / 10.0);
         r.wait->setVisible(m_timing);
-        r.when->setVisible(m_cfg.type == Crossing);
-        r.when->setCurrentIndex(s.open ? 1 : 0);
         r.up->setEnabled(i > 0);
         r.down->setEnabled(i + 1 < n);
     }
@@ -682,7 +666,6 @@ void InputEditor::updateSteps()
     const QSignalBlocker block(m_repeat);
     m_repeat->setChecked(m_cfg.routeRepeats());
     m_repeat->setEnabled(n > 0);
-    m_repeat->setVisible(m_cfg.type != Crossing);     // a level crossing does not repeat
 }
 
 void InputEditor::showStepValue(QComboBox *mode, QSpinBox *value, QToolButton *pick, QSpinBox *addr,
@@ -849,7 +832,7 @@ void InputEditor::refresh()
         if (show)
             showStepValue(m_valueMode[k], m_value[k], m_valuePick[k], m_valueAddr[k], m_cfg.route[k], outputKind(m_cfg.outputId));
     }
-    m_routeBox->setVisible(fn == FnRoute || fn == FnCrossing);
+    m_routeBox->setVisible(fn == FnRoute);
     m_routeTriggerRow->setVisible(fn == FnRoute && shown >= Ui::Advanced);
     m_routeTriggerLabel->setVisible(fn == FnRoute && shown >= Ui::Advanced);
     m_readAsRow->setVisible(shown >= Ui::Advanced);   // Beginner: digital only
@@ -858,7 +841,7 @@ void InputEditor::refresh()
             label->setVisible(shown >= Ui::Advanced);
     m_routeTrigger->setEnabled(m_useAddr->isChecked() || m_cfg.address != AddrNone);
 
-    const QString sig = stepSignature() + (m_cfg.type == Crossing ? QStringLiteral("x") : QString());
+    const QString sig = stepSignature();
     if (sig != m_signature || m_rows.size() != m_cfg.route.size() || m_cfg.route.isEmpty())
     {
         m_signature = sig;
@@ -873,7 +856,7 @@ void InputEditor::applyLevel()
 {
     const quint8 board = boardOptions().type;   // Power-Core: P18 takes buttons only
     Ui::offerItems(m_function, [board](int fn) {
-        return (fn != FnSensor && fn != FnCrossing) || (Ui::level() >= Ui::Expert && inputOnBoard(board, Sensor, AnalogNone));
+        return fn != FnSensor || (Ui::level() >= Ui::Expert && inputOnBoard(board, Sensor, AnalogNone));
     });
     Ui::offerItems(m_readAs, [board](int mode) { return inputOnBoard(board, Momentary, quint8(mode)); });
 }
@@ -890,7 +873,6 @@ void InputEditor::collect()
     case FnRoute:    m_cfg.type = quint8(Ui::currentData(m_routeTrigger));   break;
     case FnUnused:   m_cfg.type = InputNotInUse;             break;
     case FnSensor:   m_cfg.type = Sensor;                    break;
-    case FnCrossing: m_cfg.type = Crossing;                  break;
     }
     m_cfg.address  = m_useAddr->isChecked() ? quint16(m_addr->value()) : AddrNone;
     const quint8 analog = quint8(Ui::currentData(m_readAs));
@@ -920,28 +902,22 @@ void InputEditor::collect()
         m_cfg.threshold = quint16(InputConfig::roundThreshold(m_threshold->value()));
     m_cfg.outputId = quint8(Ui::currentData(m_output) & 0x0F);
 
-    for (int i = 0; (fn == FnRoute || fn == FnCrossing) && i < m_rows.size() && i < m_cfg.route.size(); ++i)
+    for (int i = 0; fn == FnRoute && i < m_rows.size() && i < m_cfg.route.size(); ++i)
     {
         const StepRow &r = m_rows[i];
         RouteStep &s = m_cfg.route[i];
         const int out = Ui::currentData(r.output);
-        const bool open = fn == FnCrossing && Ui::currentData(r.when) == 1;
         if (out != s.output)
         {
             // another output: start with the default value for its type, keep the wait
             const quint16 delay = s.delay;
             s = defaultStep(out, outputCfg(out));
             s.delay = delay;
-            s.open  = open;
             continue;
         }
         readStepValue(r.mode, r.value, r.addr, outputKind(s.output), s);
         s.delay = quint16(std::lround(r.wait->value() * 10.0));
-        s.open  = open;
     }
-    if (fn != FnCrossing)
-        for (RouteStep &s : m_cfg.route)
-            s.open = false;
     if (fn == FnDirect && !m_cfg.isFollow())
     {
         const quint8 t = outputType(m_cfg.outputId);

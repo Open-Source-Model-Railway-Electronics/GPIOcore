@@ -2072,20 +2072,6 @@ QStringList MainWindow::inputWarnings(int i) const
         w << tr("Neither a DCC address nor a pin is set: this input never triggers.");
     if (c.type == Sensor && c.pin == PinNA)
         w << tr("No pin is set: this sensor never reports its block occupied.");
-    if (c.type == Crossing)
-    {
-        int first = i;                                   // the first detector holds the actions
-        for (int k = NumInputs - 1; k >= 0; --k)
-            if (m_edit.inputs[k].type == Crossing) first = k;
-        bool comes = false, free = false;
-        for (const RouteStep &s : c.route)
-            (s.open ? free : comes) = true;
-        if (first != i && !c.route.isEmpty())
-            w << tr("The actions of the level crossing are those of its first detector, %1: these steps are not used.")
-                     .arg(Ui::inputDisplayName(m_edit.inputs[first], first));
-        else if (first == i && (!comes || !free))
-            w << tr("A level crossing needs steps for both: when a train comes and when all tracks are free.");
-    }
     if (info.usesRoute)
     {
         for (int s = 0; s < c.route.size(); ++s)

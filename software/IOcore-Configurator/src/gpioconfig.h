@@ -137,7 +137,7 @@ enum InputType : quint8
     Route,          // route on a button press (falling edge) / any DCC command (0 and 1)
     InputNotInUse,
     Sensor,         // 4: occupancy detector, only reports its state (automatic block signals)
-    Crossing,       // 5: level crossing detector (one per track); the first one holds the actions
+    ReservedFeedback,   // 5: was the recorder's feedback sensor, the firmware reads it as not in use
     RouteStraight,  // route on a button press / a DCC 'straight' (1) command only
     RouteCurved,    // route on a button press / a DCC 'curved' (0) command only
     InputTypeCount
@@ -145,7 +145,6 @@ enum InputType : quint8
 
 inline bool isDirectType(quint8 t) { return t == Momentary || t == Latching; }
 inline bool isRouteType(quint8 t)  { return t == Route || t == RouteStraight || t == RouteCurved; }
-inline bool usesSteps(quint8 t)    { return isRouteType(t) || t == Crossing; }   // has action steps
 
 struct InputTypeInfo
 {
@@ -177,12 +176,11 @@ struct RouteStep
     quint16 delay  = DefaultStepDelay;        // wait after this step, 0.1 s units
     bool    values = false;                   // STEP_VALUES (0x20): a custom value of a toggle / absolute input
     bool    repeat = false;                   // STEP_REPEAT (0x40), read from the board: the route repeats (see InputConfig)
-    bool    open   = false;                   // STEP_OPEN (0x80): level crossing, a step of 'all tracks free' (else 'a train comes')
     quint8  extra  = 0;                       // board link: the target address (1-255); otherwise 0
 
     bool operator==(const RouteStep &o) const
     { return output == o.output && value == o.value && raw == o.raw && delay == o.delay && values == o.values
-          && extra == o.extra && open == o.open; }   // 'repeat' belongs to the route: InputConfig compares routeRepeats()
+          && extra == o.extra; }   // 'repeat' belongs to the route: InputConfig compares routeRepeats()
     bool operator!=(const RouteStep &o) const { return !(*this == o); }
 };
 

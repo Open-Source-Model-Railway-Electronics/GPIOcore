@@ -104,7 +104,8 @@ static const InputTypeInfo kInputTypes[InputTypeCount + 1] =
     { "route",      QT_TRANSLATE_NOOP("Gpio", "Action"),       true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Sets up to 16 outputs one after another, each step with its own wait time. Starts when the button is pressed, or on any DCC command for its address (straight and curved).") },
     { "notInUse",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
     { "sensor",     QT_TRANSLATE_NOOP("Gpio", "Sensor (occupancy)"), false, false, false, QT_TRANSLATE_NOOP("Gpio", "An occupancy detector or other sensor. It switches nothing itself; automatic block signals read it.") },
-    { "crossing",   QT_TRANSLATE_NOOP("Gpio", "Level crossing detector"), true, false, true, QT_TRANSLATE_NOOP("Gpio", "An occupancy detector of the level crossing, one per track. The crossing closes as soon as one of them is occupied, and opens when all have been free for 2 s. The first detector holds the actions: what happens when a train comes, and when all tracks are free again. A DCC command 0 for its address holds it occupied (closes the crossing), 1 lets go.") },
+    // 5: reserved (was the recorder's feedback input); old files ("feedback", also "recorder") and boards load it as not in use
+    { "feedback",   QT_TRANSLATE_NOOP("Gpio", "Not in use"),   false, false, false, QT_TRANSLATE_NOOP("Gpio", "Input disabled.") },
     { "routeStraight", QT_TRANSLATE_NOOP("Gpio", "Action"),    true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Action that starts on a button press, or only on a DCC 'straight' command for its address.") },
     { "routeCurved",   QT_TRANSLATE_NOOP("Gpio", "Action"),    true,  false, true,  QT_TRANSLATE_NOOP("Gpio", "Action that starts on a button press, or only on a DCC 'curved' command for its address.") },
     { "unknown",    QT_TRANSLATE_NOOP("Gpio", "Unknown"),      true,  true,  true,  QT_TRANSLATE_NOOP("Gpio", "Type value not known by this GUI.") },
@@ -120,7 +121,7 @@ QString outputTypeName(quint8 type) { return trGpio(outputTypeInfo(type).name); 
 QString outputTypeHelp(quint8 type) { return trGpio(outputTypeInfo(type).help); }
 QString outputTypeName(const OutputConfig &c) { return trGpio(outputTypeInfo(c).name); }
 QString outputTypeHelp(const OutputConfig &c) { return trGpio(outputTypeInfo(c).help); }
-QString inputTypeName(quint8 type)  { return trGpio(inputTypeInfo(isRouteType(type) ? quint8(Route) : type).name); }   // Crossing: its own name
+QString inputTypeName(quint8 type)  { return trGpio(inputTypeInfo(isRouteType(type) ? quint8(Route) : type).name); }
 QString inputTypeHelp(quint8 type)  { return trGpio(inputTypeInfo(type).help); }
 
 // ── OutputConfig ────────────────────────────────────────────────────────────
@@ -286,15 +287,14 @@ bool decodeOutput(const QByteArray &p, int &index, OutputConfig &c)
 }
 
 // ── Route steps ─────────────────────────────────────────────────────────────
-// byte 0: bits 0-3 output id, bit 4 raw value, bit 5 custom value (STEP_VALUES), bit 6 repeat (STEP_REPEAT),
-//         bit 7 level crossing: the step of 'all tracks free' (STEP_OPEN)
+// byte 0: bits 0-3 output id, bit 4 raw value, bit 5 custom value (STEP_VALUES), bits 6-7 reserved (0)
 // byte 1: value
 // byte 2: delay bits 0-7    byte 3: bits 0-5 = delay bits 8-13, bits 6-7 reserved (0)
 QByteArray encodeStep(const RouteStep &s, bool repeat)
 {
     const quint16 d = qMin<quint16>(s.delay, MaxStepDelay);
     QByteArray b(StepBytes, '\0');
-    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0) | (repeat ? 0x40 : 0) | (s.open ? 0x80 : 0));
+    b[0] = char((s.output & 0x0F) | (s.raw ? 0x10 : 0) | (s.values ? 0x20 : 0) | (repeat ? 0x40 : 0));
     b[1] = char(s.value);
     b[2] = char(d & 0xFF);
     b[3] = char((d >> 8) & 0x3F);
@@ -310,7 +310,6 @@ RouteStep decodeStep(const char *bytes)
     s.raw    = (b[0] & 0x10) != 0;
     s.values = (b[0] & 0x20) != 0;
     s.repeat = (b[0] & 0x40) != 0;
-    s.open   = (b[0] & 0x80) != 0;
     s.value  = b[1];
     s.delay  = quint16(b[2] | (b[3] & 0x3F) << 8);
     s.extra  = b[4];
@@ -452,6 +451,8 @@ InputConfig InputConfig::normalized() const
     c.address  &= 0x0FFF;   // 12 bits
     c.pin      &= 0x3F;     //  6 bits
     c.type     &= 0x07;     //  3 bits
+    if (c.type == ReservedFeedback)
+        c.type = InputNotInUse;          // the feedback input was removed, like in the firmware
     c.outputId &= 0x0F;     //  4 bits
     if (c.analog > AnalogFollow || c.pin < 14 || c.pin >= 22)
         c.analog = AnalogNone;
@@ -462,8 +463,6 @@ InputConfig InputConfig::normalized() const
     {
         s.output &= 0x0F;
         s.delay   = qMin<quint16>(s.delay, MaxStepDelay);
-        if (c.type != Crossing)
-            s.open = false;
     }
     return c;
 }
@@ -522,7 +521,6 @@ QJsonObject InputConfig::toJson() const
         step["raw"]    = s.raw;
         step["delay"]  = int(s.delay);       // 0.1 s units
         if (s.extra) step["address"] = int(s.extra);   // board link: the target address
-        if (s.open)  step["open"] = true;              // level crossing: runs when all tracks are free
         steps.append(step);
     }
     o["route"] = steps;
@@ -571,7 +569,6 @@ InputConfig InputConfig::fromJson(const QJsonObject &o)
         s.raw    = step["raw"].toBool(false);
         s.delay  = quint16(step.contains("delay") ? step["delay"].toInt() : DefaultStepDelay);
         s.extra  = quint8(step["address"].toInt());
-        s.open   = step["open"].toBool(false);
         c.route.append(s);
     }
     const QJsonArray values = o["values"].toArray();
@@ -617,7 +614,7 @@ bool decodeInput(const QByteArray &p, int &index, InputConfig &c)
     index      = at(0);
     c.address  = quint16(at(1) << 8 | at(2));
     c.setPinByte(at(3));
-    c.type     = at(4);
+    c.type     = at(4) == ReservedFeedback ? quint8(InputNotInUse) : at(4);
     c.outputId = at(5);
     if (c.isAnalog())
         c.threshold = quint16(InputConfig::roundThreshold(at(6) * 4));   // payload 6 = threshold / 4
@@ -953,7 +950,7 @@ bool outputTypeOnBoard(quint8 boardType, quint8 outputType)
 bool inputOnBoard(quint8 boardType, quint8 inputType, quint8 analogMode)
 {
     if (boardType == BoardPowerCore)          // P18 only: a button, or resistor-ladder buttons
-        return inputType != Sensor && inputType != Crossing && (analogMode == AnalogNone || analogMode == AnalogAt);
+        return inputType != Sensor && (analogMode == AnalogNone || analogMode == AnalogAt);
     return true;
 }
 
@@ -985,7 +982,7 @@ QString inputBoardProblem(quint8 boardType, const InputConfig &c)
                                                 "Buttons go on P18.")).arg(pinNameOn(boardType, c.pin));
     if (port == 17)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "P17 of a Power-Core senses the over-current: an input cannot use it."));
-    if (c.type == Sensor || c.type == Crossing)
+    if (c.type == Sensor)
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "A Power-Core has no sensor inputs: P18 takes buttons only."));
     if (!inputOnBoard(boardType, c.type, c.analog))
         return trGpio(QT_TRANSLATE_NOOP("Gpio", "P18 of a Power-Core takes buttons only: read it as a button or as a "

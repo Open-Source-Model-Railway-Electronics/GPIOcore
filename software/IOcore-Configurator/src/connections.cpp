@@ -11,7 +11,7 @@ bool inputConnected(const InputConfig &c)
 {
     if (isDirectType(c.type))
         return c.outputId < NumOutputs;
-    if (usesSteps(c.type))
+    if (isRouteType(c.type))
         return !c.route.isEmpty();
     return false;
 }
@@ -24,7 +24,7 @@ QVector<int> outputSources(const BoardConfig &board, int output)
         const InputConfig &c = board.inputs[i];
         if (isDirectType(c.type) && c.outputId == output)
             direct.append(i);
-        else if (usesSteps(c.type))
+        else if (isRouteType(c.type))
             for (const RouteStep &s : c.route)
                 if (s.output == output) { route.append(i); break; }
     }
@@ -35,7 +35,7 @@ int totalRouteSteps(const BoardConfig &board)
 {
     int n = 0;
     for (const InputConfig &c : board.inputs)
-        if (usesSteps(c.type) || c.hasCustomValues())   // custom values use 2 steps of the pool
+        if (isRouteType(c.type) || c.hasCustomValues())   // custom values use 2 steps of the pool
             n += c.route.size();
     return n;
 }

@@ -96,7 +96,7 @@ uint8_t Output::setState( uint8_t _state)
     if( _state != eedata.state ) oldPos = eedata.state ;   // a real change is always carried out, also before
                                                            // the output's first update (the start-up apply)
     eedata.state = _state ;
-    if( !outputNoStore ) saveEEPROM() ;     // the level crossing sets outputs all day: no EEPROM wear
+    saveEEPROM() ;
     return 0 ;
 }
 

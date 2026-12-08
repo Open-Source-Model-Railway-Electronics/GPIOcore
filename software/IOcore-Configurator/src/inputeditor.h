@@ -58,7 +58,6 @@ private:
         QSpinBox       *addr   = nullptr;     // board link: the target address
         QToolButton    *pick   = nullptr;     // aspect: choose lamp by lamp
         QDoubleSpinBox *wait   = nullptr;
-        QComboBox      *when   = nullptr;     // level crossing: 'a train comes' / 'all tracks free'
         QToolButton    *up = nullptr, *down = nullptr, *remove = nullptr;
     };
 

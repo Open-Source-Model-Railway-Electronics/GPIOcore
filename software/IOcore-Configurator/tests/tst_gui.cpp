@@ -1153,7 +1153,7 @@ private slots:
         auto *ied = w.findChild<InputEditor *>();
         QComboBox *fn = comboWith(ied, QStringLiteral("Direct control"));
         QVERIFY(fn);
-        QCOMPARE(fn->count(), 5);                 // direct control, route, sensor, level crossing, not in use
+        QCOMPARE(fn->count(), 4);                 // direct control, route, sensor, not in use
         QVERIFY(fn->findText(QStringLiteral("Sensor (occupancy)")) >= 0);
         QCOMPARE(fn->findText(QStringLiteral("Recorder")), -1);
         QCOMPARE(fn->findText(QStringLiteral("Feedback")), -1);
@@ -1223,45 +1223,6 @@ private slots:
         QVERIFY(view->board().inputs[6].route.isEmpty());
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QVERIFY(ied->findChild<QComboBox *>(QStringLiteral("firstStep")));
-    }
-
-    void levelCrossingEditor()
-    {
-        // a level crossing detector holds two lists of steps in one: 'a train comes' and 'all tracks free'
-        MainWindow w;
-        ConnectionView *view = startDemo(w);
-        auto *ied = w.findChild<InputEditor *>();
-        levelAction(w, QStringLiteral("Expert"))->trigger();
-
-        click(view, view->inputRect(6).center());
-        InputConfig c = view->board().inputs[6];
-        c.type = Crossing; c.pin = 16; c.address = AddrNone;
-        RouteStep comes{ 0, 1, false, 5 };
-        RouteStep free{ 1, 0, false, 5 };
-        free.open = true;
-        c.route = { comes, free };
-        emit ied->changed(6, c);
-        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-
-        QVector<QComboBox *> when;
-        for (QComboBox *b : ied->findChildren<QComboBox *>(QStringLiteral("when")))
-            if (b->isVisibleTo(ied)) when << b;
-        QCOMPARE(when.size(), 2);
-        QCOMPARE(when[0]->currentIndex(), 0);
-        QCOMPARE(when[1]->currentIndex(), 1);
-
-        when[0]->setCurrentIndex(1);                         // the first step is one of 'all tracks free' now
-        QVERIFY(view->board().inputs[6].route[0].open);
-        QVERIFY(view->board().inputs[6].route[1].open);
-        QCOMPARE(int(view->board().inputs[6].type), int(Crossing));
-
-        // a plain action has no such choice, and steps lose the flag when the input is no crossing any more
-        InputConfig a = view->board().inputs[6];
-        a.type = Route;
-        emit ied->changed(6, a);
-        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        for (QComboBox *b : ied->findChildren<QComboBox *>(QStringLiteral("when")))
-            QVERIFY(!b->isVisibleTo(ied));
     }
 
     void namesReplaceNumbers()

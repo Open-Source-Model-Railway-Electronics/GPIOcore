@@ -203,15 +203,7 @@ Input types:
   occupied) for block signals and servos used as semaphore arms (§2.1). Until 2026-11-16 type 4 was the recorder: the GUI loads
   a `"recorder"` input from an old file as 3; on a board an old recorder input now reads as a sensor (harmless,
   it switches nothing);
-- 5 **level crossing detector** — an occupancy detector of the level crossing (digital pin or analog condition,
-  like a sensor), one per track, plus an optional DCC address: command 0 holds it occupied, 1 lets go.
-  All inputs of type 5 form the one level crossing of the board. It is occupied as soon as one of them is, and
-  free again when all have been free for 2 s (`CROSSING_HOLD_MS`, so a gap between two wagons is no free track).
-  The **first** input of type 5 holds the actions in its route slot: the steps without `STEP_OPEN` run when the
-  crossing becomes occupied ("a train comes"), the steps with it when it becomes free ("all tracks free"). A new
-  action stops the one that is running, so a crossing that is opening closes again at once. The first look after
-  power-up or after setting an input sets the crossing (occupied or free). The steps set outputs without storing their
-  state in the EEPROM (no wear). The crossing never blocks, and is never blocked by, interlocking;
+- 5 — reserved (was the recorder's feedback input, removed 2026-11-16); the firmware reads it as 3.
 
 - 6 route **straight only** — starts when the button is pressed, or only on a DCC command
   'straight' (direction 1) for the address;
@@ -324,7 +316,7 @@ configuration uses D0/D1).
 ### Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)
 
 ```text
-byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 STEP_OPEN (level crossing)
+byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 reserved (0)
 byte 1 : value   raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
@@ -338,10 +330,6 @@ Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → `1D C8 FF 3F 2A
 **Repeating route.** `STEP_REPEAT` (0x40) on the **last** step: after that step and its wait the route starts
 again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops.
 A route never stops halfway. Without the flag a trigger while the route runs is ignored.
-
-**Level crossing.** `STEP_OPEN` (0x80): the step belongs to the action "all tracks free" of the first level crossing
-detector (input type 5, §3); without it to "a train comes". The firmware runs the steps of one kind in order and skips
-the others; it is 0 on every other input.
 
 A **board link** step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4,
 raw = 1 an extended frame with that value.

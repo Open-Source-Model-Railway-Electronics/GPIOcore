@@ -148,15 +148,7 @@ checksum : XOR of command and all payload bytes</code></pre>
  a <code>&quot;recorder&quot;</code> input from an old file as 3; on a board an old recorder input now reads as a sensor (harmless,
  it switches nothing);
 </li><li>
-5 <b>level crossing detector</b> — an occupancy detector of the level crossing (digital pin or analog condition,
-like a sensor), one per track, plus an optional DCC address: command 0 holds it occupied, 1 lets go.
-All inputs of type 5 form the one level crossing of the board. It is occupied as soon as one of them is, and
-free again when all have been free for 2 s (<code>CROSSING_HOLD_MS</code>, so a gap between two wagons is no free track).
-The <b>first</b> input of type 5 holds the actions in its route slot: the steps without <code>STEP_OPEN</code> run when the
-crossing becomes occupied ("a train comes"), the steps with it when it becomes free ("all tracks free"). A new
-action stops the one that is running, so a crossing that is opening closes again at once. The first look after
-power-up or after setting an input sets the crossing (occupied or free). The steps set outputs without storing their
-state in the EEPROM (no wear). The crossing never blocks, and is never blocked by, interlocking;
+5 — reserved (was the recorder's feedback input, removed 2026-11-16); the firmware reads it as 3.
 </li><li>
 6 route <b>straight only</b> — starts when the button is pressed, or only on a DCC command
  'straight' (direction 1) for the address;
@@ -235,7 +227,7 @@ always: the board sends the <b>announce</b>, the <code>HELLO</code> reply (<code
 <p><b>The GUI.</b> When it gets no answer to <code>REQ_VERSION</code> or <code>HELLO</code> while connecting, it does not give up: it shows <i>"Waiting for the board — press its config button briefly (Nano)…"</i> and listens for up to 30 s (<code>DeviceLink::announceWaitMs</code>) for the announce. Then it continues with <code>REQ_VERSION</code> and <code>HELLO</code>. After 30 s it shows the "No IOcore board answered" message. Disconnect cancels the wait. This is what you need over Bluetooth: opening a Bluetooth COM port does not reset the board, so after 5 s its serial port is closed (when the configuration uses D0/D1).</p>
 <h2>4. Routes</h2>
 <h3>Step = 5 bytes (firmware 2026-11-20, EEPROM layout 3)</h3>
-<pre><code>byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 STEP_OPEN (level crossing)
+<pre><code>byte 0 : bits 0-3 output id (0-15) | bit 4 raw value | bit 5 STEP_VALUES (custom value) | bit 6 STEP_REPEAT | bit 7 reserved (0)
 byte 1 : value   raw = 0: state 0 = curved, 1 = straight
                  raw = 1: aspect 0-255 (signal), angle 10-170 (servo), PWM 0-255, track 0-255 (sound, 0 = stop)
 byte 2 : wait time bits 0-7
@@ -244,7 +236,6 @@ byte 4 : extra   board link output: the target address 1-255 (0 = the output&#x2
 wait   : 14 bits of 0.1 s = 0 .. 1638.3 s (~27 min), time after this step before the next one</code></pre>
 <p>Example: output 13, aspect 200, wait time 1638.3 s, extra 42 → <code>1D C8 FF 3F 2A</code>.</p>
 <p><b>Repeating route.</b> <code>STEP_REPEAT</code> (0x40) on the <b>last</b> step: after that step and its wait the route starts again at step 0. A trigger while it runs sets "last round" (toggles it): the route finishes the round and stops. A route never stops halfway. Without the flag a trigger while the route runs is ignored.</p>
-<p><b>Level crossing.</b> <code>STEP_OPEN</code> (0x80): the step belongs to the action "all tracks free" of the first level crossing detector (input type 5, §3); without it to "a train comes". The firmware runs the steps of one kind in order and skips the others; it is 0 on every other input.</p>
 <p>A <b>board link</b> step (§12): raw = 0 sends a basic frame (curved / straight) to the address in byte 4, raw = 1 an extended frame with that value.</p>
 <ul><li>
 <b>The GUI chooses the value kind per output type.</b> Turnouts, lights and relays get curved/straight.
