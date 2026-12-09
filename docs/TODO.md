@@ -57,6 +57,10 @@ P17 (A6).
 - [x] **Core Power Shield** (`hardware/Core_Power_Shield`): finished 2026-12-05. All through-hole: the CPL is
       empty by design.
 - [ ] Optional: a small ULN2803 board for coil turnouts on IO-Core-Basic.
+- [ ] **Components check for the ordered boards** (owner, 2026-12-09): the Core Power Shield and the button ladder
+      boards (Button Addon) are ordered. Make an inventory against their BOMs: do I have all the through-hole
+      parts (headers, screw terminals, resistors for the ladder, buttons, DFPlayer, relays and so on), what is
+      missing, and what must still be ordered? Do the same for the other boards when they are ordered.
 
 ## Firmware
 
