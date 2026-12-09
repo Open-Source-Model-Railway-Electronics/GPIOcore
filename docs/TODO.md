@@ -99,8 +99,8 @@ P17 (A6).
 - [x] **Document the two new board options** (2026-12-08; Manual, `PROTOCOL.md/.html`, `EEPROM.md`): *Learn the DCC address with the config
       button* (type byte bit 7, already described) and *Roco / Z21 address offset* (type byte bit 4: the received
       address + 4 is the address of the inputs; its direction is not confirmed on a real Z21).
-- [x] **Tutorial and feature overview** (2026-12-09): `Tutorial.md` (10 lessons, files `tutorial-*`, `joystick-2-servos-pan-tilt`,
-      `servos-2-turnouts-joystick`), `Features.md`, recipes 22–25 in `examples.md`.
+- [x] **Tutorial and feature overview** (2026-12-09): `Tutorial.md` (10 lessons, files in `docs/tutorial`,
+      two joystick examples), `Features.md`, recipes 22–25 in `examples.md`.
 - [ ] **Check the Austrian (ÖBB) signal** in lesson 8 / `docs/tutorial/lesson-08-signal-austria.json` against the official signal catalogue
       (Anlage 5 of the Austrian EisbBBV): the lamp assignment follows the Roco Z21 terminal list and is unverified (how
       many green lamps *Frei* has, how *Frei mit 40 / 60 km/h* and the distant signal are shown, whether the distant
