@@ -1,4 +1,5 @@
-# Publishes the GitHub Pages site: a landing page (docs/site) with the NX-Editor at /nx-editor/.
+# Publishes the GitHub Pages site: a landing page (docs/site), the user documents as web pages (docs/*.md -> /docs/) and
+# the NX-Editor at /nx-editor/.
 # Web Serial needs a secure (https) page, so the hosted editor can write routes to the board over USB.
 name: Pages
 
@@ -8,6 +9,10 @@ on:
     paths:
       - 'software/NX-Editor/**'
       - 'docs/site/**'
+      - 'docs/*.md'
+      - 'docs/images/**'
+      - 'docs/wiring/**'
+      - 'docs/tutorial/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -34,6 +39,14 @@ jobs:
           cp -r docs/site/. _site/
           cp -r software/NX-Editor/index.html software/NX-Editor/tests.html software/NX-Editor/js software/NX-Editor/examples _site/nx-editor/
           rm -f _site/nx-editor/examples/*.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render the documents
+        run: |
+          pip install markdown
+          python docs/site/build_docs.py _site
+          rm -f _site/build_docs.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
