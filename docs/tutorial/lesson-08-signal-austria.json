@@ -1,0 +1,521 @@
+{
+  "format": "IOcore-config",
+  "version": 2,
+  "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
+  "board": {
+    "name": "Lesson 8",
+    "type": "power-core",
+    "timing": true,
+    "interlock": "auto",
+    "delay": 3,
+    "blockSignalBlinkHz": 1.0
+  },
+  "outputs": [
+    {
+      "type": "fourToneSignal",
+      "pinA": 3,
+      "pinB": 4,
+      "pinC": null,
+      "pinD": 5,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        8,
+        10,
+        0,
+        0
+      ],
+      "lampColors": [
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
+      ],
+      "name": "Main signal, head 1",
+      "index": 0
+    },
+    {
+      "type": "fourToneSignal",
+      "pinA": 6,
+      "pinB": null,
+      "pinC": 7,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        10,
+        0,
+        0
+      ],
+      "lampColors": [
+        "#22c55e",
+        "#facc15",
+        "#f8fafc",
+        "#ef4444"
+      ],
+      "name": "Main signal, head 2",
+      "index": 1
+    },
+    {
+      "type": "fourToneSignal",
+      "pinA": 8,
+      "pinB": 9,
+      "pinC": 10,
+      "pinD": 11,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        10,
+        10,
+        0,
+        0
+      ],
+      "lampColors": [
+        "#22c55e",
+        "#facc15",
+        "#22c55e",
+        "#facc15"
+      ],
+      "name": "Distant signal",
+      "index": 2
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 3
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 4
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 5
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 6
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 7
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 8
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 9
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 10
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 11
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 12
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 13
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 14
+    },
+    {
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 15
+    }
+  ],
+  "inputs": [
+    {
+      "type": "route",
+      "address": 20,
+      "pin": null,
+      "output": 0,
+      "route": [
+        {
+          "output": 0,
+          "value": 8,
+          "raw": true,
+          "delay": 0
+        },
+        {
+          "output": 1,
+          "value": 0,
+          "raw": true,
+          "delay": 0
+        }
+      ],
+      "name": "Halt (DCC 20)",
+      "index": 0
+    },
+    {
+      "type": "route",
+      "address": 21,
+      "pin": null,
+      "output": 0,
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": true,
+          "delay": 0
+        },
+        {
+          "output": 1,
+          "value": 0,
+          "raw": true,
+          "delay": 0
+        }
+      ],
+      "name": "Frei (DCC 21)",
+      "index": 1
+    },
+    {
+      "type": "route",
+      "address": 22,
+      "pin": null,
+      "output": 0,
+      "route": [
+        {
+          "output": 0,
+          "value": 2,
+          "raw": true,
+          "delay": 0
+        },
+        {
+          "output": 1,
+          "value": 0,
+          "raw": true,
+          "delay": 0
+        }
+      ],
+      "name": "Frei mit 40 km/h (DCC 22)",
+      "index": 2
+    },
+    {
+      "type": "route",
+      "address": 23,
+      "pin": null,
+      "output": 0,
+      "route": [
+        {
+          "output": 0,
+          "value": 1,
+          "raw": true,
+          "delay": 0
+        },
+        {
+          "output": 1,
+          "value": 1,
+          "raw": true,
+          "delay": 0
+        }
+      ],
+      "name": "Frei mit 60 km/h (DCC 23)",
+      "index": 3
+    },
+    {
+      "type": "latching",
+      "address": 30,
+      "pin": null,
+      "output": 2,
+      "route": [],
+      "values": [
+        {
+          "value": 10,
+          "raw": true
+        },
+        {
+          "value": 5,
+          "raw": true
+        }
+      ],
+      "name": "Distant: Vorsicht / Frei (DCC 30)",
+      "index": 4
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 5
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 6
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 7
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 8
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 9
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 10
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 11
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 12
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 13
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 14
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
+      "index": 15
+    }
+  ]
+}

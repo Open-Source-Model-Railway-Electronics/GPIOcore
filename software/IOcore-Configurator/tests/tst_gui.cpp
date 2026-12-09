@@ -2326,15 +2326,27 @@ private slots:
         w.resize(1320, 900);
         w.show();
         const QDir examples(MainWindow::examplesDir());
+        QStringList paths;                                    // the examples and the results of the tutorial lessons
         for (const QString &f : examples.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name))
+            paths << examples.filePath(f);
+        const QDir lessons(examples.filePath(QStringLiteral("../../../docs/tutorial")));
+        if (lessons.exists())
+            for (const QString &f : lessons.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name))
+                paths << lessons.filePath(f);
+        for (const QString &f : paths)
         {
-            QVERIFY2(w.loadFile(examples.filePath(f)), qPrintable(f));
+            QVERIFY2(w.loadFile(f), qPrintable(f));
             const ConnectionView *view = w.findChild<ConnectionView *>();
             for (int i = 0; i < NumOutputs; ++i)
                 QVERIFY2(!view->outputConflictShown(i), qPrintable(f + QStringLiteral(": output %1").arg(i + 1)));
             for (int i = 0; i < NumInputs; ++i)
                 QVERIFY2(!view->inputConflictShown(i), qPrintable(f + QStringLiteral(": input %1").arg(i + 1)));
         }
+        // the board link output sits on D1, which is not a port of an IOcore board, and still gets no warning
+        QVERIFY(w.loadFile(examples.filePath(QStringLiteral("controller-board-link.json"))));
+        ConnectionView *view = w.findChild<ConnectionView *>();
+        click(view, view->outputRect(0).center());
+        QVERIFY(!visibleLabel(w.findChild<OutputEditor *>(), QStringLiteral("cannot be used here")));
     }
 
     // ── Start screen, presets ───────────────────────────────────────────────

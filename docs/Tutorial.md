@@ -1,8 +1,9 @@
 # IOcore tutorial: from one turnout to signals and joysticks
 
 Ten lessons, from easy to hard. Every lesson builds on the one before, tells you **what to set in the program**
-and ends with a ready-made file that shows the result: open it with **File → Open example…**, look around, and
-change it. Everything works in **Simulate** mode, so you can follow along without a board.
+and ends with a file that holds the finished result, in the folder [`tutorial`](tutorial/). **Stuck? Peek:** open
+that file with **File → Open…**, compare it with your own board and carry on. Screenshots of all the results are at
+the [bottom of this page](#the-results-screenshots). Everything works in **Simulate** mode, so you can follow along without a board.
 
 | # | Lesson | New things |
 |---|---|---|
@@ -72,7 +73,7 @@ Two board settings help when the addresses do not come out right. Both are in **
 > **Not verified:** the offset direction is built after Roco's description, but not tested on a real Z21 yet. If
 > the turnouts answer on the wrong address with the box ticked, leave it off and use the other mode.
 
-**Result:** `tutorial-1-coils-dcc`
+**Result:** [`lesson-01-coils-dcc.json`](tutorial/lesson-01-coils-dcc.json) ([screenshot](#lesson-1))
 
 ---
 
@@ -103,7 +104,7 @@ and DCC on one input should be **Toggle**, not Absolute.
 **Try:** more buttons on the same ladder, for the turnouts of a whole yard. A ladder has 8; use P17 (A6) too on
 the IO-Core Basic. The `ladder-16-routes-a6-a7` example has two ladders with 16 buttons.
 
-**Result:** `tutorial-2-coils-ladder`
+**Result:** [`lesson-02-coils-ladder.json`](tutorial/lesson-02-coils-ladder.json) ([screenshot](#lesson-2))
 
 ---
 
@@ -142,7 +143,7 @@ The final positions are always found with your hands on the layout, not in front
   position, **F2** the straight position, **F3** moves the servo over, **F5** selects the next servo. Hold CONFIG
   2 s again to stop. Details: [Manual](Manual.md#setting-servos-at-the-layout).
 
-**Result:** `tutorial-3-servo-turnouts` (first three outputs)
+**Result:** [`lesson-03-servo-turnouts.json`](tutorial/lesson-03-servo-turnouts.json) ([screenshot](#lesson-3))
 
 ---
 
@@ -161,7 +162,7 @@ a short circuit. On an *insulated* frog (Peco Insulfrog) nothing is needed: choo
 | **Electrofrog** | 2 relays (A = straight, B = curved) | both ways, with **break before make**: while the turnout moves both relays are off for a moment, so there is never a short circuit |
 
 **Wire:** a relay **module** (with a transistor and a diode: a pin cannot drive a bare relay), on pins right after
-the servos so one module takes one row of the header. In `tutorial-3-servo-turnouts`, turnout 1 (P1) has a
+the servos so one module takes one row of the header. In `lesson-04-frogs`, turnout 1 (P1) has a
 unifrog relay on P5, turnout 2 (P2) has electrofrog relays on P6 and P7. The wiring diagrams are in the
 [relays diagram](wiring/io-core-basic/relays-16.png).
 
@@ -179,13 +180,13 @@ relays on two more outputs, and you do *not* tick *LOW*).
 **Check it** with a lamp or a meter on the frog before you put a loco on it. If the polarity is wrong, swap the
 frog connections at the relay, or in a servo with the CONFIG button press **F4**: that inverts its frog relays.
 
-**Result:** `tutorial-3-servo-turnouts` (outputs 1 and 2)
+**Result:** [`lesson-04-frogs.json`](tutorial/lesson-04-frogs.json) ([screenshot](#lesson-4))
 
 ---
 
 ## Lesson 5: More from a servo: angles, bounce, actions
 
-Outputs 4 and 5 of `tutorial-3-servo-turnouts` are a **semaphore arm** and a **crane**. They show what else a servo
+Outputs 4 and 5 of `lesson-05-servo-extras` are a **semaphore arm** and a **crane**. They show what else a servo
 can do.
 
 ### An angle with DCC extended
@@ -213,10 +214,11 @@ Even better: the arm **follows a detector** (Expert level). A *Sensor* input on 
 
 ### A crane that moves by itself (an action)
 
-Input 6 is an **Action**: out to 45°, wait 3 s, to 135°, wait 3 s, back to 90°. One DCC command (address 10) or
-one button starts the whole movement. Actions are the next lesson.
+The crane can also move by itself: out to 45°, wait 3 s, to 135°, wait 3 s, back to 90°, started by one DCC
+command (address 10) or one button. That is an **Action**, and actions are the next lesson (input 6 of
+`lesson-06-actions`).
 
-**Result:** `tutorial-3-servo-turnouts`
+**Result:** [`lesson-05-servo-extras.json`](tutorial/lesson-05-servo-extras.json) ([screenshot](#lesson-5))
 
 ---
 
@@ -226,7 +228,7 @@ An **Action** is a list of steps that the board does one after another. Each ste
 value** and then waits. Everything with more than one output at a time is an action: a track route, a crane
 animation, a level crossing.
 
-**Make one** (the *All turnouts straight* action of `tutorial-3-servo-turnouts`, input 7):
+**Make one** (the *All turnouts straight* action of `lesson-06-actions`, input 7):
 
 1. Input 7: function **Action**, **DCC address 11**. *Action starts on:* *any command*.
 2. Add the steps: *Turnout 1 → straight*, wait 1 s; *Turnout 2 → straight*, wait 1 s; *Turnout 3 → straight*.
@@ -252,7 +254,7 @@ animation, a level crossing.
 run), *On* (the second is ignored) and *Automatic* (actions with turnouts one at a time, lights may run together).
 Use *Automatic* or *Off* with a repeating action.
 
-**Result:** `tutorial-3-servo-turnouts`. More ideas: [examples](examples.md), recipes 6, 8, 9, 10.
+**Result:** [`lesson-06-actions.json`](tutorial/lesson-06-actions.json) ([screenshot](#lesson-6)). More ideas: [examples](examples.md), recipes 6, 8, 9, 10.
 
 ---
 
@@ -265,7 +267,7 @@ action that sets both in the right order.
 depends on the era and the signal; use what fits yours.)
 
 **You need:** a **Power-Core**, a signal with a **common +**: the common wire on **VCC (+)**, each lamp on its own
-OUT. LEDs need their series resistor in the signal. In `tutorial-4-signal-nl`: turnout on P1 and P2, signal lamps
+OUT. LEDs need their series resistor in the signal. In `lesson-07-signal-nl`: turnout on P1 and P2, signal lamps
 on **P3 (A, green), P4 (B, yellow), P5 (D, red)**.
 
 **The 4-aspect signal output.** A signal has up to four lamps: **A green, B yellow, C white, D red**. Red (stop) is
@@ -302,7 +304,7 @@ single green or red button on the throttle sets the whole route in the right ord
 **Block signals.** If the signal must be red whenever the block behind it is occupied, use the **Block signal**
 output with a **Sensor** input. See the [Manual](Manual.md#block-signals) and recipe 17.
 
-**Result:** `tutorial-4-signal-nl`. Also: `signals-5x3-lamps` (five 3-lamp signals).
+**Result:** [`lesson-07-signal-nl.json`](tutorial/lesson-07-signal-nl.json) ([screenshot](#lesson-7)). Also: `signals-5x3-lamps` (five 3-lamp signals).
 
 ---
 
@@ -326,13 +328,13 @@ green and yellow there are a second green and a white lamp. So use **two signal 
 
 **You need:** a Power-Core, a signal with a common +, three signal outputs (main head 1, main head 2, distant).
 
-**In the program** (file `tutorial-5-signal-austria`)
+**In the program** (file `lesson-08-signal-austria`)
 
 | Output | Lamps | Pins |
 |---|---|---|
-| 1 Main signal, head 1 | A green, B yellow, D red | P3, P4, P5 |
-| 2 Main signal, head 2 | A green (the second one), C white | P6, P7 |
-| 3 Distant signal | A green, B yellow, C green (2), D yellow (2) | P8–P11 |
+| 1 Main signal, head 1 | A green, B yellow, D red | P1, P2, P3 |
+| 2 Main signal, head 2 | A green (the second one), C white | P4, P5 |
+| 3 Distant signal | A green, B yellow, C green (2), D yellow (2) | P6–P9 |
 
 The lamps are the same 4-aspect signal outputs as in lesson 7. The colours at the top are only for the screen; set
 them to what you use.
@@ -362,7 +364,7 @@ numbers** window gives the numbers.
 **Same trick for other signals.** Every signal that needs more lamps than four is solved like this: split the
 lamps over outputs and let **one action set them all**.
 
-**Result:** `tutorial-5-signal-austria`
+**Result:** [`lesson-08-signal-austria.json`](tutorial/lesson-08-signal-austria.json) ([screenshot](#lesson-8))
 
 ---
 
@@ -380,7 +382,7 @@ and a joystick-driven motor.
 
 ### Pan and tilt: two servos on a joystick
 
-File `joystick-2-servos-pan-tilt`.
+File `lesson-09a-joystick-pan-tilt`.
 
 1. **Output 1:** *Servo*, P1, positions 30° and 150°, 10 ms/°. Name it *Pan*.
 2. **Output 2:** *Servo*, P2, positions 60° and 120°, name *Tilt*.
@@ -393,7 +395,7 @@ servo stands in the middle of its two positions. Narrow the end positions to set
 
 ### Two servo turnouts, a motor and a crane on one board
 
-File `servos-2-turnouts-joystick`. It is the joystick example of lesson 9, now with two turnouts next to it:
+File `lesson-09b-servos-joystick-motor`. It is the joystick example of lesson 9, now with two turnouts next to it:
 
 | Output | What | Pin |
 |---|---|---|
@@ -413,7 +415,7 @@ File `servos-2-turnouts-joystick`. It is the joystick example of lesson 9, now w
 - A **10 kΩ** joystick bends the middle a little: make the dead zone larger.
 - **The turnouts** are normal servo turnouts (lesson 3), unaffected by the joystick.
 
-**Result:** `joystick-2-servos-pan-tilt`, `servos-2-turnouts-joystick`, also `joystick-motor-servo`.
+**Result:** [`lesson-09a-joystick-pan-tilt.json`](tutorial/lesson-09a-joystick-pan-tilt.json) ([screenshot](#lesson-9)) and [`lesson-09b-servos-joystick-motor.json`](tutorial/lesson-09b-servos-joystick-motor.json) ([screenshot](#lesson-9)). Also: the `joystick-motor-servo` example.
 
 ---
 
@@ -425,16 +427,19 @@ Link the boards with two wires: **LINK OUT** of the first to **LINK IN** of the 
 board passes the commands on and carries them out as if they came from your command station. So: **a step "#5
 straight" over the link acts exactly like a DCC command for address 5**.
 
-**The receiving board** needs nothing special. Take lesson 1 (`tutorial-1-coils-dcc`): its four turnouts answer to
+**The receiving board** needs nothing special. Take the board of lesson 1 (`lesson-10b-receiver`): its four turnouts answer to
 addresses 1 to 4, from your command station and from the link.
 
-**The sending board** (`controller-board-link`):
+**The sending board** (`lesson-10a-sender`, an IO-Core Basic with the buttons of a ladder on P17):
 
 1. **Output 1:** type **Board link (TX)**. This is the output that sends.
 2. **Input 1:** function **Action**, a button on a pin (or a DCC address). Its steps go to the board link output
    and each one carries an **address** (#1–#255) and **curved**, **straight** or a **value**:
-   - step 1: board link → address 1, straight
-   - step 2: board link → address 2, curved, wait 1 s
+   - step 1: board link → address 1, straight, wait 1 s
+   - step 2: board link → address 2, straight
+
+   Button 1 now sets turnouts 1 and 2 straight, one after the other. Button 2 does the same *curved*, button 3
+   sets turnout 3.
 3. The wait time of a step is also the **time between the commands**, so the turnouts move one by one.
 
 A **value** step works like DCC extended: a signal on the other board shows that aspect, a servo goes to that angle.
@@ -464,7 +469,11 @@ for the two things that have **no steps**:
 
 If you find yourself setting an own address for a push button, make it an action instead.
 
-**Result:** `controller-board-link` (sending), `tutorial-1-coils-dcc` (receiving)
+In the file the board link output has **own address 4**, and input 4 is a **panel switch on P11**, direct control,
+*Absolute*, without steps: the switch sends straight or curved to address 4, so it throws turnout 4 of the receiving
+board.
+
+**Result:** [`lesson-10a-sender.json`](tutorial/lesson-10a-sender.json) ([screenshot](#lesson-10)) and [`lesson-10b-receiver.json`](tutorial/lesson-10b-receiver.json) (the board of lesson 1).
 
 ---
 
@@ -474,3 +483,71 @@ If you find yourself setting an own address for a push button, make it an action
 - [Manual](Manual.md): the complete reference.
 - [Features](Features.md): the whole list on one page.
 - Build your own: **File → Open example…**, change it, save it under your own name.
+
+---
+
+## The results (screenshots)
+
+How your board looks at the end of each lesson, with the file it comes from. Dark theme, Expert level.
+
+### Lesson 1
+
+Output 1 is a double pulse (P1, P2, 200 ms), input 1 has DCC address 1. File: [`lesson-01-coils-dcc.json`](tutorial/lesson-01-coils-dcc.json)
+
+![Lesson 1](images/tutorial/lesson-01-coils-dcc.png)
+
+### Lesson 2
+
+Input 1 has a DCC address *and* the button of a ladder on P18 (*at a value*, threshold 176). File: [`lesson-02-coils-ladder.json`](tutorial/lesson-02-coils-ladder.json)
+
+![Lesson 2](images/tutorial/lesson-02-coils-ladder.png)
+
+### Lesson 3
+
+Three servo turnouts with DCC addresses 1 to 3, turnout 1 also on a button (P11). File: [`lesson-03-servo-turnouts.json`](tutorial/lesson-03-servo-turnouts.json)
+
+![Lesson 3](images/tutorial/lesson-03-servo-turnouts.png)
+
+### Lesson 4
+
+Turnout 2 with an electrofrog (relays on P6 and P7); turnout 1 has a unifrog on P5. File: [`lesson-04-frogs.json`](tutorial/lesson-04-frogs.json)
+
+![Lesson 4](images/tutorial/lesson-04-frogs.png)
+
+### Lesson 5
+
+The semaphore arm: bounce at position 0, 15 ms per degree. The crane has custom values 45° / 135°. File: [`lesson-05-servo-extras.json`](tutorial/lesson-05-servo-extras.json)
+
+![Lesson 5](images/tutorial/lesson-05-servo-extras.png)
+
+### Lesson 6
+
+Input 6, an action for the crane: three steps with their wait times. Input 7 sets all turnouts straight. File: [`lesson-06-actions.json`](tutorial/lesson-06-actions.json)
+
+![Lesson 6](images/tutorial/lesson-06-actions.png)
+
+### Lesson 7
+
+The action *Straight ahead* (DCC 10, straight only): the signal red, the turnout, then green. File: [`lesson-07-signal-nl.json`](tutorial/lesson-07-signal-nl.json)
+
+![Lesson 7](images/tutorial/lesson-07-signal-nl.png)
+
+### Lesson 8
+
+*Frei mit 60 km/h*: one action with two steps, so two outputs together show one aspect. File: [`lesson-08-signal-austria.json`](tutorial/lesson-08-signal-austria.json)
+
+![Lesson 8](images/tutorial/lesson-08-signal-austria.png)
+
+### Lesson 9
+
+Two follow inputs, one per axis of the joystick: pan on P17, tilt on P18. The file of part two, *lesson-09b-servos-joystick-motor*, has the same look with a motor and two turnouts added. File: [`lesson-09a-joystick-pan-tilt.json`](tutorial/lesson-09a-joystick-pan-tilt.json)
+
+![Lesson 9](images/tutorial/lesson-09a-joystick-pan-tilt.png)
+
+### Lesson 10
+
+The sender: buttons 1 to 3 are actions with steps to the board link (#1, #2, ...), the panel switch uses the own address 4. File: [`lesson-10a-sender.json`](tutorial/lesson-10a-sender.json)
+
+![Lesson 10](images/tutorial/lesson-10a-sender.png)
+
+Lesson 10 also has [`lesson-10b-receiver.json`](tutorial/lesson-10b-receiver.json): the board of lesson 1, which receives the commands.

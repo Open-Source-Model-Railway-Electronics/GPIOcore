@@ -3,8 +3,8 @@
   "version": 2,
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "Tut 1 coils",
-    "type": "power-core",
+    "name": "Lesson 3",
+    "type": "iocore-basic",
     "timing": false,
     "interlock": "auto",
     "delay": 3,
@@ -12,9 +12,9 @@
   },
   "outputs": [
     {
-      "type": "doublePulse",
+      "type": "servo",
       "pinA": 3,
-      "pinB": 4,
+      "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -22,18 +22,18 @@
       "relayC": null,
       "state": 0,
       "data": [
+        80,
+        100,
         20,
-        0,
-        0,
         0
       ],
       "name": "Turnout 1",
       "index": 0
     },
     {
-      "type": "doublePulse",
-      "pinA": 5,
-      "pinB": 6,
+      "type": "servo",
+      "pinA": 4,
+      "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -41,18 +41,18 @@
       "relayC": null,
       "state": 0,
       "data": [
+        80,
+        100,
         20,
-        0,
-        0,
         0
       ],
       "name": "Turnout 2",
       "index": 1
     },
     {
-      "type": "doublePulse",
-      "pinA": 7,
-      "pinB": 8,
+      "type": "servo",
+      "pinA": 5,
+      "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -60,18 +60,18 @@
       "relayC": null,
       "state": 0,
       "data": [
-        20,
-        0,
-        0,
+        70,
+        110,
+        50,
         0
       ],
-      "name": "Turnout 3",
+      "name": "Turnout 3 (slow)",
       "index": 2
     },
     {
-      "type": "doublePulse",
-      "pinA": 9,
-      "pinB": 10,
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -79,12 +79,11 @@
       "relayC": null,
       "state": 0,
       "data": [
-        20,
+        0,
         0,
         0,
         0
       ],
-      "name": "Turnout 4",
       "index": 3
     },
     {
@@ -306,12 +305,12 @@
   ],
   "inputs": [
     {
-      "type": "latching",
+      "type": "momentary",
       "address": 1,
-      "pin": null,
+      "pin": 14,
       "output": 0,
       "route": [],
-      "name": "Turnout 1 (DCC 1)",
+      "name": "Turnout 1 (DCC 1, button on P11)",
       "index": 0
     },
     {
@@ -333,12 +332,11 @@
       "index": 2
     },
     {
-      "type": "latching",
-      "address": 4,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
-      "output": 3,
+      "output": 0,
       "route": [],
-      "name": "Turnout 4 (DCC 4)",
       "index": 3
     },
     {

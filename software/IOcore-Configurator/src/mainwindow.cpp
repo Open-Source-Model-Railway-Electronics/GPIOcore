@@ -2002,7 +2002,9 @@ QStringList MainWindow::outputWarnings(int i) const
         if (s < info.pinCount && p == PinNA && !optional)
             w << tr("%1 is not set.").arg(trGpio(roles[s]));
         if (p >= NumPins) continue;
-        const QString reserved = pinReservedReason(p);
+        // The board link and the sound output have the serial line (D1) as their fixed pin: not a port, and fine
+        const bool serialLine = p == 1 && (c.type == BoardLink || c.type == SoundEffect);
+        const QString reserved = serialLine ? QString() : pinReservedReason(p);
         if (!reserved.isEmpty())
             w << tr("%1 uses %2, which cannot be used here: %3.").arg(trGpio(roles[s]), pinName(p), reserved);
         for (const auto &u : usage[p])

@@ -2644,8 +2644,14 @@ private slots:
     // Every example loads, has names, uses only pins its board type has, no pin twice, and fits the route pool
     void examplesAreValid()
     {
-        const QStringList files = QDir(QStringLiteral(IOCORE_EXAMPLES_DIR)).entryList({ QStringLiteral("*.json") });
+        QStringList files = QDir(QStringLiteral(IOCORE_EXAMPLES_DIR)).entryList({ QStringLiteral("*.json") });
         QVERIFY(files.size() >= 20);
+        // the results of the tutorial lessons (docs/tutorial) must be just as valid
+        const QString tutorial = QStringLiteral("../../../docs/tutorial/");
+        const QStringList lessons = QDir(QStringLiteral(IOCORE_EXAMPLES_DIR "/") + tutorial).entryList({ QStringLiteral("*.json") });
+        QVERIFY(lessons.size() >= 12);
+        for (const QString &l : lessons)
+            files << tutorial + l;
         for (const QString &file : files)
         {
             BoardConfig b;
@@ -2751,19 +2757,19 @@ private slots:
             sim.dccAccessory(101, 1);
             QTRY_VERIFY(sim.pin(3).pwm > 0);
         }
-        {   // tutorial 2: a button on the ladder (A7, button 2) toggles turnout 2, DCC sets it
+        {   // lesson 2: a button on the ladder (A7, button 2) toggles turnout 2, DCC sets it
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
-            loadExample(sim, example("tutorial-2-coils-ladder.json"));
+            loadExample(sim, example("../../../docs/tutorial/lesson-02-coils-ladder.json"));
             sim.dccAccessory(2, 1);
             QTRY_COMPARE(int(sim.output(1).state), 1);
             sim.setAnalogValue(7, 304);                      // button 2 pressed: toggles
             QTRY_COMPARE(int(sim.output(1).state), 0);
         }
-        {   // tutorial 4: "straight" = signal red, turnout, signal green; "curved" ends on yellow
+        {   // lesson 7: "straight" = signal red, turnout, signal green; "curved" ends on yellow
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
-            loadExample(sim, example("tutorial-4-signal-nl.json"));
+            loadExample(sim, example("../../../docs/tutorial/lesson-07-signal-nl.json"));
             sim.dccAccessory(10, 1);
             QTRY_VERIFY_WITH_TIMEOUT(sim.pin(7).level, 2000);               // red (D on D7) first
             sim.advanceClock(1500);
@@ -2774,10 +2780,10 @@ private slots:
             sim.advanceClock(1500);
             QTRY_VERIFY_WITH_TIMEOUT(sim.pin(6).level && !sim.pin(7).level && !sim.pin(5).level, 3000);   // yellow
         }
-        {   // tutorial 5: Austrian main signal, one aspect on two outputs: "Frei mit 60" = green on head 1 AND head 2
+        {   // lesson 8: Austrian main signal, one aspect on two outputs: "Frei mit 60" = green on head 1 AND head 2
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
-            loadExample(sim, example("tutorial-5-signal-austria.json"));
+            loadExample(sim, example("../../../docs/tutorial/lesson-08-signal-austria.json"));
             QTRY_VERIFY(sim.pin(5).level && !sim.pin(6).level);             // start: red on head 1, head 2 dark
             sim.dccAccessory(23, 1);
             QTRY_VERIFY(sim.pin(3).level && sim.pin(6).level && !sim.pin(5).level);
@@ -2785,6 +2791,17 @@ private slots:
             QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);
             sim.dccAccessory(30, 1);                         // distant: Frei = the two green lamps
             QTRY_VERIFY(sim.pin(8).level && sim.pin(10).level && !sim.pin(9).level);
+        }
+        {   // lesson 10: button 1 on the ladder sends "#1 straight", then "#2 straight" over the board link
+            SimulatedDevice sim;
+            QVERIFY(sim.open(QIODevice::ReadWrite));
+            linkMode(sim);
+            loadExample(sim, example("../../../docs/tutorial/lesson-10a-sender.json"));
+            sim.clearLinkSent();
+            sim.setAnalogValue(6, 176);
+            QTRY_VERIFY_WITH_TIMEOUT(sim.linkSent().startsWith(linkFrame(false, 1, 1)), 3000);
+            sim.advanceClock(1500);
+            QTRY_COMPARE_WITH_TIMEOUT(sim.linkSent(), linkFrame(false, 1, 1) + linkFrame(false, 2, 1), 5000);
         }
         {   // controller: A6 button 2 starts route 2, which sends "#2 straight" over the board link
             SimulatedDevice sim;

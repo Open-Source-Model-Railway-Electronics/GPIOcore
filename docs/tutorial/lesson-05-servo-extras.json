@@ -3,61 +3,57 @@
   "version": 2,
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "Tut 4 NL signal",
-    "type": "power-core",
-    "timing": true,
+    "name": "Lesson 5",
+    "type": "iocore-basic",
+    "timing": false,
     "interlock": "auto",
     "delay": 3,
     "blockSignalBlinkHz": 1.0
   },
   "outputs": [
     {
-      "type": "doublePulse",
+      "type": "servo",
       "pinA": 3,
-      "pinB": 4,
+      "pinB": null,
       "pinC": null,
       "pinD": null,
       "relayA": null,
       "relayB": null,
-      "relayC": null,
+      "relayC": 7,
       "state": 0,
       "data": [
+        80,
+        100,
         20,
-        0,
-        0,
         0
       ],
-      "name": "Turnout",
+      "invertFrog": true,
+      "name": "Turnout 1 (unifrog)",
       "index": 0
     },
     {
-      "type": "fourToneSignal",
-      "pinA": 5,
-      "pinB": 6,
+      "type": "servo",
+      "pinA": 4,
+      "pinB": null,
       "pinC": null,
-      "pinD": 7,
-      "relayA": null,
-      "relayB": null,
+      "pinD": null,
+      "relayA": 8,
+      "relayB": 9,
       "relayC": null,
       "state": 0,
       "data": [
-        8,
-        10,
-        0,
+        80,
+        100,
+        20,
         0
       ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#f8fafc",
-        "#ef4444"
-      ],
-      "name": "Entry signal",
+      "invertFrog": true,
+      "name": "Turnout 2 (electrofrog)",
       "index": 1
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "servo",
+      "pinA": 5,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -66,16 +62,17 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
-        0,
+        70,
+        110,
+        50,
         0
       ],
+      "name": "Turnout 3 (slow)",
       "index": 2
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "servo",
+      "pinA": 6,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -84,16 +81,17 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
-        0,
-        0
+        90,
+        135,
+        15,
+        16
       ],
+      "name": "Semaphore arm (bounces at stop)",
       "index": 3
     },
     {
-      "type": "notInUse",
-      "pinA": null,
+      "type": "servo",
+      "pinA": 10,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -102,11 +100,12 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
-        0,
-        0,
+        30,
+        150,
+        10,
         0
       ],
+      "name": "Crane",
       "index": 4
     },
     {
@@ -310,12 +309,12 @@
   ],
   "inputs": [
     {
-      "type": "latching",
+      "type": "momentary",
       "address": 1,
-      "pin": null,
+      "pin": 14,
       "output": 0,
       "route": [],
-      "name": "Turnout (DCC 1)",
+      "name": "Turnout 1 (DCC 1, button on P11)",
       "index": 0
     },
     {
@@ -324,81 +323,44 @@
       "pin": null,
       "output": 1,
       "route": [],
-      "values": [
-        {
-          "value": 8,
-          "raw": true
-        },
-        {
-          "value": 1,
-          "raw": true
-        }
-      ],
-      "name": "Signal red / green (DCC 2, extended 2 = yellow)",
+      "name": "Turnout 2 (DCC 2)",
       "index": 1
     },
     {
-      "type": "routeStraight",
-      "address": 10,
+      "type": "latching",
+      "address": 3,
       "pin": null,
-      "output": 0,
-      "route": [
-        {
-          "output": 1,
-          "value": 8,
-          "raw": true,
-          "delay": 5
-        },
-        {
-          "output": 0,
-          "value": 1,
-          "raw": false,
-          "delay": 10
-        },
-        {
-          "output": 1,
-          "value": 1,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Straight ahead (DCC 10 straight)",
+      "output": 2,
+      "route": [],
+      "name": "Turnout 3 (DCC 3)",
       "index": 2
     },
     {
-      "type": "routeCurved",
-      "address": 10,
+      "type": "latching",
+      "address": 4,
       "pin": null,
-      "output": 0,
-      "route": [
-        {
-          "output": 1,
-          "value": 8,
-          "raw": true,
-          "delay": 5
-        },
-        {
-          "output": 0,
-          "value": 0,
-          "raw": false,
-          "delay": 10
-        },
-        {
-          "output": 1,
-          "value": 2,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Diverging (DCC 10 curved)",
+      "output": 3,
+      "route": [],
+      "name": "Semaphore arm (DCC 4)",
       "index": 3
     },
     {
-      "type": "notInUse",
-      "address": null,
+      "type": "latching",
+      "address": 5,
       "pin": null,
-      "output": 0,
+      "output": 4,
       "route": [],
+      "values": [
+        {
+          "value": 45,
+          "raw": true
+        },
+        {
+          "value": 135,
+          "raw": true
+        }
+      ],
+      "name": "Crane (DCC 5: 45 / 135, extended 10-170)",
       "index": 4
     },
     {

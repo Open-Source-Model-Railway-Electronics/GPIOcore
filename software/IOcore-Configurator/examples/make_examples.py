@@ -85,7 +85,9 @@ def dcc_inputs(n, first=1, what="Turnout"):
 # Files of earlier versions that are replaced by the ones below
 for old in ("ahob-level-crossing.json", "aki-level-crossing.json", "servo-decoder-electrofrog.json",
             "servo-decoder-unifrog.json", "switch-decoder-16.json", "inputs-routes-8.json",
-            "inputs-resistor-ladder-8.json", "day-night-rgbw-sound.json"):
+            "inputs-resistor-ladder-8.json", "day-night-rgbw-sound.json", "tutorial-1-coils-dcc.json",
+            "tutorial-2-coils-ladder.json", "tutorial-3-servo-turnouts.json", "tutorial-4-signal-nl.json",
+            "tutorial-5-signal-austria.json"):
     (OUT / old).unlink(missing_ok=True)
 
 # ── Decoders: one output per DCC address, addresses 1, 2, 3, ... ────────────────────────────────────────────
@@ -321,37 +323,61 @@ save("routes-demo.json", board("Actions demo",
       inp("latching", 3, None, 5, name="Platform lamp (DCC 3)"),
       inp("momentary", None, 19, 6, name="Crane button")], timing=True))
 
-# ═══ Tutorial files (docs/Tutorial.md): the board as it is at the end of a lesson ═══════════════════════════════
+# ═══ Tutorial files (docs/Tutorial.md): the board as it is at the END of each lesson, to peek at when you are stuck.
+# They go to docs/tutorial, not to this folder.
+TUT = OUT.parent.parent.parent / "docs" / "tutorial"
+TUT.mkdir(exist_ok=True)
+
+
+def save_tut(file, cfg):
+    global OUT
+    keep, OUT = OUT, TUT
+    save(file, cfg)
+    OUT = keep
+
+
 # Lesson 1: four coil turnouts with DCC addresses 1-4 (Power-Core)
 coils = [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(4)]
-save("tutorial-1-coils-dcc.json", board("Tut 1 coils", list(coils), dcc_inputs(4), type_=POWER))
+save_tut("lesson-01-coils-dcc.json", board("Lesson 1", list(coils), dcc_inputs(4), type_=POWER))
 
 # Lesson 2: the same turnouts, now also with four buttons on one pin (a resistor ladder on A7 = P18). One input per
 # turnout holds both triggers: the DCC address and the button. A toggle input: DCC sets the state, the button
 # toggles from there.
 ins = [inp("momentary", k + 1, None, k, name=f"Turnout {k + 1} (DCC {k + 1}, button {k + 1})",
            analog={"mode": "at", "channel": 7, "threshold": LADDER[k]}) for k in range(4)]
-save("tutorial-2-coils-ladder.json", board("Tut 2 ladder", list(coils), ins, type_=POWER))
+save_tut("lesson-02-coils-ladder.json", board("Lesson 2", list(coils), ins, type_=POWER))
 
-# Lesson 3: servo turnouts, frog relays, bounce, a crane with an angle and two actions (IO-Core Basic)
+# Lesson 3: three servo turnouts (IO-Core Basic), DCC 1-3, a button for turnout 1 on P11 (A0)
+servos3 = [out("servo", 3, data=(80, 100, 20, 0), name="Turnout 1"),
+           out("servo", 4, data=(80, 100, 20, 0), name="Turnout 2"),
+           out("servo", 5, data=(70, 110, 50, 0), name="Turnout 3 (slow)")]
+ins3 = [inp("momentary", 1, 14, 0, name="Turnout 1 (DCC 1, button on P11)"),
+        inp("latching", 2, None, 1, name="Turnout 2 (DCC 2)"),
+        inp("latching", 3, None, 2, name="Turnout 3 (DCC 3)")]
+save_tut("lesson-03-servo-turnouts.json", board("Lesson 3", servos3, ins3))
+
+# Lesson 4: frog relays: a unifrog on turnout 1 (P5), an electrofrog on turnout 2 (P6, P7)
+servos4 = [out("servo", 3, rc=7, data=(80, 100, 20, 0), name="Turnout 1 (unifrog)"),
+           out("servo", 4, ra=8, rb=9, data=(80, 100, 20, 0), name="Turnout 2 (electrofrog)"),
+           out("servo", 5, data=(70, 110, 50, 0), name="Turnout 3 (slow)")]
+save_tut("lesson-04-frogs.json", board("Lesson 4", servos4, ins3))
+
+# Lesson 5: a semaphore arm that bounces at its stop, a crane with custom values (and DCC extended angles)
 BOUNCE0 = 0x10                                           # data[3] bit 4: bounces at position 0
-outs = [out("servo", 3, rc=7, data=(80, 100, 20, 0), name="Turnout 1 (unifrog)"),
-        out("servo", 4, ra=8, rb=9, data=(80, 100, 20, 0), name="Turnout 2 (electrofrog)"),
-        out("servo", 5, data=(70, 110, 50, 0), name="Turnout 3 (slow)"),
-        out("servo", 6, data=(90, 135, 15, BOUNCE0), name="Semaphore arm (bounces at stop)"),
-        out("servo", 10, data=(30, 150, 10, 0), name="Crane")]
-ins = [inp("momentary", 1, 14, 0, name="Turnout 1 (DCC 1, button on P11)"),
-       inp("latching", 2, None, 1, name="Turnout 2 (DCC 2)"),
-       inp("latching", 3, None, 2, name="Turnout 3 (DCC 3)"),
-       inp("latching", 4, None, 3, name="Semaphore arm (DCC 4)"),
-       inp("latching", 5, None, 4, name="Crane angle (DCC 5, extended 10-170)"),
-       inp("route", 10, None, route=[step(4, 45, True, 30), step(4, 135, True, 30), step(4, 90, True, 0)],
-           name="Crane: out and back (DCC 10)"),
-       inp("route", 11, None, route=[step(0, 1, delay=10), step(1, 1, delay=10), step(2, 1)],
-           name="All turnouts straight (DCC 11)")]
-save("tutorial-3-servo-turnouts.json", board("Tut 3 servos", outs, ins, timing=True))
+servos5 = servos4 + [out("servo", 6, data=(90, 135, 15, BOUNCE0), name="Semaphore arm (bounces at stop)"),
+                     out("servo", 10, data=(30, 150, 10, 0), name="Crane")]
+ins5 = ins3 + [inp("latching", 4, None, 3, name="Semaphore arm (DCC 4)"),
+               inp("latching", 5, None, 4, values=(45, 135), name="Crane (DCC 5: 45 / 135, extended 10-170)")]
+save_tut("lesson-05-servo-extras.json", board("Lesson 5", servos5, ins5))
 
-# Lesson 4: a Dutch 3-aspect signal (green, yellow, red) and a coil turnout; two actions (Power-Core)
+# Lesson 6: two actions: the crane out and back (DCC 10) and all turnouts straight (DCC 11)
+ins6 = ins5 + [inp("route", 10, None, route=[step(4, 45, True, 30), step(4, 135, True, 30), step(4, 90, True, 0)],
+                   name="Crane: out and back (DCC 10)"),
+               inp("route", 11, None, route=[step(0, 1, delay=10), step(1, 1, delay=10), step(2, 1)],
+                   name="All turnouts straight (DCC 11)")]
+save_tut("lesson-06-actions.json", board("Lesson 6", servos5, ins6, timing=True))
+
+# Lesson 7: a Dutch 3-aspect signal (green, yellow, red) and a coil turnout; two actions (Power-Core)
 # Signal lamps: A green = 1, B yellow = 2, D red = 8
 outs = [out("doublePulse", 3, 4, data=COIL, name="Turnout"),
         out("fourToneSignal", *signal_pins([5, 6, 7], "ABD"), data=(LAMP_D, 10, 0, 0), lamps=COLORS, name="Entry signal")]
@@ -361,9 +387,9 @@ ins = [inp("latching", 1, None, 0, name="Turnout (DCC 1)"),
            route=[step(1, LAMP_D, True, 5), step(0, 1, delay=10), step(1, LAMP_A, True, 0)]),
        inp("routeCurved", 10, None, name="Diverging (DCC 10 curved)",
            route=[step(1, LAMP_D, True, 5), step(0, 0, delay=10), step(1, LAMP_B, True, 0)])]
-save("tutorial-4-signal-nl.json", board("Tut 4 NL signal", outs, ins, timing=True, type_=POWER))
+save_tut("lesson-07-signal-nl.json", board("Lesson 7", outs, ins, timing=True, type_=POWER))
 
-# Lesson 5: an Austrian main signal (OeBB): more lamps than one 4-lamp signal output has, so two outputs show ONE
+# Lesson 8: an Austrian main signal (OeBB): more lamps than one 4-lamp signal output has, so two outputs show ONE
 # aspect. ASSUMPTION: the lamp assignment follows the terminal list of the Roco Z21 signal decoder (head 1: red,
 # green, yellow; head 2: second green, white); check it against the OeBB signal catalogue before you copy it.
 # The distant signal (two yellow = Vorsicht, two green = Frei) is a separate output: it belongs to the NEXT main signal.
@@ -378,7 +404,7 @@ ins = [inp("route", 20, None, name="Halt (DCC 20)", route=[step(0, LAMP_D, True,
        inp("route", 22, None, name="Frei mit 40 km/h (DCC 22)", route=[step(0, LAMP_B, True, 0), step(1, 0, True, 0)]),
        inp("route", 23, None, name="Frei mit 60 km/h (DCC 23)", route=[step(0, LAMP_A, True, 0), step(1, LAMP_A, True, 0)]),
        inp("latching", 30, None, 2, values=(LAMP_B | LAMP_D, LAMP_A | LAMP_C), name="Distant: Vorsicht / Frei (DCC 30)")]
-save("tutorial-5-signal-austria.json", board("Tut 5 AT signal", outs, ins, timing=True, type_=POWER))
+save_tut("lesson-08-signal-austria.json", board("Lesson 8", outs, ins, timing=True, type_=POWER))
 
 # Joysticks: two servos (pan and tilt) on A6 and A7
 save("joystick-2-servos-pan-tilt.json", board("Pan tilt",
@@ -395,3 +421,22 @@ save("servos-2-turnouts-joystick.json", board("2 servos + stick",
      [follow(6, "up", 0, "Joystick X forward"), follow(6, "down", 1, "Joystick X reverse"),
       inp("latching", 1, None, 2, name="Turnout 1 (DCC 1)"), inp("latching", 2, None, 3, name="Turnout 2 (DCC 2)"),
       follow(7, "full", 4, "Joystick Y crane", dead=0)]))
+
+# Lesson 9: the same two files, as the end of the lesson
+save_tut("lesson-09a-joystick-pan-tilt.json", json.loads((OUT / "joystick-2-servos-pan-tilt.json").read_text(encoding="utf-8")))
+save_tut("lesson-09b-servos-joystick-motor.json", json.loads((OUT / "servos-2-turnouts-joystick.json").read_text(encoding="utf-8")))
+
+# Lesson 10: the sender (IO-Core Basic) talks over the board link, the receiver is the board of lesson 1.
+# Buttons 1-3 on a ladder on A6 (P17): actions with steps to addresses 1-4. A panel switch on P11 sends straight / curved
+# to the OWN address of the board link output (4): there are no steps, so no action.
+save_tut("lesson-10a-sender.json", board("Lesson 10 send",
+     [out("boardLink", D1, data=(4, 0, 0, 0), name="Board link (own address 4)")],
+     [inp("route", None, None, route=[step(0, 1, address=1, delay=10), step(0, 1, address=2)],
+          name="Button 1 (P17): turnouts 1 and 2 straight",
+          analog={"mode": "at", "channel": 6, "threshold": LADDER[0]}),
+      inp("route", None, None, route=[step(0, 0, address=1, delay=10), step(0, 0, address=2)],
+          name="Button 2 (P17): turnouts 1 and 2 curved", analog={"mode": "at", "channel": 6, "threshold": LADDER[1]}),
+      inp("route", None, None, route=[step(0, 1, address=3)], name="Button 3 (P17): turnout 3 straight",
+          analog={"mode": "at", "channel": 6, "threshold": LADDER[2]}),
+      inp("latching", None, 14, 0, name="Panel switch (P11): turnout 4, own address")], timing=True))
+save_tut("lesson-10b-receiver.json", board("Lesson 10 recv", list(coils), dcc_inputs(4), type_=POWER))

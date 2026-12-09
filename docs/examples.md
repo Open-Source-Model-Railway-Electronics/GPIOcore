@@ -82,14 +82,11 @@ do. Pins are called P1–P18, like on the board.
 | `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
-| `tutorial-1-coils-dcc` | Tutorial lesson 1: 4 coil turnouts on DCC 1–4 | 1–4 | Power-Core | [coils][P-coil], [lesson 1](Tutorial.md#lesson-1-four-coil-turnouts-on-dcc-addresses) |
-| `tutorial-2-coils-ladder` | Lesson 2: the same, each also with a button of a ladder on P18 | 1–4 | Power-Core | [Button Addon][P-btn], [lesson 2](Tutorial.md#lesson-2-add-push-buttons-on-one-pin) |
-| `tutorial-3-servo-turnouts` | Lessons 3–6: servo turnouts with a unifrog and an electrofrog relay, a bouncing semaphore arm, a crane with DCC extended angle and two actions | 1–5, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [lesson 3](Tutorial.md#lesson-3-servo-turnouts) |
-| `tutorial-4-signal-nl` | Lesson 7: a Dutch 3-aspect signal and a coil turnout; two actions set them in the right order | 1, 2, 10 | Power-Core | [recipe 24](#24-a-dutch-signal-with-a-turnout) |
-| `tutorial-5-signal-austria` | Lesson 8: an Austrian main signal on two outputs and a distant signal; **lamp assignment is an assumption** | 20–23, 30 | Power-Core | [recipe 25](#25-an-austrian-main-signal-two-outputs-for-one-aspect) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [recipe 22](#22-two-servos-on-a-joystick-pan-and-tilt) |
 | `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [recipe 23](#23-servo-turnouts-and-a-joystick-on-one-board) |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
+
+The files of the [tutorial](Tutorial.md) lessons are in the folder [`tutorial`](tutorial/); open them with **File → Open…**.
 
 [B-srv]: wiring/io-core-basic/servos-16.png
 [B-rel]: wiring/io-core-basic/relays-16.png
@@ -675,7 +672,7 @@ goes red, the turnout moves, then the signal shows green (straight) or yellow (d
 **Wiring:** the turnout on **P1 / P2**, the signal's common wire on **VCC (+)**, green on **P3**, yellow on **P4**, red
 on **P5**.
 
-**In the program:** open the example `tutorial-4-signal-nl`: a *4-aspect signal* with lamps A (green), B (yellow) and D
+**In the program:** open `tutorial/lesson-07-signal-nl.json` (**File → Open…**): a *4-aspect signal* with lamps A (green), B (yellow) and D
 (red); two **actions** on address 10, one *straight only* (red → turnout straight → green), one *curved only* (red →
 turnout curved → yellow). The aspect numbers are green 1, yellow 2, red 8. The full explanation is in
 [lesson 7](Tutorial.md#lesson-7-a-dutch-3-aspect-signal).
@@ -691,7 +688,7 @@ output.
 **Assumption:** the lamps follow the terminal list of the Roco Z21 signal decoder for the ÖBB main signal and have
 **not** been checked against the official ÖBB signal catalogue. Check them against the signal you copy.
 
-**In the program:** open the example `tutorial-5-signal-austria`: *Halt* (DCC 20) = red; *Frei* (21) = green;
+**In the program:** open `tutorial/lesson-08-signal-austria.json` (**File → Open…**): *Halt* (DCC 20) = red; *Frei* (21) = green;
 *Frei mit 40 km/h* (22) = yellow; *Frei mit 60 km/h* (23) = green on head 1 **and** on head 2. Every action sets **both**
 heads, so no lamp stays on from the aspect before. The distant signal is DCC 30. Explained in
 [lesson 8](Tutorial.md#lesson-8-an-austrian-main-signal-two-outputs-for-one-aspect).

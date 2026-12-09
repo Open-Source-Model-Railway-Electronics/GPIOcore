@@ -3,93 +3,37 @@
   "version": 2,
   "about": "IOcore board file. 'board' = settings stored on the board; outputs[i] / inputs[i] = output / input i (0-15). Pins: 0-13 = D0-D13, 14-19 = A0-A5, 20-21 = A6-A7 (analog input only), null = not used; pin 2 is the DCC input. Board type: nano (also the Core Power Shield), dccnext, iocore-basic or power-core. See docs/PROTOCOL.md for data[] per type and docs/Manual.md for how to use the program.",
   "board": {
-    "name": "Tut 5 AT signal",
+    "name": "Lesson 2",
     "type": "power-core",
-    "timing": true,
+    "timing": false,
     "interlock": "auto",
     "delay": 3,
     "blockSignalBlinkHz": 1.0
   },
   "outputs": [
     {
-      "type": "fourToneSignal",
+      "type": "doublePulse",
       "pinA": 3,
       "pinB": 4,
       "pinC": null,
-      "pinD": 5,
-      "relayA": null,
-      "relayB": null,
-      "relayC": null,
-      "state": 0,
-      "data": [
-        8,
-        10,
-        0,
-        0
-      ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#f8fafc",
-        "#ef4444"
-      ],
-      "name": "Main signal, head 1",
-      "index": 0
-    },
-    {
-      "type": "fourToneSignal",
-      "pinA": 6,
-      "pinB": null,
-      "pinC": 7,
       "pinD": null,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
+        20,
         0,
-        10,
-        0,
-        0
-      ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#f8fafc",
-        "#ef4444"
-      ],
-      "name": "Main signal, head 2",
-      "index": 1
-    },
-    {
-      "type": "fourToneSignal",
-      "pinA": 8,
-      "pinB": 9,
-      "pinC": 10,
-      "pinD": 11,
-      "relayA": null,
-      "relayB": null,
-      "relayC": null,
-      "state": 0,
-      "data": [
-        10,
-        10,
         0,
         0
       ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#22c55e",
-        "#facc15"
-      ],
-      "name": "Distant signal",
-      "index": 2
+      "name": "Turnout 1",
+      "index": 0
     },
     {
-      "type": "notInUse",
-      "pinA": null,
-      "pinB": null,
+      "type": "doublePulse",
+      "pinA": 5,
+      "pinB": 6,
       "pinC": null,
       "pinD": null,
       "relayA": null,
@@ -97,11 +41,50 @@
       "relayC": null,
       "state": 0,
       "data": [
-        0,
+        20,
         0,
         0,
         0
       ],
+      "name": "Turnout 2",
+      "index": 1
+    },
+    {
+      "type": "doublePulse",
+      "pinA": 7,
+      "pinB": 8,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "name": "Turnout 3",
+      "index": 2
+    },
+    {
+      "type": "doublePulse",
+      "pinA": 9,
+      "pinB": 10,
+      "pinC": null,
+      "pinD": null,
+      "relayA": null,
+      "relayB": null,
+      "relayC": null,
+      "state": 0,
+      "data": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "name": "Turnout 4",
       "index": 3
     },
     {
@@ -323,110 +306,67 @@
   ],
   "inputs": [
     {
-      "type": "route",
-      "address": 20,
+      "type": "momentary",
+      "address": 1,
       "pin": null,
       "output": 0,
-      "route": [
-        {
-          "output": 0,
-          "value": 8,
-          "raw": true,
-          "delay": 0
-        },
-        {
-          "output": 1,
-          "value": 0,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Halt (DCC 20)",
+      "route": [],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 176
+      },
+      "name": "Turnout 1 (DCC 1, button 1)",
       "index": 0
     },
     {
-      "type": "route",
-      "address": 21,
+      "type": "momentary",
+      "address": 2,
       "pin": null,
-      "output": 0,
-      "route": [
-        {
-          "output": 0,
-          "value": 1,
-          "raw": true,
-          "delay": 0
-        },
-        {
-          "output": 1,
-          "value": 0,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Frei (DCC 21)",
+      "output": 1,
+      "route": [],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 304
+      },
+      "name": "Turnout 2 (DCC 2, button 2)",
       "index": 1
     },
     {
-      "type": "route",
-      "address": 22,
-      "pin": null,
-      "output": 0,
-      "route": [
-        {
-          "output": 0,
-          "value": 2,
-          "raw": true,
-          "delay": 0
-        },
-        {
-          "output": 1,
-          "value": 0,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Frei mit 40 km/h (DCC 22)",
-      "index": 2
-    },
-    {
-      "type": "route",
-      "address": 23,
-      "pin": null,
-      "output": 0,
-      "route": [
-        {
-          "output": 0,
-          "value": 1,
-          "raw": true,
-          "delay": 0
-        },
-        {
-          "output": 1,
-          "value": 1,
-          "raw": true,
-          "delay": 0
-        }
-      ],
-      "name": "Frei mit 60 km/h (DCC 23)",
-      "index": 3
-    },
-    {
-      "type": "latching",
-      "address": 30,
+      "type": "momentary",
+      "address": 3,
       "pin": null,
       "output": 2,
       "route": [],
-      "values": [
-        {
-          "value": 10,
-          "raw": true
-        },
-        {
-          "value": 5,
-          "raw": true
-        }
-      ],
-      "name": "Distant: Vorsicht / Frei (DCC 30)",
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 400
+      },
+      "name": "Turnout 3 (DCC 3, button 3)",
+      "index": 2
+    },
+    {
+      "type": "momentary",
+      "address": 4,
+      "pin": null,
+      "output": 3,
+      "route": [],
+      "analog": {
+        "mode": "at",
+        "channel": 7,
+        "threshold": 472
+      },
+      "name": "Turnout 4 (DCC 4, button 4)",
+      "index": 3
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
       "index": 4
     },
     {
