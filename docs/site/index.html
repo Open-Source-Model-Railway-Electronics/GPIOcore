@@ -4,86 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IOcore: open source model railway electronics</title>
+<meta name="description" content="An open source DCC accessory decoder for model railways: servos, coils, relays, signals, LED strips, buttons and actions, set up with a desktop program.">
 <style>
-  :root { --bg: #0f1216; --panel: #171b21; --line: #2a313b; --text: #e6e9ee; --muted: #9aa4b2; --accent: #3b82f6; }
+  :root { --bg: #fff; --panel: #f4f6f9; --line: #d8dee6; --text: #1b2430; --muted: #5b6776; --accent: #1d5fd6; --accent-text: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1216; --panel: #171b21; --line: #2a313b; --text: #e6e9ee; --muted: #9aa4b2; --accent: #3b82f6; --accent-text: #fff; }
+  }
+  * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: 2rem; margin: 0 0 8px; }
-  p.lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 32px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  a.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-    padding: 18px 20px; color: var(--text); text-decoration: none; }
-  a.card:hover { border-color: var(--accent); }
-  a.card h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--accent); }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  /* top bar */
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding-top: 14px; padding-bottom: 14px; }
+  header .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; margin-right: auto; }
+  header a.link { color: var(--text); text-decoration: none; font-size: .95rem; }
+  header a.link:hover { color: var(--accent); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; padding: 56px 0 36px; }
+  .hero h1 { font-size: 2.8rem; line-height: 1.1; margin: 0 0 14px; letter-spacing: -.01em; }
+  .hero p.lead { color: var(--muted); font-size: 1.15rem; margin: 0 0 26px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  a.btn { display: inline-block; padding: 11px 22px; border-radius: 8px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--accent); }
+  a.btn.primary { background: var(--accent); color: var(--accent-text); }
+  a.btn.primary:hover { filter: brightness(1.1); }
+  a.btn.secondary { color: var(--accent); }
+  a.btn.secondary:hover { background: var(--panel); }
+  .hero img { display: block; width: 100%; height: auto; border-radius: 14px; }
+
+  /* three facts */
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 8px 0 12px; }
+  .fact { border-top: 3px solid var(--accent); padding-top: 12px; }
+  .fact b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+  .fact span { color: var(--muted); font-size: .95rem; }
+
+  /* cards */
+  h2.group { font-size: 1.35rem; margin: 44px 0 4px; }
+  p.group-note { color: var(--muted); margin: 0 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  a.card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  a.card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
+  a.card .text { padding: 14px 18px 18px; }
+  a.card h3 { font-size: 1.1rem; margin: 0 0 4px; color: var(--accent); }
   a.card p { margin: 0; color: var(--muted); font-size: .95rem; }
-  .hero { display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 28px; background: #fff; }
-  a.card { overflow: hidden; padding: 0; }
-  a.card .pic { display: block; width: 100%; height: 150px; object-fit: contain; background: #fff; border-bottom: 1px solid var(--line); }
-  a.card .pic.shot { object-fit: cover; object-position: left top; background: #0f1216; }
-  a.card .text { padding: 16px 20px 18px; }
-  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
-  footer a { color: var(--accent); }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 20px; padding-bottom: 36px; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
+    .hero h1 { font-size: 2.2rem; }
+    .facts { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 801px) and (max-width: 980px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
-<main>
-  <h1>IOcore</h1>
-  <p class="lead">An open source DCC accessory decoder for model railways: servos, relays, coils, signals, LED strips,
-    buttons and actions, set up with a desktop program. Hardware, firmware and software are all open.</p>
-  <img class="hero" src="docs/images/boards-3d.png" alt="The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core">
+<header>
+  <div class="wrap">
+    <a class="brand" href="./">IOcore</a>
+    <a class="link" href="docs/Tutorial.html">Tutorial</a>
+    <a class="link" href="docs/Manual.html">Manual</a>
+    <a class="link" href="nx-editor/">NX-Editor</a>
+    <a class="link" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Turnouts, signals and lights, set up without writing code</h1>
+      <p class="lead">IOcore is an open source DCC accessory decoder for model railways. You choose what each
+        input and output does in a desktop program; hardware, firmware and software are all open.</p>
+      <div class="buttons">
+        <a class="btn primary" href="docs/Tutorial.html">Start the tutorial</a>
+        <a class="btn secondary" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases">Download</a>
+      </div>
+    </div>
+    <img src="docs/images/boards-3d.png" alt="The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core">
+  </section>
+
+  <section class="facts">
+    <div class="fact"><b>16 inputs, 16 outputs</b><span>Turnouts, signals, buttons, detectors, joysticks, one board or several linked.</span></div>
+    <div class="fact"><b>Servos, coils, relays, lamps</b><span>Servo turnouts, coil turnouts, 3-wire point motors, bulbs, LED strips and sound.</span></div>
+    <div class="fact"><b>Actions</b><span>One button or DCC address starts a whole sequence: routes, signals, crane movements.</span></div>
+  </section>
+
+  <h2 class="group">Learn it</h2>
+  <p class="group-note">New to IOcore? Start here.</p>
   <div class="cards">
-    <a class="card" href="nx-editor/">
-      <img class="pic" src="docs/images/nx-controller-on-io-core-3d.png" alt="An NX panel board on an IO-Core Basic" loading="lazy">
+    <a class="card" href="docs/Tutorial.html">
+      <img src="img/card-tutorial.png" alt="The IOcore program with an action of three steps" loading="lazy">
       <div class="text">
-        <h2>NX-Editor &rarr;</h2>
+        <h3>Tutorial &rarr;</h3>
+        <p>Ten lessons from one coil turnout to servos, signals and joysticks, with the finished board file of every lesson.</p>
+      </div>
+    </a>
+    <a class="card" href="docs/examples.html">
+      <img src="img/card-examples.png" alt="Wiring diagram: 16 servos on an IO-Core Basic" loading="lazy">
+      <div class="text">
+        <h3>Examples &rarr;</h3>
+        <p>Recipes from simple to clever, and ready-made board files with wiring diagrams.</p>
+      </div>
+    </a>
+    <a class="card" href="docs/Features.html">
+      <img src="img/card-features.png" alt="The pin map of the IOcore program" loading="lazy">
+      <div class="text">
+        <h3>Features &rarr;</h3>
+        <p>Everything IOcore can do, sorted by subject, on one page.</p>
+      </div>
+    </a>
+  </div>
+
+  <h2 class="group">Look it up</h2>
+  <p class="group-note">Reference, hardware and tools.</p>
+  <div class="cards">
+    <a class="card" href="docs/Manual.html">
+      <img src="img/card-manual.png" alt="The settings of a servo output in the IOcore program" loading="lazy">
+      <div class="text">
+        <h3>Manual &rarr;</h3>
+        <p>The complete reference of the IOcore Configurator and the boards.</p>
+      </div>
+    </a>
+    <a class="card" href="docs/Board.html">
+      <img src="img/card-hardware.png" alt="The IO-Core Basic and the Power-Core" loading="lazy">
+      <div class="text">
+        <h3>Hardware &rarr;</h3>
+        <p>IO-Core Basic, Power-Core, Core Power Shield, Button Addon and the NX connector board: which one do I need and where do the wires go.</p>
+      </div>
+    </a>
+    <a class="card" href="nx-editor/">
+      <img src="img/card-nx.png" alt="An NX panel board on an IO-Core Basic" loading="lazy">
+      <div class="text">
+        <h3>NX-Editor &rarr;</h3>
         <p>Draw a track plan for an NX control panel, let the editor find the routes, simulate them and write them to
           the board over USB (Chrome or Edge).</p>
       </div>
     </a>
-    <a class="card" href="docs/Tutorial.html">
-      <img class="pic shot" src="img/landing-actions.png" alt="Actions in the IOcore program: inputs on the left, outputs on the right" loading="lazy">
-      <div class="text">
-        <h2>Tutorial &rarr;</h2>
-        <p>Ten lessons from one coil turnout to servos, signals and joysticks, with the finished board file of every lesson.</p>
-      </div>
-    </a>
-    <a class="card" href="docs/Features.html">
-      <img class="pic shot" src="img/landing-signal.png" alt="The steps of an action for an Austrian main signal" loading="lazy">
-      <div class="text">
-        <h2>Features &rarr;</h2>
-        <p>Everything IOcore can do, sorted by subject, on one page.</p>
-      </div>
-    </a>
-    <a class="card" href="docs/Manual.html">
-      <img class="pic shot" src="img/landing-servo.png" alt="The settings of a servo output" loading="lazy">
-      <div class="text">
-        <h2>Manual &rarr;</h2>
-        <p>The complete reference of the IOcore Configurator and the boards.</p>
-      </div>
-    </a>
-    <a class="card" href="docs/examples.html">
-      <img class="pic" src="docs/wiring/io-core-basic/servos-16.png" alt="Wiring diagram: 16 servos on an IO-Core Basic" loading="lazy">
-      <div class="text">
-        <h2>Examples &rarr;</h2>
-        <p>Recipes from simple to clever, and ready-made board files with wiring diagrams.</p>
-      </div>
-    </a>
-    <a class="card" href="docs/Board.html">
-      <img class="pic" src="docs/images/power-core-3d.png" alt="The Power-Core" loading="lazy">
-      <div class="text">
-        <h2>Hardware &rarr;</h2>
-        <p>IO-Core Basic, Power-Core, Core Power Shield, Button Addon and the NX connector board: which one do I need and where do the wires go.</p>
-      </div>
-    </a>
-    <a class="card" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases">
-      <div class="text">
-        <h2>Downloads &rarr;</h2>
-        <p>The IOcore Configurator for Windows and the firmware.</p>
-      </div>
-    </a>
   </div>
-  <footer>Part of <a href="https://github.com/Open-Source-Model-Railway-Electronics">Open Source Model Railway Electronics</a>.</footer>
 </main>
+
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore">Source on GitHub</a>
+    <a href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases">Downloads (Windows program and firmware)</a>
+    <span>Part of <a href="https://github.com/Open-Source-Model-Railway-Electronics">Open Source Model Railway Electronics</a></span>
+  </div>
+</footer>
 </body>
 </html>
