@@ -112,15 +112,16 @@ save("servo-decoder-5-electrofrog.json", board("Servos electro",
       for k in range(5)], dcc_inputs(5)))
 
 # Power-Core: 8 coil turnouts (two coils, short pulse), one per terminal. The same file drives 8 bistable relays,
-# for example as polarity reversers for stall motors.
+# for example as polarity reversers.
 save("coil-decoder-8.json", board("Coils 8",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(8)],
      dcc_inputs(8), type_=POWER))
 
-# IO-Core Basic: 8 stall motors (MTB MP1 and the like) on two relay channels each: one pin high, the other low
+# Power-Core: 8 point motors with 3 wires (MTB MP1) directly on the outputs: COM (+) on VCC (+), poz1 on OUT A, poz2 on
+# OUT B. The voltage may stay on, the motor stops itself at the end of its travel: double steady, not a pulse.
 save("mp1-decoder-8.json", board("MP1 8",
      [out("doubleSteady", PINS[2 * k], PINS[2 * k + 1], name=f"Turnout {k + 1} (MP1)") for k in range(8)],
-     dcc_inputs(8)))
+     dcc_inputs(8), type_=POWER))
 
 # Power-Core: 4 coil turnouts on P1-P8 (coil A, coil B), electrofrog relays A and B on P9-P16: 12 V relays on the
 # outputs (coil on VCC (+) and OUT), which switch on when the output is on

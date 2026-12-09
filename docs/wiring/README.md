@@ -17,7 +17,7 @@ use it, so it stays in the library from its last generated files).
 | `make_library.py` | regenerates everything above from the KiCad files |
 | `io-core-basic/<diagram>.drawio.svg` | wiring diagrams of the IO-Core Basic (servos, relays, LEDs, Button Addons) |
 | `make_basic_wiring.py` | regenerates the IO-Core Basic diagrams |
-| `power-core/<diagram>.drawio.svg` | wiring diagrams of the Power-Core (coils, bistable relays, stall motors, LED strips, Button Addon) |
+| `power-core/<diagram>.drawio.svg` | wiring diagrams of the Power-Core (coils, bistable relays, LED strips, Button Addon) |
 | `make_power_wiring.py` | regenerates the Power-Core diagrams |
 
 ## Load the library in VS Code
@@ -94,7 +94,6 @@ the same reason.
 |---|---|
 | `coil-turnouts-8` | 8 coil (solenoid) turnout motors, one per terminal: COM on VCC (+), coil A / B on the two OUTs |
 | `bistable-relays-8` | 8 bistable (latching) relays with two coils, such as half of a Viessmann 5552 |
-| `stall-motors-4` | 4 stall motors (MTB MP1) with a bistable relay each as polarity reverser, on their own 12 V supply |
 | `led-strips` | an RGBW strip and two single-colour strips on the PWM ports (P1, P3, P4, P7, P8, P9) |
 | `button-addon` | a Button Addon on the 3-pin P18 header, 8 push buttons |
 
@@ -134,7 +133,7 @@ and header, used in the [board guide](../Board.md).
 
 The wiring rules are in `docs/examples.md`. In short: servos, frog relays, buttons, detectors, joystick and
 ladders on the TTL header; coils, lamps, signals and LED strips on the amplified outputs with their + on VCC (+);
-a stall motor on two relay channels (the outputs only switch to GND); the board link from LINK OUT to the LINK IN
+a 3-wire point motor (MTB MP1) like a coil turnout; the board link from LINK OUT to the LINK IN
 of the next board. Edit by hand if you like, but a new run overwrites the file.
 
 ## Save as `.drawio.svg`

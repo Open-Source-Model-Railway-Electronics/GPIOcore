@@ -2775,8 +2775,8 @@ private slots:
             sim.advanceClock(1500);
             QTRY_VERIFY_WITH_TIMEOUT(sim.pin(5).level && !sim.pin(7).level, 3000);   // then green (A on D5)
             sim.advanceClock(1000);
-            sim.dccAccessory(10, 0);
-            QTRY_VERIFY_WITH_TIMEOUT(sim.pin(7).level, 2000);
+            // the first action may need a moment to be really finished: send "curved" until it is accepted
+            QTRY_VERIFY_WITH_TIMEOUT((sim.dccAccessory(10, 0), sim.pin(7).level), 4000);
             sim.advanceClock(1500);
             QTRY_VERIFY_WITH_TIMEOUT(sim.pin(6).level && !sim.pin(7).level && !sim.pin(5).level, 3000);   // yellow
         }

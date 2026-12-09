@@ -811,7 +811,7 @@ def turnout(hand, wired_left=False):
     div_in = lambda x: 50 + k * (x - 70)
     note = ('Electrofrog: cut both inner rails after the frog (insulated joiners, red). Feed A and B like the plain '
             'track. The frog must get the polarity of A or B with the turnout: a relay contact (COM = frog, '
-            'NO/NC = A/B) or the switch of a stall motor. Orange = rails with frog polarity.')
+            'NO/NC = A/B) or the changeover contact of a point motor. Orange = rails with frog polarity.')
     s = Shape('Turnout %s-hand (electrofrog)%s' % (hand, ' wired left' if wired_left else ''), W, H, note)
     # sleepers: long ones under both routes
     for x in range(26, 241, 11):
@@ -903,15 +903,6 @@ def components():
     s.pin('GND', 'R', 60, 'GND (brown)', '#8b5a2b', 3)
     out.append(s)
 
-    # Stall motor (MTB MP1, Tortoise, Cobalt)
-    s = Shape('Stall motor (MP1)', 140, 60, 'Polarity sets the direction')
-    s.body(20, 0, 120, 60)
-    motor_icon(s, 70, 30)
-    s.text(70, 52, 'stall', size=9, align='center', colour='#495057')
-    s.pin('M1', 'L', 30, '1')
-    s.pin('M2', 'R', 30, '2')
-    out.append(s)
-
     # Coil (solenoid) turnout motor
     s = Shape('Coil turnout motor', 180, 80)
     s.body(20, 0, 160, 80)
@@ -950,7 +941,7 @@ def components():
               'Latching relay: a short pulse on coil A or coil B flips it, and it stays there without power. '
               'Coil COM on VCC (+), coil A and coil B each on an OUT (set to pulse). A Viessmann 5552 holds two '
               'of these; check its manual for the terminal numbers and the coil voltage. The contacts are '
-              'isolated from the coils: frog polarity, track sections or polarity reversal for a stall motor.')
+              'isolated from the coils: frog polarity, track sections or polarity reversal.')
     s.body(20, 0, 240, 180)
     for y in (12, 68):                                             # coils A and B, common in the middle
         s.rect(70, y - 8, 30, 16, fill='#ffffff', stroke=INK, sw=1.2)

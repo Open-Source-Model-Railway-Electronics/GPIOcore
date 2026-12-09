@@ -21,7 +21,7 @@ single coil turnout to signals and joysticks.
 |---|---|---|---|
 | Coil turnout (Peco, Roco, Fleischmann) | **Double pulse**: pin A = one coil, B = the other | Power-Core | 100–500 ms, start with 200–250 ms. Never *steady* on a coil. |
 | Servo turnout | **Servo** | IO-Core Basic | see [2](#2-servos) |
-| Point motor on two relay channels | **Double steady** | IO-Core Basic | |
+| Point motor with 3 wires (MTB MP1) | **Double steady**: COM (+) on VCC (+), the other two wires on two OUTs | Power-Core | |
 | Bistable relay, polarity reverser | **Double pulse** | Power-Core | |
 | Frog of a live-frog turnout | frog relays on the turnout output | both | **Unifrog** (1 relay) or **Electrofrog** (2 relays, break before make). *Relays switch on LOW* for the usual blue relay modules. |
 

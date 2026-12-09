@@ -1,4 +1,4 @@
-"""Wiring diagrams for the Power-Core: coil turnouts, bistable relays, stall motors, LED strips, Button Addon.
+"""Wiring diagrams for the Power-Core: coil turnouts, bistable relays, LED strips, Button Addon.
 
     python docs/wiring/make_power_wiring.py [--no-svg]
 
@@ -95,7 +95,7 @@ def relays():
                'A bistable relay with two coils (for example half of a Viessmann 5552) per terminal: coil COM on '
                'VCC (+), coil A and coil B on the two OUTs. Use pulse outputs: a short pulse flips the relay and it '
                'stays there without power. The contacts (2 change-over per relay) are isolated from the board: '
-               'switch frog polarity, track sections or a stall motor with them. Check the coil voltage of your '
+               'switch frog polarity or track sections with them. Check the coil voltage of your '
                'relay against the supply on POW, and its manual for the terminal numbers.')
     shape = StencilShape(SHAPES['Bistable relay (2 coils, 2 change-over)'])
     ts = terminals(b)
@@ -107,44 +107,6 @@ def relays():
         s = d.add(shape, 'Relay %s / %s' % (port(t['top']), port(t['bot'])), xp, y)
         conns += [(t['top'], s, 'A', OUT_C, None), (t['vcc'], s, 'COM', VCC_C, None), (t['bot'], s, 'B', OUT_C, None)]
     header_wires(d, b, conns, x0, pc_exit)
-    return d
-
-
-def stall_motors():
-    d, b = new('stall-motors-4', 'Power-Core: 4 stall motors (MTB MP1) through bistable relays',
-               'An OUT only switches to GND, and a stall motor needs both polarities. A bistable relay with two '
-               'change-over contacts reverses the polarity: coil A / coil B on two OUTs (pulse), coil COM on '
-               'VCC (+); the contacts give the motor + / - or - / +. The motors get their own 12 V DC supply (it '
-               'may be the same supply as POW: the relay contacts are isolated from the board). The switches '
-               'inside the MP1 stay free for the frog polarity. Swap M1 and M2 if a motor runs the wrong way.')
-    rel = StencilShape(SHAPES['Bistable relay (2 coils, 2 change-over)'])
-    mot = StencilShape(SHAPES['Stall motor (MP1)'])
-    sup = StencilShape(SHAPES['12 V DC power supply'].mirrored('12 V DC power supply (wires left)'))
-    ts = [t for t in terminals(b) if max(t['ports']) <= 8]          # P1-P8
-    x0 = b.x + b.w + 30
-    xp = x0 + 3 * len(ts) * LANE + 40
-    tops = stack([rel.h + 20] * len(ts), centre(b, [ts[0]['top'], ts[-1]['bot']]))
-    conns, items = [], []
-    for t, y in zip(ts, tops):
-        r = d.add(rel, 'Relay %s / %s' % (port(t['top']), port(t['bot'])), xp, y)
-        items.append(r)
-        conns += [(t['top'], r, 'A', OUT_C, None), (t['vcc'], r, 'COM', VCC_C, None), (t['bot'], r, 'B', OUT_C, None)]
-    header_wires(d, b, conns, x0, pc_exit)
-    # motor supply above the relays, + and - buses right of the relays
-    right = xp + rel.w
-    bus_p, bus_n = right + 30, right + 50
-    s = d.add(sup, 'Motor supply 12 V DC', bus_n + 40, tops[0] - 120)
-    sp, sn = s.at('+'), s.at('-')
-    xm = bus_n + 80
-    for r in items:
-        for pin, bus, colour, sy in (('NO1', bus_p, MOTOR_P, sp[1]), ('NC2', bus_p, MOTOR_P, sp[1]),
-                                     ('NC1', bus_n, MOTOR_N, sn[1]), ('NO2', bus_n, MOTOR_N, sn[1])):
-            d.wire(s, '+' if colour == MOTOR_P else '-', r, pin, colour, [(bus, sy), (bus, r.at(pin)[1])])
-        c1, c2 = r.at('COM1'), r.at('COM2')
-        m = d.add(mot, 'MP1', xm, (c1[1] + c2[1]) / 2 - mot.h / 2)
-        m1, m2 = m.at('M1'), m.at('M2')
-        d.wire(r, 'COM1', m, 'M1', '#f08c00', [(xm - 20, c1[1]), (xm - 20, m1[1])])
-        d.wire(r, 'COM2', m, 'M2', '#f08c00', [(m2[0] + 20, c2[1]), (m2[0] + 20, m2[1])])
     return d
 
 
@@ -207,7 +169,7 @@ def buttons():
     return d
 
 
-DIAGRAMS = [coils, relays, stall_motors, led_strips, buttons]
+DIAGRAMS = [coils, relays, led_strips, buttons]
 
 if __name__ == '__main__':
     B.main(DIAGRAMS)

@@ -51,7 +51,7 @@ Nano, and a few small boards you plug onto them:
 | Switch **bistable relays** (Viessmann 5552 and the like) | – | ✓ up to 8 |
 | Light **12–16 V lamps**, signals with bulbs | – | ✓ |
 | Dim **LED strips** (day and night) | – | ✓ 6 ports with PWM |
-| Stall motors (MTB MP1, Tortoise) | through relay modules | through bistable relays |
+| Point motors with 3 wires (MTB MP1) | – | ✓ up to 8, direct |
 | Automatic block signals | ✓ with the Block Addon | – |
 
 **Rule of thumb:** servos, LEDs, sensors and sound → **IO-Core Basic**. Coils, lamps and strips → **Power-Core**.
@@ -171,8 +171,9 @@ middle.
   already have one inside.
 - **Signals:** use signals with a **common +** (common anode): the common wire to VCC (+), each lamp wire to its
   own OUT.
-- **Stall motors** (MTB MP1, Tortoise) need both polarities, and an OUT only switches to GND: let a bistable relay
-  with two change-over contacts reverse the polarity (diagram below).
+- **Point motors with 3 wires** (MTB MP1): the common wire (COM +) on VCC (+), the other two wires (poz1, poz2) on
+  two OUTs of a terminal, like a coil turnout. The motor takes about 150 mA while it moves and stops itself at the end
+  of its travel (see the MP1 manual for the exact data).
 - At power-up all outputs stay **off** until the board has started.
 - **P17** is not a free port on the Power-Core: it is the current measurement of all outputs together (A6, a
   0.1 Ω shunt). With the board type set to **Power-Core** the firmware guards it: above **3.5 A** all outputs go off
@@ -184,10 +185,8 @@ middle.
 | Coil turnouts | Bistable relays |
 |---|---|
 | [![8 coil turnouts](wiring/power-core/coil-turnouts-8.png)](wiring/power-core/coil-turnouts-8.png) | [![8 bistable relays](wiring/power-core/bistable-relays-8.png)](wiring/power-core/bistable-relays-8.png) |
-| **Stall motors (MTB MP1)** | **LED strips (PWM)** |
-| [![4 stall motors](wiring/power-core/stall-motors-4.png)](wiring/power-core/stall-motors-4.png) | [![LED strips](wiring/power-core/led-strips.png)](wiring/power-core/led-strips.png) |
-| **Button Addon on P18** | |
-| [![Button Addon](wiring/power-core/button-addon.png)](wiring/power-core/button-addon.png) | |
+| **LED strips (PWM)** | **Button Addon on P18** |
+| [![LED strips](wiring/power-core/led-strips.png)](wiring/power-core/led-strips.png) | [![Button Addon](wiring/power-core/button-addon.png)](wiring/power-core/button-addon.png) |
 
 ## What the IOcore boards share
 

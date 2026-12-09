@@ -12,7 +12,7 @@ Rules (the same as in docs/examples.md):
 - servos, frog relays, buttons, detectors, joystick and ladders on the TTL header (signal, 5V, GND);
 - coils, lamps, signals, LED strips and the relays of a plain relay decoder on the amplified outputs (OUT,
   they switch to GND), with their + on the VCC (+) terminal between two outputs;
-- a stall motor (MP1) needs both polarities, so it gets two relay channels as an H-bridge;
+- a 3-wire point motor (MTB MP1) is connected like a coil turnout: COM (+) on VCC (+), poz1 and poz2 on two OUTs;
 - power on POW, DCC on DCC, a speaker on SPK, the board link on LINK OUT -> LINK IN of the next board.
 """
 import csv
@@ -527,17 +527,15 @@ def build(name, cfg):
     ins = [i for i in cfg['inputs'] if i['type'] != 'notInUse']
     label = lambda o, *pins: '%s (%s)' % (o.get('name') or o['type'], ', '.join('P%d' % pnum(p) for p in pins))
 
-    # relays: frog relays (TTL, active low with invertFrog), MP1 H-bridges (TTL), relay decoder (OUT)
-    frog, hbridge, plain = [], [], []
+    # relays: frog relays (TTL, active low with invertFrog), relay decoder (OUT)
+    frog, plain = [], []
     for o in outs:
         for r in ('relayA', 'relayB', 'relayC'):
             if o.get(r) is not None:
                 frog.append((pnum(o[r]), o.get('name', '')))
-        if o['type'] == 'doubleSteady':
-            hbridge += [(pnum(o['pinA']), ''), (pnum(o['pinB']), '')]
         if o['type'] == 'singleSteady' and o.get('name', '').startswith('Relay'):
             plain.append((pnum(o['pinA']), o['name']))
-    rel = relay_modules(d, frog + hbridge)
+    rel = relay_modules(d, frog)
     rel.update(relay_modules(d, plain, via_out=True))
     if frog:
         d.notes.append('Frog relays: the blue 5 V relay modules switch on LOW; this example has "Relays switch on '
@@ -545,12 +543,6 @@ def build(name, cfg):
     if plain:
         d.notes.append('The relay inputs are on the amplified outputs (OUT): output on = relay on, also with '
                        'modules that switch on LOW. The module GND goes to the board GND.')
-    if hbridge:
-        d.notes.append('A stall motor needs both polarities and the amplified outputs only switch to GND, so each '
-                       'motor gets two relay channels as an H-bridge (double steady: one on, one off). '
-                       '+V = the VCC (+) terminal, GND = the board GND. Half of the relays are always on '
-                       '(about 70 mA each from 5 V): with many motors, feed the relay coils from their own 5 V '
-                       'on JD-VCC.')
 
     rgbw = {}
     for o in outs:
@@ -560,22 +552,11 @@ def build(name, cfg):
             p = pnum(o['pinA'])
             for pin, pad, c in zip(('SIG', '+5V', 'GND'), (ttl(p), v5(p), gnd(p)), SERVO_C):
                 d.wire(s, pin, pad, c)
-        elif t == 'doublePulse':
+        elif t in ('doublePulse', 'doubleSteady'):      # a 3-wire point motor (MP1) hangs on the outputs like a coil
             s = d.part('Coil turnout motor', label(o, o['pinA'], o['pinB']))
             d.wire(s, 'A', out_pad(pnum(o['pinA'])), OUTW)
             d.wire(s, 'B', out_pad(pnum(o['pinB'])), OUTW)
             d.wire(s, 'COM', vcc(pnum(o['pinA'])), VP)
-        elif t == 'doubleSteady':
-            ma, ca = rel[pnum(o['pinA'])]
-            mb, cb = rel[pnum(o['pinB'])]
-            m = d.part('Stall motor (MP1)', label(o, o['pinA'], o['pinB']), host=ma)
-            d.link(ma, contact(ma, ca, 'COM'), m, 'M1', OUTW)
-            d.link(mb, contact(mb, cb, 'COM'), m, 'M2', OUTW)
-            for mod, ch in ((ma, ca), (mb, cb)):
-                for c, net, col in (('NO', '+V', VP), ('NC', 'GND', GND)):
-                    t_ = d.part('Net ' + net, '', host=mod)
-                    t_.anchor = (contact(mod, ch, c), 24)
-                    d.link(mod, contact(mod, ch, c), t_, 'net', col)
         elif t in ('fourToneSignal', 'blockSignal'):
             signal_part(d, o, o.get('name', 'Signal'))
         elif t in ('singleSteady', 'singleFlashing', 'singlePulse'):

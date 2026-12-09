@@ -299,7 +299,7 @@ coils, bistable relays, lamps and LED strips on the amplified **OUT** terminals 
 | **Single steady** | one pin, on or off | an LED, a lamp, a relay |
 | **Single pulse** | one short pulse on one pin | an uncoupler, a single-coil device |
 | **Single flashing** | one pin that blinks while switched on | a warning light |
-| **Double steady** | two pins: A on and B off, or the other way round | a stall motor (MTB MP1) on relays, a red / green signal, two relays |
+| **Double steady** | two pins: A on and B off, or the other way round | a 3-wire point motor (MTB MP1), a red / green signal, two relays |
 | **Double pulse** | two pins, one of them gets a short pulse | coil turnouts (Peco, Roco, Fleischmann): A = one coil, B = the other |
 | **Double flashing** | two pins that blink in turn | two warning lights |
 

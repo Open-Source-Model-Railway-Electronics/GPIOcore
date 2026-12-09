@@ -26,7 +26,7 @@ Quick reminder:
   [2. Servos with frog relays](#2-servos-with-frog-relays) ·
   [3. Coil decoder](#3-coil-decoder) ·
   [4. Coils with frog relays](#4-coils-with-frog-relays) ·
-  [5. Stall motors](#5-stall-motors-mtb-mp1-and-similar) ·
+  [5. Point motors with 3 wires](#5-point-motors-with-3-wires-mtb-mp1) ·
   [6. Several turnouts with one button](#6-throw-several-turnouts-with-one-button) ·
   [7. Many buttons on one pin](#7-many-buttons-on-one-pin-resistor-ladder) ·
   [8. Water crane](#8-water-crane-a-train-arrives-the-crane-swings-out-and-back) ·
@@ -64,8 +64,8 @@ do. Pins are called P1–P18, like on the board.
 | `servo-decoder-16` | 16 servos | 1–16 | IO-Core Basic | [servos][B-srv] |
 | `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | 1–8 | IO-Core Basic | [servos][B-srv], [relays][B-rel] |
 | `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | 1–5 | IO-Core Basic | [servos][B-srv], [relays][B-rel] |
-| `mp1-decoder-8` | 8 stall motors, MTB MP1 and the like (double steady), each on two relay channels | 1–8 | IO-Core Basic | [recipe 5](#5-stall-motors-mtb-mp1-and-similar) |
-| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays, for example for stall motors | 1–8 | Power-Core | [coils][P-coil], [bistable relays][P-rel], [stall motors][P-mp1] |
+| `mp1-decoder-8` | 8 point motors with 3 wires (MTB MP1), directly on the outputs (double steady) | 1–8 | Power-Core | [coils][P-coil], [recipe 5](#5-point-motors-with-3-wires-mtb-mp1) |
+| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays | 1–8 | Power-Core | [coils][P-coil], [bistable relays][P-rel] |
 | `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays (12 V) each on P9–P16 | 1–4 | Power-Core | [coils][P-coil], [recipe 4](#4-coils-with-frog-relays) |
 | `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay (12 V) each on P11–P15; P16 free | 1–5 | Power-Core | [coils][P-coil], [recipe 4](#4-coils-with-frog-relays) |
 | `signals-8x2-lamps` | 8 signals red / green, common + | 1–8 | Power-Core | [recipe 15](#15-a-signal) |
@@ -94,7 +94,6 @@ The files of the [tutorial](Tutorial.md) lessons are in the folder [`tutorial`](
 [B-btn]: wiring/io-core-basic/button-addons.png
 [P-coil]: wiring/power-core/coil-turnouts-8.png
 [P-rel]: wiring/power-core/bistable-relays-8.png
-[P-mp1]: wiring/power-core/stall-motors-4.png
 [P-led]: wiring/power-core/led-strips.png
 [P-btn]: wiring/power-core/button-addon.png
 
@@ -206,28 +205,24 @@ stock rails). These relays switch on when the output is on: leave **Relays switc
 
 ---
 
-## 5. Stall motors (MTB MP1 and similar)
+## 5. Point motors with 3 wires (MTB MP1)
 
-**What it does:** stall motors (MTB MP1, Tortoise, Cobalt) don't want a pulse but a **constant voltage**. Its
-polarity decides the direction.
+**What it does:** an MTB MP1 is a slow point motor with three connections: **COM (+)** and one for each position
+(**poz1** and **poz2**). It is connected like a coil turnout, and the board drives it directly, no relays needed.
+Unlike a coil it does not want a pulse: the voltage may stay on, the motor stops itself at the end of its travel.
 
-**You need:** an IO-Core Basic, two relay channels per motor (8 motors = two 8-channel relay modules) and a
-12 V DC supply for the motors. Or a Power-Core with a bistable relay per motor (below).
+**You need:** a **Power-Core** (an MP1 takes about 150 mA while it moves: more than a pin of the IO-Core Basic can give)
+and a 12 V supply. Up to 8 motors per board. According to the MP1 manual, 8–16 V DC or AC is fine; check it for your motor.
 
-**Wiring on the IO-Core Basic:** a stall motor needs both polarities. So each motor gets two relays as a reversing
-switch, on the pin header: relay A on pin A, relay B on pin B. NO of both relays to the **+** of the motor
-supply, NC of both to its **−**, the motor between the two COM contacts. Half of the relays are always on
-(about 70 mA each): with many motors, feed the relay coils from their own 5 V on JD-VCC.
+**Wiring:** per motor: COM (+) on **VCC (+)**, poz1 on **OUT A**, poz2 on **OUT B** of a terminal. That is the same as
+for a coil turnout: see the [coil turnouts diagram](wiring/power-core/coil-turnouts-8.png). If a motor runs the wrong
+way, swap poz1 and poz2.
 
-**In the program:** output type **Double steady**: pin A follows the state, pin B is always the opposite. One
-relay is on, the other off, so the motor always gets "left" or "right" and keeps pushing gently against its end
-stop. That is how a stall motor is meant to work.
+**In the program:** output type **Double steady**: pin A on gives one position, pin B on the other one. Open the example
+`mp1-decoder-8`: 8 motors on DCC addresses 1 to 8.
 
-**On the Power-Core:** a bistable relay with two coils and two change-over contacts per motor (half a Viessmann
-5552, for example): coil COM on **VCC (+)**, coil A and coil B on the two OUTs of a terminal, output type **Double
-pulse** (the `coil-decoder-8` example). The contacts reverse the polarity of a separate 12 V supply for the motor:
-see the [stall motor diagram](wiring/power-core/stall-motors-4.png). The relay holds its position without power,
-so the motor keeps its direction.
+**The frog.** The MP1 has a change-over contact of its own for the frog of the turnout (1 A, see its manual), so the
+board needs no frog relays for it.
 
 ---
 
@@ -698,7 +693,7 @@ heads, so no lamp stays on from the aspect before. The distant signal is DCC 30.
 ## Wiring diagrams
 
 The [wiring diagrams](wiring/README.md) show every kind of part on the real boards: servos, relay modules, LEDs
-and Button Addons on the [IO-Core Basic](Board.md#io-core-basic); coils, bistable relays, stall motors, LED strips
+and Button Addons on the [IO-Core Basic](Board.md#io-core-basic); coils, bistable relays, LED strips
 and a Button Addon on the [Power-Core](Board.md#power-core). The *Wiring* column of the
 [table above](#ready-made-example-files) says which diagrams an example needs. A diagram per example file is being
 redrawn for the new boards.
