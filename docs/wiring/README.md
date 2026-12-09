@@ -105,28 +105,32 @@ The outputs are eight 3-pin terminals (OUT, VCC (+), OUT) in two columns. A wire
 half a pin pitch first, so it passes between the pads of the outer terminal; the two columns interleave, so a few
 wires cross with a jump. No servos, no sound and no P17 on the Power-Core: P17 (A6) measures the output current.
 
-## Example wiring diagrams
-
-> **Out of date:** these diagrams are drawn on the old prototype board, from the example files as they were
-> before the split into IO-Core Basic and Power-Core. They are no longer linked from [examples.md](../examples.md),
-> which points to the board diagrams above. `make_wiring.py` is to be moved to the new boards.
+## Example and tutorial wiring diagrams
 
 `examples/<example>.drawio.svg` is the complete wiring diagram of an example board file in
-`software/IOcore-Configurator/examples`, generated from the file itself. Next to it, `examples/<example>.png` is
-the same diagram at twice the size, because GitHub zooms a PNG much better than an SVG.
+`software/IOcore-Configurator/examples`, and `tutorial/<lesson>.drawio.svg` that of a tutorial lesson file in
+`docs/tutorial`. Both are generated from the file itself, on the real board it is made for (IO-Core Basic or
+Power-Core). Next to each is a `.png` at twice the size, because GitHub zooms a PNG much better than an SVG.
 
 ```sh
-python docs/wiring/make_wiring.py            # all examples
-python docs/wiring/make_wiring.py routes-demo  # one
+python docs/wiring/make_example_wiring.py                 # all examples and lessons
+python docs/wiring/make_example_wiring.py routes-demo     # one (or more names)
+python docs/wiring/make_example_wiring.py --no-svg        # only the .drawio files
 ```
 
-`make_wiring.py` reads the outputs and inputs of the example, picks a part per output / input, places the
-parts in a row below the board (power, DCC and the speaker above it) and routes every wire on its own lane and
-level, with jumps where two wires cross. Parts wired to other parts (turnouts on relay contacts, motors) stand
-in a column next to their relay module or driver. `export_svg.py` then turns each diagram into a `.drawio.svg`
-with draw.io's own renderer (`viewer-static.min.js` from the VS Code extension, in headless Edge), and takes a
-PNG of it. The diagram inside the SVG is stored compressed, the way draw.io does it, and the SVG has one element
-per line: GitHub cannot show a 300 kB file that is one single line.
+`make_example_wiring.py` reads the outputs and inputs of the file and draws every part it needs, wired pad by pad.
+The run stops if a pin of the file ends up without a wire. A **turnout is one group**: the drive (servo, coil motor
+or MTB MP1) next to the track, with its frog relay module (5 V on the IO-Core Basic, 12 V on the Power-Core) and the
+wires from the relay to the frog and the two stock rails: COM = frog, NO = rail A, NC = rail B for a unifrog; both
+COMs on the frog and NO of relay A / B on rail A / B for an electrofrog. The group has its wires to the board on the
+left, so a servo always stands next to its turnout. Power supply, DCC, the speaker and the board link stand left of
+the board, each at its own terminal. The same wiring of one kind of part is also in the generic diagrams above.
+The block signal examples are not drawn yet (they need the Block Addon).
+
+`export_svg.py` turns each diagram into a `.drawio.svg` with draw.io's own renderer (`viewer-static.min.js` from
+the VS Code extension, in headless Edge), and takes a PNG of it. The diagram inside the SVG is stored compressed,
+the way draw.io does it, and the SVG has one element per line: GitHub cannot show a 300 kB file that is one single
+line.
 
 `make_board_overview.py` draws `docs/images/iocore-board.svg`: the board picture with a label for every terminal
 and header, used in the [board guide](../Board.md).

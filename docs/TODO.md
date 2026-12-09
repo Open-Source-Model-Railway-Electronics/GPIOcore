@@ -120,8 +120,8 @@ P17 (A6).
       "Route" (`routes_explained.png` and others), and the translations (their source texts changed).
 - [ ] Wiring diagrams of the block signal examples on the Block Addon (the board is finished).
 - [x] Board pictures and wiring diagrams of IO-Core Basic and Power-Core (2026-12-05).
-- [ ] The example wiring diagrams (`docs/wiring/examples`) still show the prototype board: redraw them on the IO-Core
-      Basic and the Power-Core.
+- [x] Wiring diagrams of every example and every tutorial lesson, on the IO-Core Basic and the Power-Core, with each
+      turnout drawn as one group (drive, track and frog relay wired to the rails) (2026-12-09).
 - [ ] An example file and a diagram for the analog shuttle train (recipe 21).
 - [ ] `EEPROM.md`: the route pool table still says 2 / 4 bytes per step; the text says 3 / 5 bytes (layout 3).
 - [ ] Rename the GitHub repository GPIOcore → IOcore, then update the links.

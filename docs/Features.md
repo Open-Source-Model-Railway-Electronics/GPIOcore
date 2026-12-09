@@ -9,7 +9,7 @@ single coil turnout to signals and joysticks.
 | switch turnouts from my command station | [1](#1-turnouts) | [Lesson 1](Tutorial.md#lesson-1-four-coil-turnouts-on-dcc-addresses) |
 | switch them with buttons too | [3](#3-triggers-what-starts-an-input) | [Lesson 2](Tutorial.md#lesson-2-add-push-buttons-on-one-pin) |
 | use servos for turnouts | [2](#2-servos) | [Lesson 3](Tutorial.md#lesson-3-servo-turnouts) |
-| switch the frog (puntstuk) | [1](#1-turnouts), [2](#2-servos) | [Lesson 4](Tutorial.md#lesson-4-frogs-puntstukken) |
+| switch the frog | [1](#1-turnouts), [2](#2-servos) | [Lesson 4](Tutorial.md#lesson-4-frogs) |
 | build a signal | [4](#4-signals) | [Lesson 7](Tutorial.md#lesson-7-a-dutch-3-aspect-signal), [Lesson 8](Tutorial.md#lesson-8-an-austrian-main-signal-two-outputs-for-one-aspect) |
 | set up a whole track route with one command | [5](#5-actions) | [Lesson 6](Tutorial.md#lesson-6-actions-one-command-many-things) |
 | drive a motor or servo with a joystick | [3](#3-triggers-what-starts-an-input) | [Lesson 9](Tutorial.md#lesson-9-a-joystick-and-two-servos-on-one-board) |

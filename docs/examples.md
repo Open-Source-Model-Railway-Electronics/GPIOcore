@@ -61,43 +61,38 @@ do. Pins are called P1–P18, like on the board.
 | File | What it is | DCC | Board | Wiring |
 |---|---|---|---|---|
 | `relay-decoder-16` | 16 relays (single steady) on two 8-channel relay modules that switch on HIGH | 1–16 | IO-Core Basic | [relays][B-rel] |
-| `servo-decoder-16` | 16 servos | 1–16 | IO-Core Basic | [servos][B-srv] |
-| `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | 1–8 | IO-Core Basic | [servos][B-srv], [relays][B-rel] |
-| `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | 1–5 | IO-Core Basic | [servos][B-srv], [relays][B-rel] |
-| `mp1-decoder-8` | 8 point motors with 3 wires (MTB MP1), directly on the outputs (double steady) | 1–8 | Power-Core | [coils][P-coil], [recipe 5](#5-point-motors-with-3-wires-mtb-mp1) |
-| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays | 1–8 | Power-Core | [coils][P-coil], [bistable relays][P-rel] |
-| `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays (12 V) each on P9–P16 | 1–4 | Power-Core | [coils][P-coil], [recipe 4](#4-coils-with-frog-relays) |
-| `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay (12 V) each on P11–P15; P16 free | 1–5 | Power-Core | [coils][P-coil], [recipe 4](#4-coils-with-frog-relays) |
-| `signals-8x2-lamps` | 8 signals red / green, common + | 1–8 | Power-Core | [recipe 15](#15-a-signal) |
-| `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 | Power-Core | [recipe 15](#15-a-signal) |
-| `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 | Power-Core | [recipe 15](#15-a-signal) |
-| `day-night-rgbw` | An RGBW strip on P1 / P3 / P4 / P7: morning, day, evening, night with slow fades | 101–104 | Power-Core | [LED strips][P-led] |
-| `level-crossing-nl-ahob` | Dutch AHOB: red lights in turn, bell, half barriers with a steady barrier light; the bell stops when the barriers are down | 50 | IO-Core Basic | [servos][B-srv], [LEDs][B-led] |
-| `level-crossing-nl-aki` | Dutch AKI: red lights in turn and the bell, no barriers | 51 | IO-Core Basic | [LEDs][B-led] |
-| `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 | IO-Core Basic | [servos][B-srv], [LEDs][B-led] |
-| `level-crossing-be` | Belgium: a white light flashes while open; closing: red lights in turn, bell, barriers | 53 | IO-Core Basic | [servos][B-srv], [LEDs][B-led] |
-| `joystick-motor-servo` | A joystick: P17 drives a motor through a motor driver (forward on P1, reverse on P9), P18 a crane servo | – | IO-Core Basic | [recipe 19](#19-a-joystick-drives-a-motor-and-a-crane) |
-| `ladder-16-routes-a6-a7` | 16 actions from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [Button Addons][B-btn] |
-| `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [Button Addons][B-btn] |
+| `servo-decoder-16` | 16 servos | 1–16 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-16.png) |
+| `servo-decoder-8-unifrog` | 8 servos on P1–P8, their unifrog relays on P9–P16 (one 8-channel relay module) | 1–8 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-8-unifrog.png) |
+| `servo-decoder-5-electrofrog` | 5 servos on P1–P5, 2 electrofrog relays each on P6–P15; P16 free | 1–5 | IO-Core Basic | [wiring](wiring/examples/servo-decoder-5-electrofrog.png) |
+| `mp1-decoder-8` | 8 point motors with 3 wires (MTB MP1), directly on the outputs (double steady) | 1–8 | Power-Core | [wiring](wiring/examples/mp1-decoder-8.png) |
+| `coil-decoder-8` | 8 coil turnouts (double pulse, 200 ms); also 8 bistable relays | 1–8 | Power-Core | [wiring](wiring/examples/coil-decoder-8.png) |
+| `coil-decoder-4-electrofrog` | 4 coil turnouts on P1–P8, 2 electrofrog relays (12 V) each on P9–P16 | 1–4 | Power-Core | [wiring](wiring/examples/coil-decoder-4-electrofrog.png) |
+| `coil-decoder-5-unifrog` | 5 coil turnouts on P1–P10, a unifrog relay (12 V) each on P11–P15; P16 free | 1–5 | Power-Core | [wiring](wiring/examples/coil-decoder-5-unifrog.png) |
+| `signals-8x2-lamps` | 8 signals red / green, common + | 1–8 | Power-Core | [wiring](wiring/examples/signals-8x2-lamps.png) |
+| `signals-5x3-lamps` | 5 signals red / yellow / green; P16 free | 1–5 | Power-Core | [wiring](wiring/examples/signals-5x3-lamps.png) |
+| `signals-4x4-lamps` | 4 signals red / yellow / green / white | 1–4 | Power-Core | [wiring](wiring/examples/signals-4x4-lamps.png) |
+| `day-night-rgbw` | An RGBW strip on P1 / P3 / P4 / P7: morning, day, evening, night with slow fades | 101–104 | Power-Core | [wiring](wiring/examples/day-night-rgbw.png) |
+| `level-crossing-nl-ahob` | Dutch AHOB: red lights in turn, bell, half barriers with a steady barrier light; the bell stops when the barriers are down | 50 | IO-Core Basic | [wiring](wiring/examples/level-crossing-nl-ahob.png) |
+| `level-crossing-nl-aki` | Dutch AKI: red lights in turn and the bell, no barriers | 51 | IO-Core Basic | [wiring](wiring/examples/level-crossing-nl-aki.png) |
+| `level-crossing-de` | Germany: yellow for 3 s, then steady red, then the half barriers; no bell | 52 | IO-Core Basic | [wiring](wiring/examples/level-crossing-de.png) |
+| `level-crossing-be` | Belgium: a white light flashes while open; closing: red lights in turn, bell, barriers | 53 | IO-Core Basic | [wiring](wiring/examples/level-crossing-be.png) |
+| `joystick-motor-servo` | A joystick: P17 drives a motor through a motor driver (forward on P1, reverse on P9), P18 a crane servo | – | IO-Core Basic | [wiring](wiring/examples/joystick-motor-servo.png) |
+| `ladder-16-routes-a6-a7` | 16 actions from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [wiring](wiring/examples/ladder-16-routes-a6-a7.png) |
+| `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
 | `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
 | `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
-| `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [recipe 22](#22-two-servos-on-a-joystick-pan-and-tilt) |
-| `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [recipe 23](#23-servo-turnouts-and-a-joystick-on-one-board) |
-| `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [servos][B-srv], [relays][B-rel], [LEDs][B-led] |
+| `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
+| `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [wiring](wiring/examples/servos-2-turnouts-joystick.png) |
+| `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [wiring](wiring/examples/routes-demo.png) |
 
 The files of the [tutorial](Tutorial.md) lessons are in the folder [`tutorial`](tutorial/); open them with **File → Open…**.
 
 [B-srv]: wiring/io-core-basic/servos-16.png
 [B-rel]: wiring/io-core-basic/relays-16.png
-[B-led]: wiring/io-core-basic/leds-8.png
-[B-btn]: wiring/io-core-basic/button-addons.png
-[P-coil]: wiring/power-core/coil-turnouts-8.png
-[P-rel]: wiring/power-core/bistable-relays-8.png
-[P-led]: wiring/power-core/led-strips.png
-[P-btn]: wiring/power-core/button-addon.png
 
-The *Wiring* links show how each kind of part goes on the board (all [wiring diagrams](wiring/README.md)). Want
+The *Wiring* links open the complete wiring of that file on the real board: every pin of the file, wired pad by pad, with each
+servo or coil next to its turnout and each frog relay wired to its turnout (all [wiring diagrams](wiring/README.md)). Want
 sound with the day and night, or servos next to coils? Use an IO-Core Basic and a Power-Core and link them with
 two wires: see [board link](Manual.md#board-link-let-boards-work-together).
 
@@ -142,7 +137,8 @@ Board setting *interlocking on*: while one part of the day is still fading, a ne
 **You need:** servos (SG90 or MG90) and a 12–18 V DC power supply for the board.
 
 **Wiring:** plug each servo straight onto a column of the pin header: **orange = TTL, red = 5V, brown = GND**.
-Check the colours of your servo cable before you plug it in.
+Check the colours of your servo cable before you plug it in. The complete wiring of 16 servos:
+[`servo-decoder-16`](wiring/examples/servo-decoder-16.png).
 
 **In the program:**
 
@@ -177,6 +173,10 @@ relays on the pins right after the servos, so one module takes one row (8 servos
   B. The board first switches both relays off, moves the servo, and then switches on the right one. No short
   circuit while the points move.
 
+**The complete wirings,** with every servo next to its turnout and every relay wired to the turnout:
+[8 servos + 8 unifrog relays](wiring/examples/servo-decoder-8-unifrog.png) and
+[5 servos + 10 electrofrog relays](wiring/examples/servo-decoder-5-electrofrog.png).
+
 **In the program:** preset **"8 servos + unifrog relay"** or **"5 servos + electrofrog relays"**, or the example
 files. Per servo output: the **Frog** type and the relay pins. Tick **Relays switch on LOW** for the blue modules.
 
@@ -189,7 +189,8 @@ the turnout, a pulse on the other throws it back.
 
 **You need:** a Power-Core, coil turnouts and a power supply that suits the coils, mostly 12–18 V DC.
 
-**Wiring:** the common wire of the turnout motor on **VCC (+)**, each coil wire on its own **OUT** terminal.
+**Wiring:** the common wire of the turnout motor on **VCC (+)**, each coil wire on its own **OUT** terminal. The
+complete wiring of 8 coil turnouts: [`coil-decoder-8`](wiring/examples/coil-decoder-8.png).
 
 **In the program:** preset **"8 double pulse"**. Per output: type **Double pulse**, two pins (one per coil) and
 the **pulse length**. Start with 200 ms: too short and the turnout doesn't throw, too long and the coils get hot.
@@ -200,7 +201,9 @@ the **pulse length**. Start with 200 ms: too short and the turnout doesn't throw
 
 As example 3, plus relays for the frog. On the Power-Core the frog relays are 12 V relays on outputs of their
 own: relay coil on **VCC (+)** and **OUT**, the contacts switch the frog like in example 2 (COM = frog, NO / NC = the
-stock rails). These relays switch on when the output is on: leave **Relays switch on LOW** off. Presets
+stock rails). The complete wirings: [4 coils + 8 electrofrog relays](wiring/examples/coil-decoder-4-electrofrog.png) and
+[5 coils + 5 unifrog relays](wiring/examples/coil-decoder-5-unifrog.png). These relays switch on when the output
+is on: leave **Relays switch on LOW** off. Presets
 **"5 double pulse + unifrog relay"** or **"4 double pulse + electrofrog relays"**, or the example files.
 
 ---
@@ -215,7 +218,7 @@ Unlike a coil it does not want a pulse: the voltage may stay on, the motor stops
 and a 12 V supply. Up to 8 motors per board. According to the MP1 manual, 8–16 V DC or AC is fine; check it for your motor.
 
 **Wiring:** per motor: COM (+) on **VCC (+)**, poz1 on **OUT A**, poz2 on **OUT B** of a terminal. That is the same as
-for a coil turnout: see the [coil turnouts diagram](wiring/power-core/coil-turnouts-8.png). If a motor runs the wrong
+for a coil turnout: see the [wiring of 8 point motors](wiring/examples/mp1-decoder-8.png). If a motor runs the wrong
 way, swap poz1 and poz2.
 
 **In the program:** output type **Double steady**: pin A on gives one position, pin B on the other one. Open the example
@@ -692,8 +695,10 @@ heads, so no lamp stays on from the aspect before. The distant signal is DCC 30.
 
 ## Wiring diagrams
 
-The [wiring diagrams](wiring/README.md) show every kind of part on the real boards: servos, relay modules, LEDs
-and Button Addons on the [IO-Core Basic](Board.md#io-core-basic); coils, bistable relays, LED strips
-and a Button Addon on the [Power-Core](Board.md#power-core). The *Wiring* column of the
-[table above](#ready-made-example-files) says which diagrams an example needs. A diagram per example file is being
-redrawn for the new boards.
+Every example file has its own wiring diagram, linked in the *Wiring* column of the
+[table above](#ready-made-example-files), and so has every [tutorial](Tutorial.md) lesson. They show the real board with
+every pin of the file wired, each servo or coil next to its turnout and each frog relay wired to its turnout.
+
+For a quick look at how one kind of part goes on a board, the [wiring diagrams](wiring/README.md) also have generic
+pages: servos, relay modules, LEDs and Button Addons on the [IO-Core Basic](Board.md#io-core-basic); coils, bistable
+relays, LED strips and a Button Addon on the [Power-Core](Board.md#power-core).

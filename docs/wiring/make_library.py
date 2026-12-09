@@ -308,8 +308,8 @@ BOARDS = [
          pcb='hardware/IO-Core Button Addon/IO-Core-Button-Addon.kicad_pcb', points=addon_points, labels=no_labels),
     dict(name='Nx-Controller', title='NX connector board', pcb='hardware/Nx-Controller/Nx-Controller.kicad_pcb',
          points=nx_points, labels=nx_labels),
-    # The prototype board (hardware/IO-Core-Power) is gone. The example diagrams (make_wiring.py) and the board
-    # guide (make_board_overview.py) still use it, so it stays in the library from its last generated files.
+    # The prototype board (hardware/IO-Core-Power) is gone. The board guide
+    # (make_board_overview.py) still uses it, so it stays in the library from its last generated files.
     dict(name='IO-Core', title='IOcore board', pcb=None),
 ]
 

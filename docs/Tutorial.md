@@ -10,7 +10,7 @@ the [bottom of this page](#the-results-screenshots). Everything works in **Simul
 | 1 | [Four coil turnouts on DCC addresses](#lesson-1-four-coil-turnouts-on-dcc-addresses) | output, input, DCC address, *Learn the DCC address*, *Roco / Z21 offset* |
 | 2 | [Add push buttons on one pin](#lesson-2-add-push-buttons-on-one-pin) | resistor ladder, *at a value*, toggle |
 | 3 | [Servo turnouts](#lesson-3-servo-turnouts) | servo, positions, speed, setting at the layout |
-| 4 | [Frogs (puntstukken)](#lesson-4-frogs-puntstukken) | unifrog, electrofrog, relay modules |
+| 4 | [Frogs](#lesson-4-frogs) | unifrog, electrofrog, relay modules |
 | 5 | [More from a servo: angles, bounce, actions](#lesson-5-more-from-a-servo-angles-bounce-actions) | DCC extended, custom values, bounce |
 | 6 | [Actions: one command, many things](#lesson-6-actions-one-command-many-things) | steps, wait times, repeat, interlocking |
 | 7 | [A Dutch 3-aspect signal](#lesson-7-a-dutch-3-aspect-signal) | 4-aspect signal output, aspect numbers, signal + turnout |
@@ -37,8 +37,8 @@ the [bottom of this page](#the-results-screenshots). Everything works in **Simul
 coils, a DCC signal on the board.
 
 **Wire:** each coil turnout takes **two outputs**: coil A on one OUT, coil B on another, the common wire on
-**VCC (+)**. See the [wiring diagram](wiring/power-core/coil-turnouts-8.png). Turnout 1 on P1 and P2, turnout 2 on
-P3 and P4, and so on.
+**VCC (+)**. Turnout 1 on P1 and P2, turnout 2 on P3 and P4, and so on. The complete wiring is at the end of this
+lesson.
 
 **In the program**
 
@@ -73,6 +73,10 @@ Two board settings help when the addresses do not come out right. Both are in **
 > **Not verified:** the offset direction is built after Roco's description, but not tested on a real Z21 yet. If
 > the turnouts answer on the wrong address with the box ticked, leave it off and use the other mode.
 
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-01-coils-dcc](wiring/tutorial/lesson-01-coils-dcc.png)](wiring/tutorial/lesson-01-coils-dcc.png)
+
 **Result:** [`lesson-01-coils-dcc.json`](tutorial/lesson-01-coils-dcc.json) ([screenshot](#lesson-1))
 
 ---
@@ -104,6 +108,10 @@ and DCC on one input should be **Toggle**, not Absolute.
 **Try:** more buttons on the same ladder, for the turnouts of a whole yard. A ladder has 8; use P17 (A6) too on
 the IO-Core Basic. The `ladder-16-routes-a6-a7` example has two ladders with 16 buttons.
 
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-02-coils-ladder](wiring/tutorial/lesson-02-coils-ladder.png)](wiring/tutorial/lesson-02-coils-ladder.png)
+
 **Result:** [`lesson-02-coils-ladder.json`](tutorial/lesson-02-coils-ladder.json) ([screenshot](#lesson-2))
 
 ---
@@ -112,8 +120,8 @@ the IO-Core Basic. The `ladder-16-routes-a6-a7` example has two ladders with 16 
 
 **Goal:** a turnout driven by a servo: slow, realistic, without a coil that can burn out.
 
-**You need:** an **IO-Core Basic**. Servos go on the pin header: signal (TTL), 5V and GND. See the
-[wiring diagram](wiring/io-core-basic/servos-16.png). Use a separate 5 V supply for many servos.
+**You need:** an **IO-Core Basic**. Servos go on the pin header: signal (TTL), 5V and GND. Use a separate
+5 V supply for many servos. The complete wiring is at the end of this lesson.
 
 **In the program**
 
@@ -143,11 +151,15 @@ The final positions are always found with your hands on the layout, not in front
   position, **F2** the straight position, **F3** moves the servo over, **F5** selects the next servo. Hold CONFIG
   2 s again to stop. Details: [Manual](Manual.md#setting-servos-at-the-layout).
 
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-03-servo-turnouts](wiring/tutorial/lesson-03-servo-turnouts.png)](wiring/tutorial/lesson-03-servo-turnouts.png)
+
 **Result:** [`lesson-03-servo-turnouts.json`](tutorial/lesson-03-servo-turnouts.json) ([screenshot](#lesson-3))
 
 ---
 
-## Lesson 4: Frogs (puntstukken)
+## Lesson 4: Frogs
 
 **Goal:** a turnout with a live frog that always has the right polarity.
 
@@ -163,8 +175,16 @@ a short circuit. On an *insulated* frog (Peco Insulfrog) nothing is needed: choo
 
 **Wire:** a relay **module** (with a transistor and a diode: a pin cannot drive a bare relay), on pins right after
 the servos so one module takes one row of the header. In `lesson-04-frogs`, turnout 1 (P1) has a
-unifrog relay on P5, turnout 2 (P2) has electrofrog relays on P6 and P7. The wiring diagrams are in the
-[relays diagram](wiring/io-core-basic/relays-16.png).
+unifrog relay on P5, turnout 2 (P2) has electrofrog relays on P6 and P7, and turnout 3 (P3) has a plastic frog
+and needs no relay.
+
+**How a relay goes on a turnout** (the wiring at the end of this lesson shows it for both kinds):
+
+- **Unifrog, one relay:** COM to the **frog**, NO to **stock rail A** (the straight side), NC to **stock rail B**
+  (the diverging side). The relay connects the frog to the rail of the route that is set.
+- **Electrofrog, two relays:** both COMs to the **frog**, NO of relay A to **stock rail A**, NO of relay B to
+  **stock rail B**. Only one relay is on at a time, and both are off while the servo moves.
+- The relay module itself goes on the pin header: IN on a TTL pin, VCC on 5V, GND on GND.
 
 **In the program**
 
@@ -179,6 +199,10 @@ relays on two more outputs, and you do *not* tick *LOW*).
 
 **Check it** with a lamp or a meter on the frog before you put a loco on it. If the polarity is wrong, swap the
 frog connections at the relay, or in a servo with the CONFIG button press **F4**: that inverts its frog relays.
+
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-04-frogs](wiring/tutorial/lesson-04-frogs.png)](wiring/tutorial/lesson-04-frogs.png)
 
 **Result:** [`lesson-04-frogs.json`](tutorial/lesson-04-frogs.json) ([screenshot](#lesson-4))
 
@@ -218,6 +242,10 @@ The crane can also move by itself: out to 45°, wait 3 s, to 135°, wait 3 s, ba
 command (address 10) or one button. That is an **Action**, and actions are the next lesson (input 6 of
 `lesson-06-actions`).
 
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-05-servo-extras](wiring/tutorial/lesson-05-servo-extras.png)](wiring/tutorial/lesson-05-servo-extras.png)
+
 **Result:** [`lesson-05-servo-extras.json`](tutorial/lesson-05-servo-extras.json) ([screenshot](#lesson-5))
 
 ---
@@ -253,6 +281,10 @@ animation, a level crossing.
 **Interlocking** decides what happens when an action starts while another still runs (Board settings): *Off* (both
 run), *On* (the second is ignored) and *Automatic* (actions with turnouts one at a time, lights may run together).
 Use *Automatic* or *Off* with a repeating action.
+
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-06-actions](wiring/tutorial/lesson-06-actions.png)](wiring/tutorial/lesson-06-actions.png)
 
 **Result:** [`lesson-06-actions.json`](tutorial/lesson-06-actions.json) ([screenshot](#lesson-6)). More ideas: [examples](examples.md), recipes 6, 8, 9, 10.
 
@@ -303,6 +335,10 @@ single green or red button on the throttle sets the whole route in the right ord
 
 **Block signals.** If the signal must be red whenever the block behind it is occupied, use the **Block signal**
 output with a **Sensor** input. See the [Manual](Manual.md#block-signals) and recipe 17.
+
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-07-signal-nl](wiring/tutorial/lesson-07-signal-nl.png)](wiring/tutorial/lesson-07-signal-nl.png)
 
 **Result:** [`lesson-07-signal-nl.json`](tutorial/lesson-07-signal-nl.json) ([screenshot](#lesson-7)). Also: `signals-5x3-lamps` (five 3-lamp signals).
 
@@ -364,6 +400,10 @@ numbers** window gives the numbers.
 **Same trick for other signals.** Every signal that needs more lamps than four is solved like this: split the
 lamps over outputs and let **one action set them all**.
 
+**Wiring** of the file: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-08-signal-austria](wiring/tutorial/lesson-08-signal-austria.png)](wiring/tutorial/lesson-08-signal-austria.png)
+
 **Result:** [`lesson-08-signal-austria.json`](tutorial/lesson-08-signal-austria.json) ([screenshot](#lesson-8))
 
 ---
@@ -414,6 +454,12 @@ File `lesson-09b-servos-joystick-motor`. It is the joystick example of lesson 9,
 - **The crane** is the second axis (P18), **whole range**, dead zone 0.
 - A **10 kΩ** joystick bends the middle a little: make the dead zone larger.
 - **The turnouts** are normal servo turnouts (lesson 3), unaffected by the joystick.
+
+**Wiring** of the files: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-09a-joystick-pan-tilt](wiring/tutorial/lesson-09a-joystick-pan-tilt.png)](wiring/tutorial/lesson-09a-joystick-pan-tilt.png)
+
+[![Wiring of lesson-09b-servos-joystick-motor](wiring/tutorial/lesson-09b-servos-joystick-motor.png)](wiring/tutorial/lesson-09b-servos-joystick-motor.png)
 
 **Result:** [`lesson-09a-joystick-pan-tilt.json`](tutorial/lesson-09a-joystick-pan-tilt.json) ([screenshot](#lesson-9)) and [`lesson-09b-servos-joystick-motor.json`](tutorial/lesson-09b-servos-joystick-motor.json) ([screenshot](#lesson-9)). Also: the `joystick-motor-servo` example.
 
@@ -472,6 +518,12 @@ If you find yourself setting an own address for a push button, make it an action
 In the file the board link output has **own address 4**, and input 4 is a **panel switch on P11**, direct control,
 *Absolute*, without steps: the switch sends straight or curved to address 4, so it throws turnout 4 of the receiving
 board.
+
+**Wiring** of the files: the real board, every pin of the file wired, each part next to what it drives.
+
+[![Wiring of lesson-10a-sender](wiring/tutorial/lesson-10a-sender.png)](wiring/tutorial/lesson-10a-sender.png)
+
+[![Wiring of lesson-10b-receiver](wiring/tutorial/lesson-10b-receiver.png)](wiring/tutorial/lesson-10b-receiver.png)
 
 **Result:** [`lesson-10a-sender.json`](tutorial/lesson-10a-sender.json) ([screenshot](#lesson-10)) and [`lesson-10b-receiver.json`](tutorial/lesson-10b-receiver.json) (the board of lesson 1).
 

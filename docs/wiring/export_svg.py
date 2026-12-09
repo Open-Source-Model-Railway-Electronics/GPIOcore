@@ -60,8 +60,8 @@ def export(src, js):
         page = os.path.join(tmp, 'page.html')
         with open(page, 'w', encoding='utf-8') as f:
             f.write(PAGE % (js.replace('\\', '/'), json.dumps(cfg)))
-        r = subprocess.run([EDGE, '--headless', '--disable-gpu', '--allow-file-access-from-files',
-                            '--virtual-time-budget=10000', '--dump-dom', 'file:///' + page.replace('\\', '/')],
+        r = subprocess.run([EDGE, '--headless', '--disable-gpu', '--user-data-dir=' + os.path.join(tmp, 'profile'),
+                            '--allow-file-access-from-files', '--virtual-time-budget=10000', '--dump-dom', 'file:///' + page.replace('\\', '/')],
                            capture_output=True, text=True, encoding='utf-8')
     m = re.search(r'<pre id="out">(.*?)</pre>', r.stdout, re.S)
     if not m or m.group(1) == 'PENDING':
@@ -91,7 +91,8 @@ def png(svg_file, scale=2):
             f.write('<!doctype html><html><body style="margin:0;background:#fff">'
                     '<img src="file:///%s" style="display:block;width:%dpx;height:%dpx"></body></html>'
                     % (os.path.abspath(svg_file).replace('\\', '/'), w, h))
-        subprocess.run([EDGE, '--headless', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
+        subprocess.run([EDGE, '--headless', '--disable-gpu', '--user-data-dir=' + os.path.join(tmp, 'profile'),
+                        '--allow-file-access-from-files', '--hide-scrollbars',
                         '--force-device-scale-factor=%g' % scale, '--window-size=%d,%d' % (w, h),
                         '--virtual-time-budget=5000', '--screenshot=' + dst, 'file:///' + page.replace('\\', '/')],
                        capture_output=True)
