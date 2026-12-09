@@ -17,6 +17,11 @@
   a.card:hover { border-color: var(--accent); }
   a.card h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--accent); }
   a.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .hero { display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 28px; background: #fff; }
+  a.card { overflow: hidden; padding: 0; }
+  a.card .pic { display: block; width: 100%; height: 150px; object-fit: contain; background: #fff; border-bottom: 1px solid var(--line); }
+  a.card .pic.shot { object-fit: cover; object-position: left top; background: #0f1216; }
+  a.card .text { padding: 16px 20px 18px; }
   footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
   footer a { color: var(--accent); }
 </style>
@@ -26,35 +31,56 @@
   <h1>IOcore</h1>
   <p class="lead">An open source DCC accessory decoder for model railways: servos, relays, coils, signals, LED strips,
     buttons and actions, set up with a desktop program. Hardware, firmware and software are all open.</p>
+  <img class="hero" src="docs/images/boards-3d.png" alt="The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core">
   <div class="cards">
     <a class="card" href="nx-editor/">
-      <h2>NX-Editor &rarr;</h2>
-      <p>Draw a track plan for an NX control panel, let the editor find the routes, simulate them and write them to
-        the board over USB (Chrome or Edge).</p>
+      <img class="pic" src="docs/images/nx-controller-on-io-core-3d.png" alt="An NX panel board on an IO-Core Basic" loading="lazy">
+      <div class="text">
+        <h2>NX-Editor &rarr;</h2>
+        <p>Draw a track plan for an NX control panel, let the editor find the routes, simulate them and write them to
+          the board over USB (Chrome or Edge).</p>
+      </div>
     </a>
     <a class="card" href="docs/Tutorial.html">
-      <h2>Tutorial &rarr;</h2>
-      <p>Ten lessons from one coil turnout to servos, signals and joysticks, with the finished board file of every lesson.</p>
+      <img class="pic shot" src="img/landing-actions.png" alt="Actions in the IOcore program: inputs on the left, outputs on the right" loading="lazy">
+      <div class="text">
+        <h2>Tutorial &rarr;</h2>
+        <p>Ten lessons from one coil turnout to servos, signals and joysticks, with the finished board file of every lesson.</p>
+      </div>
     </a>
     <a class="card" href="docs/Features.html">
-      <h2>Features &rarr;</h2>
-      <p>Everything IOcore can do, sorted by subject, on one page.</p>
+      <img class="pic shot" src="img/landing-signal.png" alt="The steps of an action for an Austrian main signal" loading="lazy">
+      <div class="text">
+        <h2>Features &rarr;</h2>
+        <p>Everything IOcore can do, sorted by subject, on one page.</p>
+      </div>
     </a>
     <a class="card" href="docs/Manual.html">
-      <h2>Manual &rarr;</h2>
-      <p>The complete reference of the IOcore Configurator and the boards.</p>
+      <img class="pic shot" src="img/landing-servo.png" alt="The settings of a servo output" loading="lazy">
+      <div class="text">
+        <h2>Manual &rarr;</h2>
+        <p>The complete reference of the IOcore Configurator and the boards.</p>
+      </div>
     </a>
     <a class="card" href="docs/examples.html">
-      <h2>Examples &rarr;</h2>
-      <p>Recipes from simple to clever, and ready-made board files with wiring diagrams.</p>
+      <img class="pic" src="docs/wiring/io-core-basic/servos-16.png" alt="Wiring diagram: 16 servos on an IO-Core Basic" loading="lazy">
+      <div class="text">
+        <h2>Examples &rarr;</h2>
+        <p>Recipes from simple to clever, and ready-made board files with wiring diagrams.</p>
+      </div>
     </a>
     <a class="card" href="docs/Board.html">
-      <h2>Hardware &rarr;</h2>
-      <p>IO-Core Basic, Power-Core, Core Power Shield, Button Addon and the NX connector board: which one do I need and where do the wires go.</p>
+      <img class="pic" src="docs/images/power-core-3d.png" alt="The Power-Core" loading="lazy">
+      <div class="text">
+        <h2>Hardware &rarr;</h2>
+        <p>IO-Core Basic, Power-Core, Core Power Shield, Button Addon and the NX connector board: which one do I need and where do the wires go.</p>
+      </div>
     </a>
     <a class="card" href="https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases">
-      <h2>Downloads &rarr;</h2>
-      <p>The IOcore Configurator for Windows and the firmware.</p>
+      <div class="text">
+        <h2>Downloads &rarr;</h2>
+        <p>The IOcore Configurator for Windows and the firmware.</p>
+      </div>
     </a>
   </div>
   <footer>Part of <a href="https://github.com/Open-Source-Model-Railway-Electronics">Open Source Model Railway Electronics</a>.</footer>
