@@ -293,7 +293,12 @@ Everything for one block on a small board, on an IDC header of the IO-Core Basic
 - In the program: a **block signal** output with own block / next block, and the detector as a Sensor input. See
   the [manual, block signals](Manual.md#block-signals) and the examples `block-signals-*`.
 
-> The wiring diagrams of the block signal examples follow, now that the board is finished.
+- **Wiring:** the ten pins of the IDC header are GND, A, B, GND, C, D, SENSOR, +5V, GND and VCC (pin 1 to pin 10),
+  so the five ports of a header are lamp A, B, C, D and the detector (P1–P5, P6–P10 or P11–P15). One board holds
+  3 Block Addons. The complete wiring, with the signal and the track, is in the diagrams
+  [3 linked blocks](wiring/examples/block-signals-3-colour.png),
+  [main and distant signals](wiring/examples/block-signals-main-distant.png) and
+  [semaphore arms](wiring/examples/block-signals-semaphore.png).
 
 ## NX connector board
 

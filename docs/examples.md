@@ -79,9 +79,9 @@ do. Pins are called P1–P18, like on the board.
 | `joystick-motor-servo` | A joystick: P17 drives a motor through a motor driver (forward on P1, reverse on P9), P18 a crane servo | – | IO-Core Basic | [wiring](wiring/examples/joystick-motor-servo.png) |
 | `ladder-16-routes-a6-a7` | 16 actions from two Button Addons (8 buttons on P17, 8 on P18), one step each to fill in. Import the **inputs** into your own board | – | IO-Core Basic | [wiring](wiring/examples/ladder-16-routes-a6-a7.png) |
 | `controller-board-link` | A controller for linked boards: the same 16 ladder actions, also on DCC 201–216, each sending one command over the board link | 201–216 | IO-Core Basic | [wiring](wiring/examples/controller-board-link.png) |
-| `block-signals-3-colour` | 4 block signals red / yellow / green on linked blocks; block 5 is the first block of the next board, on P17 | – | IO-Core Basic | with the Block Addon, coming |
-| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green); blocks not linked | – | IO-Core Basic | with the Block Addon, coming |
-| `block-signals-semaphore` | 4 main and 4 distant semaphore arms on servos, 90° = stop, 135° = clear | – | IO-Core Basic | [servos][B-srv] |
+| `block-signals-3-colour` | 3 block signals red / yellow / green on linked blocks, one Block Addon each; block 4 is the first block of the next board, on P17 | – | IO-Core Basic | [wiring](wiring/examples/block-signals-3-colour.png) |
+| `block-signals-main-distant` | 3 main signals (red / green) with their distant signals (yellow / green), one Block Addon each; blocks not linked | – | IO-Core Basic | [wiring](wiring/examples/block-signals-main-distant.png) |
+| `block-signals-semaphore` | 3 main and 3 distant semaphore arms on the servo headers of the Block Addons, 90° = stop, 135° = clear | – | IO-Core Basic | [wiring](wiring/examples/block-signals-semaphore.png) |
 | `joystick-2-servos-pan-tilt` | A joystick drives two servos: pan on P17, tilt on P18 | – | IO-Core Basic | [wiring](wiring/examples/joystick-2-servos-pan-tilt.png) |
 | `servos-2-turnouts-joystick` | Two servo turnouts (DCC 1–2), a joystick that drives a motor (P17) and a crane (P18) | 1–2 | IO-Core Basic | [wiring](wiring/examples/servos-2-turnouts-joystick.png) |
 | `routes-demo` | A bit of everything: servo turnouts with frog relays, a signal, a lamp and a crane, with two actions | 1–3, 10–11 | IO-Core Basic | [wiring](wiring/examples/routes-demo.png) |
@@ -516,12 +516,15 @@ red, the one before that to yellow, the rest stays green, like the Dutch 3-aspec
 **You need:** one occupancy detector per block (a current detector with an optocoupler output, or an IR / reed
 sensor) and three-lamp signals with a common +.
 
-**Wiring:** through the IO-Core Block Addon. Its wiring diagram follows.
+**Wiring:** one IO-Core Block Addon per block, each on its own IDC header of the IO-Core Basic (a flat cable): the five
+ports of a header are lamp A, B, C, D and the detector. That makes room for **3 blocks** on one board. The complete
+wiring is in the [diagram of `block-signals-3-colour`](wiring/examples/block-signals-3-colour.png).
 
-**In the program**, for 4 blocks (or open the example `block-signals-3-colour`):
+**In the program**, for 3 blocks (or open the example `block-signals-3-colour`):
 
-1. Inputs 1–4: **Function: Sensor (occupancy)**, one per detector.
-2. Outputs 1–4: type **Block signal**, lamps on pins A (green), B (yellow) and D (red).
+1. Inputs 1–3: **Function: Sensor (occupancy)**, one per detector (the SENSOR pin of the Addon: P5, P10 and P15).
+2. Outputs 1–3: type **Block signal**, lamps on pins A (green), B (yellow) and D (red) of the same header
+   (P1, P2, P4 for block 1; P6, P7, P9 for block 2; P11, P12, P14 for block 3).
 3. Signal *n*: **Own block** = sensor *n*, **Next block** = sensor *n + 1*, aspects *own occupied* = red, *next
    occupied* = yellow, *both free* = green.
 4. The last signal: **Next block** = the first block of the next board, or *none*. See *Block signals* in the
@@ -531,7 +534,9 @@ Test it in **Simulate**: click a sensor to make its block occupied. A long train
 yellow, green.
 
 **Unlinked blocks with distant signals:** a main signal with *Next block: none* shows red / green. Its distant
-signal is a second block signal output with the **same detector** as own block and aspects yellow / green.
+signal is a second block signal output with the **same detector** as own block and aspects yellow / green. On the
+Block Addon it uses lamps B (yellow) and C (green), the main signal A (green) and D (red); see the
+[diagram of `block-signals-main-distant`](wiring/examples/block-signals-main-distant.png).
 
 ---
 
@@ -544,6 +549,9 @@ free. A combined post with a main arm and a distant arm uses two servos.
 **Follows a detector** and choose the Sensor input. Use **Swap** if your arm works the other way round. The arm
 moves at the servo's own speed. **Bounce** (Expert level): tick *Bounces at position 0* and the arm bounces on its
 stop like a real one.
+
+**Wiring:** the two servos of a post (main arm and distant arm) go on the servo header of an IO-Core Block Addon, which
+also holds the detector: [diagram of `block-signals-semaphore`](wiring/examples/block-signals-semaphore.png).
 
 ---
 

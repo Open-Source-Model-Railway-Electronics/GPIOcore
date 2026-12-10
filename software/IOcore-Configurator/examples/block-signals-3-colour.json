@@ -16,7 +16,7 @@
       "pinA": 3,
       "pinB": 4,
       "pinC": null,
-      "pinD": 5,
+      "pinD": 6,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -38,10 +38,10 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 6,
-      "pinB": 7,
+      "pinA": 8,
+      "pinB": 9,
       "pinC": null,
-      "pinD": 8,
+      "pinD": 11,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -63,10 +63,10 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 9,
-      "pinB": 10,
+      "pinA": 14,
+      "pinB": 15,
       "pinC": null,
-      "pinD": 11,
+      "pinD": 17,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -87,28 +87,21 @@
       "index": 2
     },
     {
-      "type": "blockSignal",
-      "pinA": 12,
-      "pinB": 14,
+      "type": "notInUse",
+      "pinA": null,
+      "pinB": null,
       "pinC": null,
-      "pinD": 15,
+      "pinD": null,
       "relayA": null,
       "relayB": null,
       "relayC": null,
       "state": 0,
       "data": [
-        8,
-        2,
-        1,
-        67
+        0,
+        0,
+        0,
+        0
       ],
-      "lampColors": [
-        "#22c55e",
-        "#facc15",
-        "#f8fafc",
-        "#ef4444"
-      ],
-      "name": "Signal block 4",
       "index": 3
     },
     {
@@ -332,7 +325,7 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 16,
+      "pin": 7,
       "output": 0,
       "route": [],
       "name": "Block 1 occupied",
@@ -341,7 +334,7 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 17,
+      "pin": 12,
       "output": 0,
       "route": [],
       "name": "Block 2 occupied",
@@ -359,15 +352,6 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 19,
-      "output": 0,
-      "route": [],
-      "name": "Block 4 occupied",
-      "index": 3
-    },
-    {
-      "type": "sensor",
-      "address": null,
       "pin": null,
       "output": 0,
       "route": [],
@@ -376,7 +360,15 @@
         "channel": 6,
         "threshold": 512
       },
-      "name": "Block 5 (next board) occupied",
+      "name": "Block 4 (next board) occupied",
+      "index": 3
+    },
+    {
+      "type": "notInUse",
+      "address": null,
+      "pin": null,
+      "output": 0,
+      "route": [],
       "index": 4
     },
     {

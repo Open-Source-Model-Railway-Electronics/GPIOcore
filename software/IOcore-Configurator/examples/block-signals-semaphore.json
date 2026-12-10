@@ -51,7 +51,7 @@
     },
     {
       "type": "servo",
-      "pinA": 5,
+      "pinA": 8,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -70,7 +70,7 @@
     },
     {
       "type": "servo",
-      "pinA": 6,
+      "pinA": 9,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -89,7 +89,7 @@
     },
     {
       "type": "servo",
-      "pinA": 7,
+      "pinA": 14,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -108,7 +108,7 @@
     },
     {
       "type": "servo",
-      "pinA": 8,
+      "pinA": 15,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -126,8 +126,8 @@
       "index": 5
     },
     {
-      "type": "servo",
-      "pinA": 9,
+      "type": "notInUse",
+      "pinA": null,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -136,17 +136,16 @@
       "relayC": null,
       "state": 0,
       "data": [
-        90,
-        135,
-        15,
-        131
+        0,
+        0,
+        0,
+        0
       ],
-      "name": "Main arm 4",
       "index": 6
     },
     {
-      "type": "servo",
-      "pinA": 10,
+      "type": "notInUse",
+      "pinA": null,
       "pinB": null,
       "pinC": null,
       "pinD": null,
@@ -155,12 +154,11 @@
       "relayC": null,
       "state": 0,
       "data": [
-        90,
-        135,
-        15,
-        131
+        0,
+        0,
+        0,
+        0
       ],
-      "name": "Distant arm 4",
       "index": 7
     },
     {
@@ -312,7 +310,7 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 11,
+      "pin": 7,
       "output": 0,
       "route": [],
       "name": "Block 1 occupied",
@@ -330,19 +328,18 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 14,
+      "pin": 18,
       "output": 0,
       "route": [],
       "name": "Block 3 occupied",
       "index": 2
     },
     {
-      "type": "sensor",
+      "type": "notInUse",
       "address": null,
-      "pin": 15,
+      "pin": null,
       "output": 0,
       "route": [],
-      "name": "Block 4 occupied",
       "index": 3
     },
     {

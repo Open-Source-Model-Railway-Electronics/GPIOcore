@@ -125,7 +125,10 @@ wires from the relay to the frog and the two stock rails: COM = frog, NO = rail 
 COMs on the frog and NO of relay A / B on rail A / B for an electrofrog. The group has its wires to the board on the
 left, so a servo always stands next to its turnout. Power supply, DCC, the speaker and the board link stand left of
 the board, each at its own terminal. The same wiring of one kind of part is also in the generic diagrams above.
-The block signal examples are not drawn yet (they need the Block Addon).
+The block signal examples use one **IO-Core Block Addon** per block, drawn as one group: the Addon on its IDC header
+(a flat cable, pin 1 to pin 1), the signal or the two semaphore servos on its terminals, and the track feed through
+its detector (FAST and SLOW tied, BREAK to the block, STOP to the stop section). The lamps and the detector of a block
+are the five ports of its header: A, B, C, D, SENSOR; the run stops if a file uses other pins.
 
 `export_svg.py` turns each diagram into a `.drawio.svg` with draw.io's own renderer (`viewer-static.min.js` from
 the VS Code extension, in headless Edge), and takes a PNG of it. The diagram inside the SVG is stored compressed,

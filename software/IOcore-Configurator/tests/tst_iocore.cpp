@@ -2716,17 +2716,17 @@ private slots:
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-3-colour.json"));
-            QTRY_VERIFY(sim.pin(3).level && !sim.pin(5).level);              // signal 1: green (A on D3)
-            sim.setPinLevel(17, false);                                     // block 2 occupied (A3)
+            QTRY_VERIFY(sim.pin(3).level && !sim.pin(6).level);              // signal 1: green (A on D3), red (D on D6) off
+            sim.setPinLevel(12, false);                                     // block 2 occupied (SENSOR of IDC 2 = P10 = D12)
             QTRY_VERIFY(sim.pin(4).level && !sim.pin(3).level);              // signal 1: yellow (B on D4)
-            QTRY_VERIFY(sim.pin(8).level);                                  // signal 2: red (D on D8)
+            QTRY_VERIFY(sim.pin(11).level);                                 // signal 2: red (D of IDC 2 = P9 = D11)
         }
         {   // semaphore arms follow the detector: free = 135 degrees, occupied = 90
             SimulatedDevice sim;
             QVERIFY(sim.open(QIODevice::ReadWrite));
             loadExample(sim, example("block-signals-semaphore.json"));
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 135, 3000);
-            sim.setPinLevel(11, false);                                     // block 1 occupied (D11)
+            sim.setPinLevel(7, false);                                      // block 1 occupied (SENSOR of IDC 1 = P5 = D7)
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(0), 90, 3000);
             QTRY_COMPARE_WITH_TIMEOUT(sim.servoPosition(1), 90, 3000);       // and its distant arm
         }

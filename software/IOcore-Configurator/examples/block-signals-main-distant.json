@@ -16,7 +16,7 @@
       "pinA": 3,
       "pinB": null,
       "pinC": null,
-      "pinD": 4,
+      "pinD": 6,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -38,9 +38,9 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 5,
-      "pinB": 6,
-      "pinC": null,
+      "pinA": null,
+      "pinB": 4,
+      "pinC": 5,
       "pinD": null,
       "relayA": null,
       "relayB": null,
@@ -49,13 +49,13 @@
       "data": [
         2,
         2,
-        1,
+        4,
         0
       ],
       "lampColors": [
         "#22c55e",
         "#facc15",
-        "#f8fafc",
+        "#22c55e",
         "#ef4444"
       ],
       "name": "Distant signal 1",
@@ -63,10 +63,10 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 7,
+      "pinA": 8,
       "pinB": null,
       "pinC": null,
-      "pinD": 8,
+      "pinD": 11,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -88,9 +88,9 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 9,
-      "pinB": 10,
-      "pinC": null,
+      "pinA": null,
+      "pinB": 9,
+      "pinC": 10,
       "pinD": null,
       "relayA": null,
       "relayB": null,
@@ -99,13 +99,13 @@
       "data": [
         2,
         2,
-        1,
+        4,
         17
       ],
       "lampColors": [
         "#22c55e",
         "#facc15",
-        "#f8fafc",
+        "#22c55e",
         "#ef4444"
       ],
       "name": "Distant signal 2",
@@ -113,10 +113,10 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 11,
+      "pinA": 14,
       "pinB": null,
       "pinC": null,
-      "pinD": 12,
+      "pinD": 17,
       "relayA": null,
       "relayB": null,
       "relayC": null,
@@ -138,9 +138,9 @@
     },
     {
       "type": "blockSignal",
-      "pinA": 14,
+      "pinA": null,
       "pinB": 15,
-      "pinC": null,
+      "pinC": 16,
       "pinD": null,
       "relayA": null,
       "relayB": null,
@@ -149,13 +149,13 @@
       "data": [
         2,
         2,
-        1,
+        4,
         34
       ],
       "lampColors": [
         "#22c55e",
         "#facc15",
-        "#f8fafc",
+        "#22c55e",
         "#ef4444"
       ],
       "name": "Distant signal 3",
@@ -346,7 +346,7 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 16,
+      "pin": 7,
       "output": 0,
       "route": [],
       "name": "Block 1 occupied",
@@ -355,7 +355,7 @@
     {
       "type": "sensor",
       "address": null,
-      "pin": 17,
+      "pin": 12,
       "output": 0,
       "route": [],
       "name": "Block 2 occupied",

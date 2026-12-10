@@ -278,34 +278,46 @@ def detectors(pins, first=1):
     return [inp("sensor", None, p, name=f"Block {first + k} occupied") for k, p in enumerate(pins)]
 
 
-# 4 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
-# Lamps A green, B yellow, D red. Block 5 is the first block of the next board, on A6 (occupied = below 512).
-outs = [out("blockSignal", *signal_pins(PINS[3 * k: 3 * k + 3], "ABD"), data=block_data(LAMP_D, LAMP_B, LAMP_A, k, k + 1),
-            lamps=COLORS, name=f"Signal block {k + 1}") for k in range(4)]
-ins = detectors(PINS[12:16]) + [inp("sensor", None, None, name="Block 5 (next board) occupied",
-                                    analog={"mode": "below", "channel": 6, "threshold": 512})]
+# One IO-Core Block Addon per block, on the IDC headers (P1-P5, P6-P10, P11-P15): the five ports of a header are
+# lamp A, lamp B, lamp C, lamp D and the detector (SENSOR), so a board has room for 3 blocks.
+def addon(k):
+    """The pins of the Block Addon on IDC header k (0-2): lamps A, B, C, D and the detector."""
+    return PINS[5 * k: 5 * k + 5]
+
+
+# 3 linked blocks: red = own block occupied, yellow = next block occupied, green = both free.
+# Lamps A green, B yellow, D red. Block 4 is the first block of the next board, on A6 (occupied = below 512).
+outs = []
+for k in range(3):
+    a, b, c, d, s = addon(k)
+    outs.append(out("blockSignal", a, b, None, d, data=block_data(LAMP_D, LAMP_B, LAMP_A, k, k + 1),
+                    lamps=COLORS, name=f"Signal block {k + 1}"))
+ins = detectors([addon(k)[4] for k in range(3)]) + [inp("sensor", None, None, name="Block 4 (next board) occupied",
+                                                       analog={"mode": "below", "channel": 6, "threshold": 512})]
 save("block-signals-3-colour.json", board("Block 3-colour", outs, ins))
 
-# Main signals (A green, D red) with their distant signals (A green, B yellow), blocks not linked:
+# Main signals (A green, D red) with their distant signals (B yellow, C green), blocks not linked:
 # the distant signal shows what the main signal ahead shows, from the same detector.
 outs = []
 for k in range(3):
-    p = PINS[4 * k: 4 * k + 4]
-    outs += [out("blockSignal", *signal_pins(p[0:2], "AD"), data=block_data(LAMP_D, LAMP_D, LAMP_A, k), lamps=COLORS,
+    a, b, c, d, s = addon(k)
+    outs += [out("blockSignal", a, None, None, d, data=block_data(LAMP_D, LAMP_D, LAMP_A, k), lamps=COLORS,
                  name=f"Main signal {k + 1}"),
-             out("blockSignal", *signal_pins(p[2:4], "AB"), data=block_data(LAMP_B, LAMP_B, LAMP_A, k), lamps=COLORS,
-                 name=f"Distant signal {k + 1}")]
-save("block-signals-main-distant.json", board("Block main+dist", outs, detectors(PINS[12:15])))
+             out("blockSignal", None, b, c, None, data=block_data(LAMP_B, LAMP_B, LAMP_C, k),
+                 lamps=(GREEN, YELLOW, GREEN, RED), name=f"Distant signal {k + 1}")]
+save("block-signals-main-distant.json", board("Block main+dist", outs, detectors([addon(k)[4] for k in range(3)])))
 
 # Semaphore signals: a main arm and a distant arm per block on servos; they follow the detector.
-# Occupied = arm horizontal (90 degrees), free = 45 degrees up (135).
+# The servos are on the servo connector of the Block Addon (A and B). Occupied = arm horizontal (90 degrees),
+# free = 45 degrees up (135).
 ARM = 15                                            # ms per degree: a slow, real-looking move
 outs = []
-for k in range(4):
+for k in range(3):
+    a, b, c, d, s = addon(k)
     follows = 0x80 | k                              # data[3]: follows detector input k
-    outs += [out("servo", PINS[2 * k], data=(90, 135, ARM, follows), name=f"Main arm {k + 1}"),
-             out("servo", PINS[2 * k + 1], data=(90, 135, ARM, follows), name=f"Distant arm {k + 1}")]
-save("block-signals-semaphore.json", board("Semaphores", outs, detectors(PINS[8:12])))
+    outs += [out("servo", a, data=(90, 135, ARM, follows), name=f"Main arm {k + 1}"),
+             out("servo", b, data=(90, 135, ARM, follows), name=f"Distant arm {k + 1}")]
+save("block-signals-semaphore.json", board("Semaphores", outs, detectors([addon(k)[4] for k in range(3)])))
 
 # ── A bit of everything on the IO-Core Basic: servo turnouts, a signal, a lamp and a crane, with two routes ─
 save("routes-demo.json", board("Actions demo",

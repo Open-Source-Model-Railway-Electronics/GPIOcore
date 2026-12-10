@@ -297,6 +297,177 @@ def signal_shape(lamps, distant=False):
 
 
 # ---------------------------------------------------------------------------
+# the IO-Core Block Addon with what hangs on it
+# ---------------------------------------------------------------------------
+CABLE_C = '#495057'
+COLOUR_NAMES = {'#22c55e': 'green', '#facc15': 'yellow', '#f8fafc': 'white', '#ef4444': 'red'}
+J3_ROWS = ['VCC', 'A', 'B', 'C', 'D', 'GND']                    # signal terminals (J3), top to bottom
+J2_ROWS = ['A', 'B', '+5V', '+5V', 'GND', 'GND']                # servo header (J2), pin 1 to 6
+IDC_ROWS = ['GND', 'A', 'B', 'GND', 'C', 'D', 'SENSOR', '+5V', 'GND', 'VCC']      # IDC header (J4), pin 1 to 10
+HA = 330                                                        # height of the Addon box in the group
+_BLOCK_CACHE = {}
+
+
+def block_signal_shape(letters, colours):
+    """A light signal (common +) with the lamps of the given letters in the given colours."""
+    key = ('bsignal', letters, colours)
+    if key not in _BLOCK_CACHE:
+        ls = [(c, colours[i], colours[i], (150, 28 + 20 * i)) for i, c in enumerate(letters)]
+        name = ' / '.join(colours)
+        _BLOCK_CACHE[key] = L.light_signal('Signal %s (Block Addon)' % name, ls, L.SIGNAL_NOTE,
+                                           (136, 14, 28, 20 * (len(letters) - 1) + 28))
+    return _BLOCK_CACHE[key]
+
+
+def block_group(signals, servos):
+    """One block: the Block Addon, what is on its signal terminals or servo header, and the track.
+
+    signals: [(letters, colours)] light signals on the signal terminals (J3); servos: [(letter, label)] servos on
+    the servo header (J2). One pin, 'IDC': the end of the flat cable that goes to the IDC header of the board."""
+    key = ('block', tuple(signals), tuple(servos))
+    if key in _BLOCK_CACHE:
+        return _BLOCK_CACHE[key]
+    W, TOP = 880, HA
+    sigs = [block_signal_shape(l, c) for l, c in signals]
+    h = TOP + 150
+    what = ' + '.join('%s signal %s' % (''.join(l), '/'.join(c)) for l, c in signals) + ', '.join(lb for _, lb in servos)
+    s = L.Shape('IO-Core Block Addon: %s' % what, W, h,
+                'The IO-Core Block Addon on a 10-way flat cable from an IDC header of the IO-Core Basic (pin 1 to pin 1). '
+                'Lamp D also switches the relay in front of the signal; lamp B the slow relay. The track feed runs '
+                'through the detector: FAST and SLOW are tied together here, BREAK goes to the block, STOP to the '
+                'stop section in front of the signal.')
+    pen = Pen(s)
+    s.rect(20, 0, 260, HA, fill='#e9ecef', stroke=L.INK, sw=1.5, r=6)
+    s.text(150, 14, 'IO-Core Block Addon', size=11, align='center', bold=True)
+    # J4: the flat cable
+    s.text(30, 34, 'IDC cable (J4)', size=8, colour='#868e96')
+    for i, nm in enumerate(IDC_ROWS):
+        s.text(30, 52 + 17 * i, '%d  %s' % (i + 1, nm), size=8)
+    s.line([(0, 150), (20, 150)], stroke=CABLE_C, sw=7)
+    s.circle(3, 150, 3, fill=CABLE_C, stroke=CABLE_C)
+    s.pins.append(('IDC', 0, 150))
+    # J3: signal terminals
+    s.text(268, 22, 'signal (J3)', size=8, align='right', colour='#868e96')
+    j3 = {}
+    for i, nm in enumerate(J3_ROWS):
+        y = 40 + 20 * i
+        s.text(268, y, nm, size=8, align='right')
+        s.circle(280, y, 3, fill='#ffffff', stroke=L.INK, sw=1.2)
+        j3[nm] = y
+    # J2: servo header
+    s.text(268, 168, 'servo (J2)', size=8, align='right', colour='#868e96')
+    j2 = []
+    for i, nm in enumerate(J2_ROWS):
+        y = 190 + 20 * i
+        s.text(268, y, '%d  %s' % (i + 1, nm), size=8, align='right')
+        s.circle(280, y, 3, fill='#ffffff', stroke=L.INK, sw=1.2)
+        j2.append(y)
+    # J5: the track terminals on the bottom edge
+    tx = {'SLOW': 60, 'FAST': 110, 'BREAK': 190, 'STOP': 240}
+    s.text(150, HA - 40, 'track (J5)', size=8, align='center', colour='#868e96')
+    for nm, x in tx.items():
+        s.text(x, HA - 18, nm, size=8, align='center')
+        s.circle(x, HA, 3, fill='#ffffff', stroke=L.INK, sw=1.2)
+    # the signals
+    n = 0
+    oy = 0
+    for (letters, colours), sig in zip(signals, sigs):
+        paste(s, sig, 340, oy)
+        pen.line([(280, j3['VCC']), (296 + 8 * n, j3['VCC']), (296 + 8 * n, oy + 20), (340, oy + 20)], VCC_C)
+        n += 1
+        for i, c in enumerate(letters):
+            pen.line([(280, j3[c]), (296 + 8 * n, j3[c]), (296 + 8 * n, oy + 40 + 20 * i), (340, oy + 40 + 20 * i)], OUT_C)
+            n += 1
+        oy += sig.h + 12
+    # the servos: cable A + 5V + GND on the first column of the header, B on the second
+    sv = SHAPES['Servo (cable left)']
+    oy = 170
+    for k, (letter, label) in enumerate(servos):
+        paste(s, sv, 340, oy)
+        s.text(370, oy - 8, label, size=9, colour='#495057')
+        cols = (SERVO_C['SIG'], SERVO_C['+5V'], SERVO_C['GND'])
+        rows = (j2[k], j2[2 + k], j2[4 + k])
+        for i, (y, col) in enumerate(zip(rows, cols)):
+            pen.line([(280, y), (296 + 8 * n, y), (296 + 8 * n, oy + 20 + 20 * i), (340, oy + 20 + 20 * i)], col)
+            n += 1
+        oy += 100
+    # the track
+    ty = TOP
+    r1, r2 = ty + 115, ty + 85                                     # the far rail and the rail through the Addon
+    for x in range(310, 850, 14):
+        s.line([(x, r2 - 12), (x, r1 + 12)], stroke='#dee2e6', sw=4)
+    s.line([(150, r1), (860, r1)], stroke=RAIL, sw=3)               # far rail: feed K straight on
+    s.line([(300, r2), (590, r2)], stroke=RAIL, sw=3)               # block rail, from BREAK
+    s.line([(612, r2), (860, r2)], stroke=RAIL, sw=3)               # stop section rail, from STOP
+    s.text(600, r2 - 22, 'gap', size=8, align='center', colour='#868e96')
+    s.text(445, r1 + 26, 'block (detected)', size=9, align='center', colour='#495057')
+    s.text(735, r1 + 26, 'stop section (dead at red)', size=9, align='center', colour='#495057')
+    s.rect(20, r2 - 10, 130, 50, fill='#ffffff', stroke=L.INK, sw=1.5, r=5)
+    s.text(85, r2 + 15, 'Track feed (DCC or DC)', size=8, align='center')
+    s.circle(150, r2, 3, fill=DCC_C, stroke=DCC_C)
+    s.circle(150, r1, 3, fill=DCC_C, stroke=DCC_C)
+    s.text(140, r2 + 10, 'J', size=8, align='right')
+    s.text(140, r1 - 10, 'K', size=8, align='right')
+    pen.line([(150, r2), (172, r2), (172, TOP + 34), (tx['FAST'], TOP + 34), (tx['FAST'], TOP)], DCC_C)
+    pen.line([(tx['SLOW'], TOP), (tx['SLOW'], TOP + 20), (tx['FAST'], TOP + 20)], DCC_C)
+    pen.dot(tx['FAST'], TOP + 20, DCC_C)
+    pen.line([(tx['BREAK'], TOP), (tx['BREAK'], r2 - 25), (300, r2 - 25), (300, r2)], RAIL_A)
+    pen.line([(tx['STOP'], TOP), (tx['STOP'], TOP + 45), (640, TOP + 45), (640, r2)], RAIL_B)
+    pen.dot(640, r2, RAIL_B)
+    _BLOCK_CACHE[key] = s
+    return s
+
+
+def block_units(bd):
+    """The block signal examples: one Block Addon per IDC header; its lamps (or servos) and detector are fixed
+    on the five ports of the header: A, B, C, D, SENSOR."""
+    cfg = bd.cfg
+    outs = [o for o in cfg['outputs'] if o['type'] != 'notInUse']
+    ins = [i for i in cfg['inputs'] if i['type'] != 'notInUse']
+    heads = {}
+    for o in outs:
+        nm = o.get('name', '')
+        if o['type'] == 'blockSignal':
+            ls = lamps_of(o)
+            letters = ''.join(c for c, _ in ls)
+            colours = tuple(COLOUR_NAMES[o['lampColors']['ABCD'.index(c)]] for c in letters)
+            k = (pnum(ls[0][1]) - 1) // 5
+            for c, pin in ls:
+                if pnum(pin) != 5 * k + 1 + 'ABCD'.index(c):
+                    raise SystemExit('%s: lamp %s of "%s" must be on P%d (Block Addon)' % (bd.name, c, nm, 5 * k + 1 + 'ABCD'.index(c)))
+                bd.used.add(pnum(pin))
+            heads.setdefault(k, {'signals': [], 'servos': []})['signals'].append((letters, colours))
+        elif o['type'] == 'servo':
+            p = pnum(o['pinA'])
+            k, idx = (p - 1) // 5, (p - 1) % 5
+            if idx > 1:
+                raise SystemExit('%s: servo "%s" must be on lamp A or B of a Block Addon' % (bd.name, nm))
+            bd.used.add(p)
+            heads.setdefault(k, {'signals': [], 'servos': []})['servos'].append(('AB'[idx], nm))
+        else:
+            raise SystemExit('%s: %s is not drawn on a Block Addon' % (bd.name, o['type']))
+    rest = []
+    for i in ins:
+        p = pnum(i['pin']) if i.get('pin') is not None else None
+        if i['type'] == 'sensor' and p is not None and p % 5 == 0 and (p - 1) // 5 in heads:
+            bd.used.add(p)
+        else:
+            rest.append(i)
+    for k, hd in sorted(heads.items()):
+        hd['servos'].sort()
+        shape = block_group(hd['signals'], hd['servos'])
+        first, last = 5 * k + 1, 5 * k + 5
+        pad = 'IDC P%d-P%d pin 1 (GND)' % (first, last)
+        what = 'signal' if hd['signals'] else 'semaphore arms'
+        bd.units.append(Unit(StencilShape(shape), 'Block Addon on IDC P%d-P%d (%s, detector on P%d)' % (first, last, what, last),
+                             [(pad, 'IDC', CABLE_C)], first))
+    ladders, follow, extra = collect_inputs(bd, rest)
+    for kind, p, nm in extra:
+        bd.units.append(Unit(StencilShape(SHAPES['Occupancy detector']), 'Detector of the first block of the next board (P%d)' % p,
+                             [('P%d TTL' % p, 'OUT', SIG), ('P%d GND' % p, 'GND', GND), ('P%d 5V' % p, 'V+', V5)], p))
+
+
+# ---------------------------------------------------------------------------
 # units: a shape (or a group of shapes) with its board wires
 # ---------------------------------------------------------------------------
 class Unit:
@@ -602,12 +773,15 @@ def build_diagram(name, cfg, out_dir, title, note, opts=None):
     bd = Build(cfg, name, opts)
     bd.sound, bd.link_out, bd.link_in = False, False, opts.get('link_in', False)
     basic = cfg['board']['type'] == 'iocore-basic'
-    (basic_units if basic else power_units)(bd)
+    blocks = any(o['type'] == 'blockSignal' for o in cfg['outputs']) or name.startswith('block-signals')
+    (block_units if blocks else basic_units if basic else power_units)(bd)
     d = Wiring(name, title, note)
     d.out_dir = out_dir
     board = BASIC if basic else POWER
     b = d.add(board, 'IO-Core Basic' if basic else 'Power-Core', 0, 0)
     exit_fn = B.exit_y if basic else PW.pc_exit
+    if basic:
+        exit_fn = lambda bb, pad: bb.at(pad)[1] + 12.7 if pad.startswith('IDC') else B.exit_y(bb, pad)
     ladders = [u for u in bd.units if isinstance(u, Ladder)]
     shapes = [u for u in bd.units if not isinstance(u, Ladder)]
     shapes.sort(key=lambda u: sum(exit_fn(b, w[0]) for w in u.wires) / len(u.wires))      # top first
@@ -641,6 +815,9 @@ def build_diagram(name, cfg, out_dir, title, note, opts=None):
     for pad, *_ in conns:
         if pad.startswith('P') and ' ' in pad:
             wired.add(int(pad.split()[0][1:]))
+        elif pad.startswith('IDC P'):                       # a flat cable carries all five ports of the header
+            lo, hi = pad.split()[1][1:].split('-P')
+            wired.update(range(int(lo), int(hi) + 1))
     missing = sorted(p for p in bd.used if p not in wired and not (not basic and p == 18))
     if missing:
         raise SystemExit('%s: no wire for P%s' % (name, ', P'.join(map(str, missing))))
@@ -670,6 +847,12 @@ NOTE_SIGNAL = ('Signals with a common +: the common wire on VCC (+), each lamp o
                'series resistor in the signal. Red (stop) is always lamp D.')
 NOTE_LED = ('Every pin of the IO-Core Basic has a 330 ohm resistor on the board: an LED (long leg, +) goes from the '
             'TTL pin to GND and needs no resistor of its own. Keep to about 8 LEDs on at the same time.')
+NOTE_BLOCK = ('Every block has an IO-Core Block Addon on its own IDC header, on a 10-way flat cable (pin 1 to pin 1): the '
+              'five ports of the header are lamp A, B, C, D and the detector (P5, P10, P15). The track feed runs through '
+              'the detector; FAST and SLOW are tied together, BREAK goes to the block, STOP to the stop section in front '
+              'of the signal (lamp D, red, cuts it).')
+NOTE_BLOCK_SIGNAL = ('The signal has a common + on the VCC terminal of the Addon (the voltage on POW: use a signal that suits '
+                     'it, or LEDs with a series resistor) and one wire per lamp.')
 NOTE_DCC = 'DCC from the command station on the DCC terminal, power 12-18 V DC on the 12V terminal.'
 
 
@@ -721,6 +904,16 @@ def titles():
     T['controller-board-link'] = ('IO-Core Basic: a controller with 16 buttons that sends over the board link',
                                   'Two Button Addons on P17 and P18; LINK OUT (TX, +5V) goes to LINK IN of the board '
                                   'that throws the turnouts. ' + NOTE_DCC)
+    T['block-signals-3-colour'] = ('IO-Core Basic: 3 linked block signals (red / yellow / green) on 3 Block Addons',
+                                   NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' Block 3 looks at the first block of the next '
+                                   'board: the detector on P17 stands for it (its detector output, occupied = low).')
+    T['block-signals-main-distant'] = ('IO-Core Basic: 3 blocks with a main signal (red / green) and a distant signal '
+                                       '(yellow / green)', NOTE_BLOCK + ' ' + NOTE_BLOCK_SIGNAL + ' The main signal uses '
+                                       'lamps A (green) and D (red), the distant signal lamps B (yellow) and C (green).')
+    T['block-signals-semaphore'] = ('IO-Core Basic: 3 blocks with a main and a distant semaphore arm',
+                                    NOTE_BLOCK + ' The two arms are servos on the servo header of the Block Addon '
+                                    '(A = main arm, B = distant arm, 5 V from the board). Servo cable: orange = signal, red = 5V, brown = GND; '
+                                    'check the colours of your servo first.')
     return T
 
 
@@ -761,7 +954,7 @@ def jobs():
     T = titles()
     out = []
     for f in sorted(os.listdir(EXAMPLES)):
-        if not f.endswith('.json') or f.startswith('block-signals') or f == 'relay-decoder-16.json':
+        if not f.endswith('.json') or f == 'relay-decoder-16.json':
             continue
         name = f[:-5]
         title, note = T[name]

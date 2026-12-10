@@ -118,7 +118,8 @@ P17 (A6).
       *Action* where they said *route*. Firmware, protocol, `EEPROM.md`, the board file keys and the NX controller
       keep *route* (the NX routes are real routes). Still to do: new screenshots and diagrams that show the word
       "Route" (`routes_explained.png` and others), and the translations (their source texts changed).
-- [ ] Wiring diagrams of the block signal examples on the Block Addon (the board is finished).
+- [x] Wiring diagrams of the block signal examples on the Block Addon (2026-12-10): the three `block-signals-*` examples now
+      use 3 blocks on the 3 IDC headers, the pins of the Addon (A, B, C, D, SENSOR) and have a diagram each.
 - [x] Board pictures and wiring diagrams of IO-Core Basic and Power-Core (2026-12-05).
 - [x] Wiring diagrams of every example and every tutorial lesson, on the IO-Core Basic and the Power-Core, with each
       turnout drawn as one group (drive, track and frog relay wired to the rails) (2026-12-09).
