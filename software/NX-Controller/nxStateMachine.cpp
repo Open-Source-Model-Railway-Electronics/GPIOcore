@@ -40,7 +40,7 @@ StateFunction( getFirstButton )
     }
     exitState
     {
-        since = millis() ;
+        
     }
     endState ;
 }
@@ -52,6 +52,7 @@ StateFunction( getSecondButton )
     entryState
     {
         cancelled = 0 ;
+        since = millis() ;
     }
     onState
     {
