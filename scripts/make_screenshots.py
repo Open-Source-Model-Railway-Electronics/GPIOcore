@@ -34,7 +34,7 @@ SHOTS = {
   "File":                (None, ["--part", "menu:File"]),
   "Board":               (None, ["--part", "menu:Board"]),
   "view":                (None, ["--part", "menu:View"]),
-  "board-settings":      (None, ["--part", "dialog", "--action", "Board settings"]),
+  "board-settings":      ("routes-demo", ["--part", "dialog", "--action", "Board settings"]),
   "update-firmware":     (None, ["--part", "dialog", "--action", "Flash firmware"]),
 }
 for name, (file, extra) in SHOTS.items():

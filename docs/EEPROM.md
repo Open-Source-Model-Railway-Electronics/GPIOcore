@@ -52,8 +52,8 @@ used for an analog input. A `static_assert` keeps the record at 4 B.
 
 | Timing | Step | Fits in 762 B | 16 routes × 16 steps (256) |
 |---|---|---|---|
-| off | 2 B | **381 steps** | 512 B ✓ (250 B left) |
-| on | 4 B | 190 steps | 1024 B ✗ — max. ±11 steps per route if all 16 routes are full |
+| off | 3 B | **254 steps** | 768 B ✗ — 6 B too much: max. 15 steps per route if all 16 routes are full |
+| on | 5 B | 152 steps | 1280 B ✗ — max. 9 steps per route if all 16 routes are full |
 
 **Total in use without routes:** 262 B fixed + 0 B routes. Everything above address 261 is for routes.
 
@@ -63,7 +63,7 @@ used for an analog input. A `static_assert` keeps the record at 4 B.
 |---|---|---|---|
 | Timing as a board setting | 2 B per step | less flexible | ✓ done |
 | Recorder removed (it was in an I2C EEPROM) | 580 B internal | – | ✓ done (2026-11-16): −4.6 KB flash, +254 B free RAM |
-| **Variable step**: 2 B, plus 2 B only if the wait time differs (flag bit in byte 0) | almost always 2 B per step, also with timing on | read the route sequentially (the decoder does that anyway) | good idea for later; then the timing setting can go |
+| **Variable step**: 3 B, plus 2 B only if the wait time differs (flag bit in byte 0) | almost always 3 B per step, also with timing on | read the route sequentially (the decoder does that anyway) | good idea for later; then the timing setting can go |
 | Wait time 14 → 8 bit with scale | 1 B per step | max ±2 min | only if needed |
 | Board name 16 → 12 characters | 4 B | – | not needed |
 | `malloc` / heap | – | fragmentation on 2 KB RAM | do not; the pool is already dynamic |
