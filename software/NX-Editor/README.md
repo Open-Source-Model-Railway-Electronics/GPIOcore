@@ -3,7 +3,7 @@
 A web page to draw the track plan of an NX (entrance-exit) control panel. The editor finds the routes between the
 buttons by itself, shows them in a simulation and writes them to the board over USB.
 
-**Open it online:** <https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>
+**Open it online:** <https://open-source-model-railway-electronics.github.io/IO-Core/nx-editor/>
 
 > The editor's own labels are still in Dutch; this page gives each label with its meaning, for example
 > **Verbind USB** (connect USB). An English interface follows with the translations.

@@ -3,7 +3,7 @@
 Status 2026-12-05. The software is complete and tested in the simulator. The boards are designed: **IO-Core
 Basic** (servos, LEDs, sound, IDC headers for satellite boards) and **Power-Core** (16 MOSFET outputs), plus the Core
 Power Shield, the Button Addon, the Block Addon and the NX connector board. The production files (Gerbers, BOM,
-CPL) are in `release/hardware/`. Next: build and test the first boards.
+CPL) are in `installer-files/hardware/`. Next: build and test the first boards.
 
 ## Hardware
 
@@ -125,7 +125,7 @@ P17 (A6).
       turnout drawn as one group (drive, track and frog relay wired to the rails) (2026-12-09).
 - [ ] An example file and a diagram for the analog shuttle train (recipe 21).
 - [ ] `EEPROM.md`: the route pool table still says 2 / 4 bytes per step; the text says 3 / 5 bytes (layout 3).
-- [ ] Rename the GitHub repository GPIOcore → IOcore, then update the links.
+- [x] Rename the GitHub repository GPIOcore → IO-Core and update the links (2026-12-11).
 - [ ] Photos of the real boards.
 - [ ] Screenshots: see below.
 

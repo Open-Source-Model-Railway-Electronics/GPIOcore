@@ -1,14 +1,14 @@
-; IOcore installer (Inno Setup). Built by release.py, or by hand:
-;   ISCC.exe /DAppVersion=0.1.0 /DSourceDir=..\release installer\IOcore.iss
-; Installs the contents of release/ (GUI, firmware hex, simulator, avrdude, examples, presets)
-; to Program Files\IOcore, and release/hardware/ (Gerbers, BOM, CPL per board) to Documents\IOcore\Hardware.
+; IOcore installer (Inno Setup). Built by build_installer.py (also run by build.py), or by hand:
+;   ISCC.exe /DAppVersion=0.1.0 /DSourceDir=..\installer-files installer\IOcore.iss
+; Installs the contents of installer-files/ (GUI, firmware hex, simulator, avrdude, examples, presets)
+; to Program Files\IOcore, and installer-files/hardware/ (Gerbers, BOM, CPL per board) to Documents\IOcore\Hardware.
 ; The board configuration files (<name>.json) in Documents\IOcore are never touched.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\release"
+  #define SourceDir "..\installer-files"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\installer\output"
@@ -20,7 +20,7 @@ AppName=IOcore
 AppVersion={#AppVersion}
 AppVerName=IOcore {#AppVersion}
 AppPublisher=Open-Source-Model-Railway-Electronics
-AppPublisherURL=https://github.com/Open-Source-Model-Railway-Electronics/IOcore
+AppPublisherURL=https://github.com/Open-Source-Model-Railway-Electronics/IO-Core
 DefaultDirName={autopf}\IOcore
 DefaultGroupName=IOcore
 DisableProgramGroupPage=yes
@@ -41,7 +41,7 @@ UsedUserAreasWarning=no
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
 
 [Files]
-; everything build.py put in release/; a new version replaces the old files (presets and examples included)
+; everything build.py put in installer-files/; a new version replaces the old files (presets and examples included)
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\hardware,.gui-files.txt"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Gerbers, BOM and CPL of the boards (releaseBoardsFiles.py), to order them at JLCPCB
 Source: "{#SourceDir}\hardware\*"; DestDir: "{userdocs}\IOcore\Hardware"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist

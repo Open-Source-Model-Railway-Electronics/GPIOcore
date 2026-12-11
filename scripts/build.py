@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Build everything into release/ (run from the repository root, or from anywhere):
+Build everything into installer-files/ (run from the repository root, or from anywhere):
 
     python scripts/build.py
 
 Runs the scripts below one after the other and stops at the first that fails. Each script does one thing,
-can be run on its own, and replaces only its own part of release/ (release/ is never emptied):
+can be run on its own, and replaces only its own part of installer-files/ (installer-files/ is never emptied):
 
-    software/*/src/build.py           a firmware (arduino-cli)        -> release/<name>.hex (+ bootloader/)
-    software/*/build.py               the GUI (Qt)                    -> release/ (its files: .gui-files.txt)
-    scripts/releaseBoardsFiles.py     Gerbers, BOM, CPL of the boards -> release/hardware/<board>/
+    software/*/src/build.py           a firmware (arduino-cli)        -> installer-files/<name>.hex (+ bootloader/)
+    software/*/build.py               the GUI (Qt)                    -> installer-files/ (its files: .gui-files.txt)
+    scripts/releaseBoardsFiles.py     Gerbers, BOM, CPL of the boards -> installer-files/hardware/<board>/
     scripts/build_installer.py        the installer (Inno Setup)      -> <repo>-v<version>-setup.exe in the root
 
 Without Inno Setup the installer is skipped. The same file works in other repositories with this layout.
@@ -40,7 +40,7 @@ def build():
             sys.exit(f"[FAIL] {script.relative_to(ROOT).as_posix()} failed")
     print("\n[INFO] === scripts/build_installer.py ===", flush=True)
     setup = build_installer.make_setup()
-    print(f"\n[OK] BUILD READY in {build_installer.RELEASE_DIR}"
+    print(f"\n[OK] BUILD READY in {build_installer.STAGE_DIR}"
           + (f"\n[OK] installer: {setup.name}" if setup else "\n[INFO] no installer (Inno Setup not found)"))
 
 

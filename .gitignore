@@ -20,13 +20,16 @@ io.h
 fp-info-cache
 /releases/
 
-# Release folder: built files for end users, not in git (ship them as a GitHub release)
+# What goes into the installer (program, firmware, examples, Gerbers ...): built by build.py, not in git
+installer-files/
+
+# Release folder: what is published on GitHub (only the setup.exe), not in git
 release/
 
 # Inno Setup output when the installer is built by hand
 installer/output/
 
-# Installer, built by build.py into the root (also uploaded by release.py)
+# An installer from an older build in the root (build_installer.py now puts it in release/)
 /*-setup.exe
 
 # Personal build notes

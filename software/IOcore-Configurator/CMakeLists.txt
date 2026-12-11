@@ -104,7 +104,7 @@ endif()
 # small UI images (check mark for check boxes, the OSHW window icon)
 qt_add_resources(iocore_ui "ui_images" PREFIX "/ui" BASE "ui" FILES ui/check.svg ui/oshw.svg)
 
-# Firmware flashing: avrdude next to the exe, dev builds also find tools/ and release/ in the source tree
+# Firmware flashing: avrdude next to the exe, dev builds also find tools/ and installer-files/ in the source tree
 target_compile_definitions(iocore_ui PRIVATE IOCORE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_custom_command(TARGET IOcoreGUI POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

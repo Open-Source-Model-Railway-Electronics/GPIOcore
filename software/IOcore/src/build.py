@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Build the IOcore firmware and put the hex in <repo>/release/IOcore.hex (only when the build succeeds;
-the rest of release/ is left alone). Also fills <repo>/release/bootloader/ for boards burnt through ICSP:
+Build the IOcore firmware and put the hex in <repo>/installer-files/IOcore.hex (only when the build succeeds;
+the rest of installer-files/ is left alone). Also fills <repo>/installer-files/bootloader/ for boards burnt through ICSP:
 the Nano bootloader (Optiboot, taken from the installed Arduino AVR core, so the repository has no hex
 files), the firmware with that bootloader (IOcore_with_bootloader.hex) and burn-bootloader.bat.
 
@@ -23,10 +23,10 @@ FQBN = "arduino:avr:nano"
 
 SKETCH_DIR = Path(__file__).resolve().parent.parent      # software/IOcore
 REPO_ROOT = SKETCH_DIR.parent.parent                     # the IOcore repository
-RELEASE_DIR = REPO_ROOT / "release"
+STAGE_DIR = REPO_ROOT / "installer-files"
 HEX_NAME = "IOcore.hex"
 BOOT_SRC = SKETCH_DIR / "bootloader"                     # burn script, README
-BOOT_DIR = RELEASE_DIR / "bootloader"
+BOOT_DIR = STAGE_DIR / "bootloader"
 BOOT_HEX_NAME = "IOcore_with_bootloader.hex"
 OPTIBOOT = "optiboot_atmega328.hex"                      # the Nano's bootloader, from the Arduino AVR core
 
@@ -61,8 +61,8 @@ def build():
         hex_file = out_dir / f"{SKETCH_DIR.name}.ino.hex"      # the one without bootloader (for avrdude -D)
         if not hex_file.is_file():
             sys.exit(f"[FAIL] no hex file made: {hex_file}")
-        RELEASE_DIR.mkdir(exist_ok=True)
-        target = RELEASE_DIR / HEX_NAME
+        STAGE_DIR.mkdir(exist_ok=True)
+        target = STAGE_DIR / HEX_NAME
         shutil.copy2(hex_file, target)
         boot_hex = out_dir / f"{SKETCH_DIR.name}.ino.with_bootloader.hex"   # firmware + Optiboot (ICSP)
         shutil.copytree(BOOT_SRC, BOOT_DIR, dirs_exist_ok=True)
@@ -72,7 +72,7 @@ def build():
         if optiboot:
             shutil.copy2(optiboot, BOOT_DIR / OPTIBOOT)
         else:
-            print(f"[WARN] {OPTIBOOT} not found in the Arduino AVR core: release/bootloader has no bootloader")
+            print(f"[WARN] {OPTIBOOT} not found in the Arduino AVR core: installer-files/bootloader has no bootloader")
         print(f"[OK] BUILD SUCCESS!!! -> {target}")
         print(f"[OK] bootloader files -> {BOOT_DIR}")
         return target

@@ -15,7 +15,7 @@ from pathlib import Path
 import markdown
 
 DOCS = Path(__file__).resolve().parent.parent          # the docs folder
-REPO = "https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore"
+REPO = "https://github.com/Open-Source-Model-Railway-Electronics/IO-Core"
 BLOB, TREE = REPO + "/blob/master/docs/", REPO + "/tree/master/docs/"
 
 # file -> (title, short text for the cards). The order is the order of the menu.

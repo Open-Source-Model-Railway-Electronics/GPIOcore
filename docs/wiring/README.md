@@ -25,7 +25,7 @@ use it, so it stays in the library from its last generated files).
 Install the **Draw.io Integration** extension (`hediet.vscode-drawio`), then either:
 
 - **Every diagram, automatically:** add this to your (workspace) `settings.json`. `${workspaceFolder}` is the
-  folder you opened in VS Code; adjust the path if that is not the GPIOcore folder.
+  folder you opened in VS Code; adjust the path if that is not the repository folder.
 
   ```json
   "hediet.vscode-drawio.customLibraries": [
@@ -151,7 +151,7 @@ compression off) can be too much for GitHub's file view.
 
 ## Regenerate
 
-When a board changes, export its top side again (KiCad 8; run from the GPIOcore folder):
+When a board changes, export its top side again (KiCad 8; run from the repository folder):
 
 ```sh
 E="kicad-cli pcb export svg --layers Edge.Cuts,F.Silkscreen,F.Mask --exclude-drawing-sheet --page-size-mode 2 --theme _builtin_default"

@@ -50,13 +50,20 @@ possibilities on one page: [Features](Features.md).
 
 ## Install the program
 
-1. Download `IOcore-…-setup.exe` from the
-   [Releases page](https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases).
-2. Run it and click through. The program goes to `C:\Program Files\IOcore`, with the examples, presets, free
-   sounds and the newest firmware.
-3. Start **IOcore** from the Start menu.
+IOcore runs on Windows. You need one file:
 
-Your own files go to `Documents\IOcore`: board files in `boards`, sounds for the simulator in `sounds`.
+1. Open the [Releases page](https://github.com/Open-Source-Model-Railway-Electronics/IO-Core/releases) and download
+   **`IOcore-v…-setup.exe`** from the *Assets* of the newest release. That is the whole program in one file: do not
+   unzip anything, and ignore the *Source code* files, which are for developers.
+2. Run it. Windows may say *Windows protected your PC*, because the installer is not signed: click *More info*, then
+   *Run anyway*. It asks for administrator rights, because it installs into `C:\Program Files\IOcore`.
+3. Click through. The setup puts the program, the examples, the presets, the free sounds and the newest firmware
+   in that folder, and the production files of the boards (Gerbers, BOM, CPL) in `Documents\IOcore\Hardware`, with
+   a *IOcore PCB files* shortcut in the Start menu.
+4. Start **IOcore** from the Start menu.
+
+Your own files go to `Documents\IOcore`: board files in `boards`, sounds for the simulator in `sounds`. An update
+(run the new setup) replaces the program and leaves your own files alone.
 
 ## Connect a board
 

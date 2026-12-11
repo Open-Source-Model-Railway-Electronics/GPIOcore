@@ -3,7 +3,7 @@
 Release a new version (run from the repository root, or from anywhere):
 
     python scripts/release.py              ask the version and notes, build, then publish
-    python scripts/release.py --no-build   publish what is in release/ now (it must contain the new version!)
+    python scripts/release.py --no-build   publish what is in installer-files/ now (it must contain the new version!)
     python scripts/release.py --dry-run    show what would happen; changes nothing
 
 Steps:
@@ -11,12 +11,11 @@ Steps:
 2. Writes the version into the project:
        software/**/src/version.h     const char * version = "v0.2" ;   (the firmware reports it)
        software/*/CMakeLists.txt     project(<name> VERSION 0.2 ...)    (the GUI shows it)
-3. Builds everything into release/ (build.py: firmware, GUI, boards, installer), so the files carry the new
-   version.
+3. Builds everything (build.py: firmware, GUI, boards into installer-files/, then the installer into release/), so
+   the files carry the new version.
 4. Asks for a final OK, then: commit "Release v0.2", tag v0.2, push both.
-5. Makes a GitHub release v0.2 with the program (release/ without hardware/) as <repo>-v0.2.zip, the setup.exe
-   (build_installer.py puts it in the root), the .hex files on their own, and release/hardware/ (Gerbers, BOM,
-   CPL per board) as <repo>-hardware-v0.2.zip.
+5. Makes a GitHub release v0.2 with what is in release/: the setup.exe, which holds everything (program,
+   firmware, examples, Gerbers, BOM and CPL). Nothing else is uploaded.
 
 Needs git and the GitHub CLI (gh auth login). The same file works in other repositories with this layout.
 """
@@ -25,7 +24,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent       # the repository (this file is in scripts/)
@@ -65,25 +63,6 @@ def version_files(version):
         if new != old:
             changes.append((p, new))
     return changes
-
-
-def make_zip(tag, out_dir):
-    """The program: release/ without hardware/ and the GUI script's file list."""
-    base = out_dir / f"{REPO}-{tag}"
-    staged = out_dir / "stage" / f"{REPO}-{tag}"
-    shutil.copytree(RELEASE_DIR, staged, ignore=lambda d, names: [n for n in names
-                    if (Path(d) == RELEASE_DIR and n == "hardware") or n == ".gui-files.txt"])
-    return Path(shutil.make_archive(str(base), "zip", root_dir=staged.parent))
-
-
-def make_hardware_zip(tag, out_dir):
-    """release/hardware/ (Gerbers, BOM, CPL per board), or None."""
-    hw = RELEASE_DIR / "hardware"
-    if not hw.is_dir() or not any(hw.iterdir()):
-        return None
-    staged = out_dir / "stage-hw" / f"{REPO}-hardware-{tag}"
-    shutil.copytree(hw, staged)
-    return Path(shutil.make_archive(str(out_dir / f"{REPO}-hardware-{tag}"), "zip", root_dir=staged.parent))
 
 
 def main():
@@ -126,42 +105,34 @@ def main():
     if build_first and not dry:
         if subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().parent / "build.py")], cwd=ROOT).returncode != 0:
             fail("build failed (the version files are changed but nothing is committed)")
-    files = [p for p in RELEASE_DIR.rglob("*") if p.is_file()] if RELEASE_DIR.is_dir() else []
-    if not files:
-        fail("release/ is empty: run build.py first")
-    hexes = sorted(RELEASE_DIR.glob("*.hex"))
-    size = sum(p.stat().st_size for p in files) / 1e6
+    setup = RELEASE_DIR / f"{REPO}-v{version}-setup.exe"            # build.py made it
+    if not dry and not setup.is_file():
+        setup = build_installer.make_setup(version)                   # --no-build
+    if dry:
+        setup = None
+    if not dry and not setup:
+        fail(f"no {REPO}-v{version}-setup.exe in release/: build the installer first (Inno Setup needed)")
+    print(f"\n  release : {REPO} {tag}{'  (pre-release)' if prerelease else ''}"
+          f"\n  upload  : {setup.name if setup else REPO + '-v' + version + '-setup.exe'}"
+          f"{f' ({setup.stat().st_size / 1e6:.1f} MB)' if setup else ''}"
+          f"\n  notes   : {notes.splitlines()[0]}")
+    if dry:
+        print("\n[DRY RUN] nothing committed, tagged, pushed or published")
+        return
+    if ask("\nCommit, tag, push and publish this on GitHub? [y/N] ").lower() != "y":
+        fail("stopped: the version files are changed, nothing is committed")
 
-    with tempfile.TemporaryDirectory() as tmp:
-        archive = make_zip(tag, Path(tmp))
-        hardware = make_hardware_zip(tag, Path(tmp))
-        setup = None if dry else (ROOT / f"{REPO}-v{version}-setup.exe")   # build.py made it
-        if setup and not setup.is_file():
-            setup = build_installer.make_setup(version)                   # --no-build
-        print(f"\n  release : {REPO} {tag}{'  (pre-release)' if prerelease else ''}"
-              f"\n  zip     : {archive.name} ({len(files)} files, {size:.1f} MB unpacked)"
-              f"\n  setup   : {setup.name if setup else '- (no Inno Setup or installer script)'}"
-              f"\n  hardware: {hardware.name if hardware else '- (run scripts/releaseBoardsFiles.py)'}"
-              f"\n  also    : {', '.join(p.name for p in hexes) or '-'}\n  notes   : {notes.splitlines()[0]}")
-        if dry:
-            print("\n[DRY RUN] nothing committed, tagged, pushed or published")
-            return
-        if ask("\nCommit, tag, push and publish this on GitHub? [y/N] ").lower() != "y":
-            fail("stopped: the version files are changed, nothing is committed")
-
-        if changes:
-            git("add", *[str(p) for p, _ in changes])
-            git("commit", "-m", f"Release {tag}", "-m", notes)
-        git("tag", "-a", tag, "-m", notes)
-        git("push")
-        git("push", "origin", tag)
-        assets = ([str(archive)] + ([str(setup)] if setup else []) + ([str(hardware)] if hardware else [])
-                  + [str(h) for h in hexes])
-        res = subprocess.run(["gh", "release", "create", tag, *assets,
-                              "--title", f"{REPO} {tag}", "--notes", notes,
-                              *(["--prerelease"] if prerelease else [])], cwd=ROOT)
-        if res.returncode != 0:
-            fail(f"GitHub release failed; the tag is pushed. Retry with: gh release create {tag} <zip>")
+    if changes:
+        git("add", *[str(p) for p, _ in changes])
+        git("commit", "-m", f"Release {tag}", "-m", notes)
+    git("tag", "-a", tag, "-m", notes)
+    git("push")
+    git("push", "origin", tag)
+    res = subprocess.run(["gh", "release", "create", tag, str(setup),
+                          "--title", f"{REPO} {tag}", "--notes", notes,
+                          *(["--prerelease"] if prerelease else [])], cwd=ROOT)
+    if res.returncode != 0:
+        fail(f"GitHub release failed; the tag is pushed. Retry with: gh release create {tag} <setup.exe>")
     print(f"\n[OK] {REPO} {tag} released")
 
 

@@ -9,7 +9,7 @@ up to **16 things** (push buttons, switches, track sensors, your DCC command sta
 program on your Windows PC, try out your configurations in the built-in simulator, and write the settings to the board.
 
 
-**Documentation online: <https://open-source-model-railway-electronics.github.io/GPIOcore/>** (tutorial, manual, examples, NX-Editor)
+**Documentation online: <https://open-source-model-railway-electronics.github.io/IO-Core/>** (tutorial, manual, examples, NX-Editor)
 
 Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-Model-Railway-Electronics).
 
@@ -35,10 +35,11 @@ Part of [Open-Source-Model-Railway-Electronics](https://github.com/Open-Source-M
 
 ## Get started
 
-1. **Download** `IO-Core-…-setup.exe` from
-   [Releases](https://github.com/Open-Source-Model-Railway-Electronics/GPIOcore/releases) and install it.
+1. **Download** `IOcore-v…-setup.exe` from the *Assets* of the newest
+   [release](https://github.com/Open-Source-Model-Railway-Electronics/IO-Core/releases) (Windows) and run it. It is
+   one file with everything in it: do not unzip anything, and ignore the *Source code* files.
 2. **Plug in** your IO-Core board or Arduino Nano with a USB cable.
-3. **Board → Flash firmware…** puts IO-Core on it.
+3. **Board → Flash firmware…** puts the IOcore firmware on it.
 4. **File → Open example…** and pick one, for example a servo decoder or a level crossing.
 5. Click **Simulate** and press the buttons on the inputs. Happy? **Connect** and **Write all**.
 6. Wire it up: [Examples](docs/examples.md) says which wiring diagrams an example needs.
@@ -50,11 +51,11 @@ No board yet? Everything works offline and in the simulator.
 | | |
 |---|---|
 | **[IO-Core boards](docs/Board.md)** | IO-Core Basic, Power-Core, Core Power Shield, Button Addon, NX board: which one you need, what to connect where, power, safety |
-| **[Online documentation](https://open-source-model-railway-electronics.github.io/GPIOcore/)** | The same documents as web pages, with pictures: start with the tutorial |
+| **[Online documentation](https://open-source-model-railway-electronics.github.io/IO-Core/)** | The same documents as web pages, with pictures: start with the tutorial |
 | **[Manual](docs/Manual.md)** | The program, all outputs and inputs, actions, board link, block signals |
 | **[Examples](docs/examples.md)** | 23 ready-made examples for the IO-Core Basic and the Power-Core, and step-by-step recipes |
 | **[Wiring diagrams](docs/wiring/README.md)** | Wiring diagrams for every board, and the draw.io library to draw your own |
-| **[NX-Editor](https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/)** | Draw an NX control panel and its routes, online, and write them to the board over USB |
+| **[NX-Editor](https://open-source-model-railway-electronics.github.io/IO-Core/nx-editor/)** | Draw an NX control panel and its routes, online, and write them to the board over USB |
 | **[Protocol](docs/PROTOCOL.md)** · **[EEPROM](docs/EEPROM.md)** | For developers: the serial protocol and the memory map |
 
 ![The NX connector board on an IO-Core Basic, an IO-Core Basic and a Power-Core](docs/images/boards-3d.png)
@@ -82,8 +83,8 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 
 | Folder | Contents |
 |---|---|
-| `software/IO-Core/` | Arduino firmware |
-| `software/IO-Core-Configurator/` | Qt 6 configuration program, simulator and tests (`CMakeLists.txt`) |
+| `software/IOcore/` | Arduino firmware |
+| `software/IOcore-Configurator/` | Qt 6 configuration program, simulator and tests (`CMakeLists.txt`) |
 | `hardware/` | KiCad 8 projects of every board |
 | `software/NX-Controller/`, `software/NX-Editor/` | NX control panel firmware and its route editor (web page) |
 | `docs/` | board guide, manual, examples, protocol, EEPROM map, images |
@@ -93,17 +94,18 @@ on **D2**, drivers for coils and lamps (for example a ULN2803) and a DFPlayer Mi
 
 | Command (from the repository root) | What it does |
 |---|---|
-| `python scripts/build.py` | runs the five scripts below, one after the other, into `release/` |
-| `python software/IO-Core/src/build.py` | the IO-Core firmware, to `release/IO-Core.hex` (+ `release/bootloader/`) |
-| `python software/NX-Controller/src/build.py` | the NX-Controller firmware, to `release/NX-Controller.hex` |
-| `python software/IO-Core-Configurator/build.py` | the program (Qt), its files in `release/` |
-| `python scripts/releaseBoardsFiles.py [board ...]` | Gerbers, BOM and CPL per board to `release/hardware/`; removes the KiCad cache |
-| `python scripts/build_installer.py` | the installer `IO-Core-v<version>-setup.exe` from `release/` |
-| `python scripts/release.py` | sets the version, builds, tags and publishes a GitHub release (`--dry-run` to try) |
-| `python software/IO-Core/src/upload.py [COM9]` | puts `release/IO-Core.hex` on a Nano |
+| `python scripts/build.py` | runs the five scripts below, one after the other: everything into `installer-files/`, then the installer into `release/` |
+| `python software/IOcore/src/build.py` | the IOcore firmware, to `installer-files/IOcore.hex` (+ `installer-files/bootloader/`) |
+| `python software/NX-Controller/src/build.py` | the NX-Controller firmware, to `installer-files/NX-Controller.hex` |
+| `python software/IOcore-Configurator/build.py` | the program (Qt), its files in `installer-files/` |
+| `python scripts/releaseBoardsFiles.py [board ...]` | Gerbers, BOM and CPL per board to `installer-files/hardware/`; removes the KiCad cache |
+| `python scripts/build_installer.py` | the installer `IOcore-v<version>-setup.exe`, from `installer-files/`, into `release/` |
+| `python scripts/release.py` | sets the version, builds, tags and publishes the setup as a GitHub release (`--dry-run` to try) |
+| `python software/IOcore/src/upload.py [COM9]` | puts `installer-files/IOcore.hex` on a Nano |
 
-Each script does one thing, leaves its source folder clean (it builds in a temporary folder) and replaces only its
-own part of `release/`; nothing empties `release/`. The repository holds no hex files.
+Two folders, both outside git: **`installer-files/`** is everything that goes into the installer (program, firmware,
+examples, sounds, Gerbers); each script replaces only its own part of it and nothing empties it. **`release/`**
+holds what is published on GitHub: only the setup, which contains all the rest. The repository holds no hex files.
 
 ## License
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Put the production files of the boards (Gerbers, BOM, CPL) in release/hardware/ and tidy the KiCad folders:
+Put the production files of the boards (Gerbers, BOM, CPL) in installer-files/hardware/ and tidy the KiCad folders:
 
     python scripts/releaseBoardsFiles.py                    every board in hardware/
     python scripts/releaseBoardsFiles.py Power-Core IO-Core one or more boards (folder name or .kicad_pcb name)
@@ -15,13 +15,13 @@ Per board (a folder in hardware/ with a .kicad_pcb):
    set). If they are older than the .kicad_pcb (more than STALE_SLACK_S: the plugin saves the board just after
    its export), the board is skipped: export again, or pass --stale-ok.
    Without plugin files the Gerbers and drill files are made with kicad-cli (no BOM / CPL then), unless
-   release/hardware/<pcb name>/ already holds a plugin export (a BOM): that is kept, never replaced by Gerbers only.
-3. Replaces release/hardware/<pcb name>/ with them. The rest of release/ is left alone; a run over all boards
-   also removes release/hardware/<name>/ of boards that are no longer in hardware/ (renamed or removed).
+   installer-files/hardware/<pcb name>/ already holds a plugin export (a BOM): that is kept, never replaced by Gerbers only.
+3. Replaces installer-files/hardware/<pcb name>/ with them. The rest of installer-files/ is left alone; a run over all boards
+   also removes installer-files/hardware/<name>/ of boards that are no longer in hardware/ (renamed or removed).
 4. Removes jlcpcb/gerber/ and jlcpcb/production_files/ from the board folder. jlcpcb/project.db stays: it holds
    the LCSC part numbers you chose in the plugin.
 
-The installer copies release/hardware/ to Documents\\IOcore\\Hardware.
+The installer copies installer-files/hardware/ to Documents\\IOcore\\Hardware.
 """
 
 import os
@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent       # the repository (this file is in scripts/)
 HARDWARE = ROOT / "hardware"
-OUT_DIR = ROOT / "release" / "hardware"
+OUT_DIR = ROOT / "installer-files" / "hardware"
 CACHES = ("fp-info-cache", "*.log")                 # KiCad makes the cache again; plugin logs are not needed
 PLUGIN_OUTPUT = ("gerber", "production_files")      # in jlcpcb/; project.db is not output
 STALE_SLACK_S = 120                                 # the plugin saves the .kicad_pcb a few seconds after its export
@@ -110,7 +110,7 @@ def tidy_plugin_output(pcb):
 
 
 def release_board(pcb, cli, stale_ok):
-    """True when release/hardware/<pcb>/ is up to date."""
+    """True when installer-files/hardware/<pcb>/ is up to date."""
     label = pcb.parent.relative_to(HARDWARE).as_posix()
     freed = remove_caches(pcb.parent)
     if freed:
@@ -119,10 +119,10 @@ def release_board(pcb, cli, stale_ok):
     target = OUT_DIR / pcb.stem
     if not files and list(target.glob("BOM-*.csv")):    # an earlier plugin export: never replace it by Gerbers only
         if not stale_ok and min(f.stat().st_mtime for f in target.iterdir()) < pcb.stat().st_mtime - STALE_SLACK_S:
-            print(f"[FAIL] {label}: release/hardware/{pcb.stem}/ is older than {pcb.name} and there is no new "
+            print(f"[FAIL] {label}: installer-files/hardware/{pcb.stem}/ is older than {pcb.name} and there is no new "
                   f"JLCPCB export: export again. Nothing changed for this board.")
             return False
-        print(f"[OK] {label}: release/hardware/{pcb.stem}/ is up to date (JLCPCB export), kept")
+        print(f"[OK] {label}: installer-files/hardware/{pcb.stem}/ is up to date (JLCPCB export), kept")
         return True
     if files and not stale_ok and min(f.stat().st_mtime for f in files) < pcb.stat().st_mtime - STALE_SLACK_S:
         print(f"[FAIL] {label}: the JLCPCB files are older than {pcb.name}: export them again "
@@ -149,7 +149,7 @@ def release_board(pcb, cli, stale_ok):
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copytree(stage, target)
     tidy_plugin_output(pcb)
-    print(f"[OK] {label} -> release/hardware/{pcb.stem}/: {what}")
+    print(f"[OK] {label} -> installer-files/hardware/{pcb.stem}/: {what}")
     return True
 
 
@@ -168,7 +168,7 @@ def main():
         for old in OUT_DIR.iterdir():
             if old.is_dir() and old.name not in known:
                 shutil.rmtree(old)
-                print(f"[INFO] release/hardware/{old.name}/ removed: no such board any more")
+                print(f"[INFO] installer-files/hardware/{old.name}/ removed: no such board any more")
     cli = find_kicad_cli()
     results = [release_board(pcb, cli, "--stale-ok" in sys.argv) for pcb in chosen]
     failed = results.count(False)

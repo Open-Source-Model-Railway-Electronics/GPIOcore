@@ -113,7 +113,7 @@ class FlashDialog : public QDialog
 public:
     explicit FlashDialog(const QString &preselectPort = QString(), QWidget *parent = nullptr);
 
-    // <repo>/release/IOcore.hex when it exists, otherwise <exeDir>/IOcore.hex.
+    // <repo>/installer-files/IOcore.hex when it exists, otherwise <exeDir>/IOcore.hex.
     static QString defaultHexPath();
 
     bool isBusy() const;

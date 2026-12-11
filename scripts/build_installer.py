@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-Build the Windows installer from what is in release/ now:
+Build the Windows installer from what is in installer-files/ now:
 
     python scripts/build_installer.py            the version from software/*/CMakeLists.txt
     python scripts/build_installer.py 0.3.1      another version
 
 Needs Inno Setup (ISCC.exe on PATH, ISCC=<path>, or the default install folder) and installer/IOcore.iss.
-Makes IOcore-v<version>-setup.exe in the repository root (older setups there are removed). It builds
+Makes IOcore-v<version>-setup.exe in release/ (older setups there are removed): release/ holds only what is
+published on GitHub. It builds
 nothing else: run the firmware, GUI and board scripts first (scripts/build.py runs them all).
-The installer puts release/ in Program Files\\IOcore, except release/hardware/: that goes to
+The installer puts installer-files/ in Program Files\\IOcore, except installer-files/hardware/: that goes to
 Documents\\IOcore\\Hardware.
 """
 
@@ -21,7 +22,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent       # the repository (this file is in scripts/)
-RELEASE_DIR = ROOT / "release"
+STAGE_DIR = ROOT / "installer-files"           # everything that goes into the setup (not in git)
+RELEASE_DIR = ROOT / "release"                   # the product: the setup.exe, what release.py publishes
 REPO = "IOcore"                  # the product name (the local folder may still have another name)
 
 
@@ -45,26 +47,27 @@ def find_iscc():
 
 
 def make_setup(version=None):
-    """installer/<REPO>.iss -> <REPO>-v<version>-setup.exe in the root; None without Inno Setup or script."""
+    """installer/<REPO>.iss -> <REPO>-v<version>-setup.exe in release/; None without Inno Setup or script."""
     iss = ROOT / "installer" / f"{REPO}.iss"
     iscc = find_iscc()
     version = version or project_version()
     if not iss.is_file() or not iscc or not version:
         return None
-    if not (RELEASE_DIR / f"{REPO}GUI.exe").is_file():
-        sys.exit(f"[FAIL] release/{REPO}GUI.exe is missing: build the GUI first")
-    for old in ROOT.glob(f"{REPO}-v*-setup.exe"):
+    if not (STAGE_DIR / f"{REPO}GUI.exe").is_file():
+        sys.exit(f"[FAIL] installer-files/{REPO}GUI.exe is missing: build the GUI first")
+    RELEASE_DIR.mkdir(exist_ok=True)
+    for old in RELEASE_DIR.glob(f"{REPO}-v*-setup.exe"):
         try:
             old.unlink()
         except PermissionError:
             sys.exit(f"[FAIL] {old.name} is in use: close it and try again")
     with tempfile.TemporaryDirectory() as tmp:   # outside Dropbox: it locks a file that is being written
-        res = subprocess.run([iscc, "-Q", f"-DAppVersion={version}", f"-DSourceDir={RELEASE_DIR}",
+        res = subprocess.run([iscc, "-Q", f"-DAppVersion={version}", f"-DSourceDir={STAGE_DIR}",
                               f"-DOutputDir={tmp}", str(iss)], cwd=ROOT)
         if res.returncode != 0:
             sys.exit("[FAIL] Inno Setup could not build the installer")
         for made in Path(tmp).glob("*-setup.exe"):
-            return Path(shutil.copy2(made, ROOT / made.name))
+            return Path(shutil.copy2(made, RELEASE_DIR / made.name))
     return None
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build the GUI for end users into <repo>/release/:
+Build the GUI for end users into <repo>/installer-files/:
 
     IOcoreGUI.exe       the configuration program (Release build) + the Qt files it needs
     iocore_fw_host.exe  the firmware compiled for the PC: the GUI's simulator runs it
@@ -12,8 +12,8 @@ Build the GUI for end users into <repo>/release/:
     python software/IOcore-Configurator/build.py         (scripts/build.py runs this and the other parts)
 
 The GUI is built and deployed in a temporary folder that is removed afterwards. Only when that succeeded,
-release/ is updated: the files of the previous GUI build (listed in release/.gui-files.txt) are removed and
-the new ones copied in. The firmware hex files, bootloader/ and hardware/ in release/ are not touched.
+installer-files/ is updated: the files of the previous GUI build (listed in installer-files/.gui-files.txt) are removed and
+the new ones copied in. The firmware hex files, bootloader/ and hardware/ in installer-files/ are not touched.
 Qt is found in C:/Qt (newest 6.x with MinGW) or via QT_DIR=<...>/mingw_64.
 """
 
@@ -27,10 +27,10 @@ from pathlib import Path
 
 GUI_DIR = Path(__file__).resolve().parent                    # software/IOcore-Configurator
 REPO_ROOT = GUI_DIR.parent.parent
-RELEASE_DIR = REPO_ROOT / "release"
+STAGE_DIR = REPO_ROOT / "installer-files"
 EXE = "IOcoreGUI.exe"
 FW_HOST = "iocore_fw_host.exe"                             # must be next to EXE (Simulate mode)
-MANIFEST = ".gui-files.txt"                                # in release/: what this script put there
+MANIFEST = ".gui-files.txt"                                # in installer-files/: what this script put there
 
 
 def fail(msg):
@@ -70,23 +70,23 @@ def run(cmd, env):
         fail(f"{Path(str(cmd[0])).name} failed")
 
 
-def replace_in_release(stage):
-    """Swap the previous GUI files in release/ for the ones in stage."""
-    RELEASE_DIR.mkdir(exist_ok=True)
-    manifest = RELEASE_DIR / MANIFEST
+def replace_in_stage(stage):
+    """Swap the previous GUI files in installer-files/ for the ones in stage."""
+    STAGE_DIR.mkdir(exist_ok=True)
+    manifest = STAGE_DIR / MANIFEST
     old = manifest.read_text(encoding="utf-8").splitlines() if manifest.is_file() else []
     for rel in old:
-        f = RELEASE_DIR / rel
+        f = STAGE_DIR / rel
         try:
             f.unlink(missing_ok=True)
         except PermissionError:
             fail(f"{f} is in use: close the program using it ({EXE}?) and try again")
     for rel in sorted({str(Path(r).parent) for r in old}, key=len, reverse=True):   # folders left empty
-        d = RELEASE_DIR / rel
+        d = STAGE_DIR / rel
         if rel != "." and d.is_dir() and not any(d.iterdir()):
             d.rmdir()
     new = sorted(p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file())
-    shutil.copytree(stage, RELEASE_DIR, dirs_exist_ok=True)
+    shutil.copytree(stage, STAGE_DIR, dirs_exist_ok=True)
     manifest.write_text("\n".join(new) + "\n", encoding="utf-8")
     return len(new)
 
@@ -118,10 +118,10 @@ def build_gui():
         for sub in ("tools", "examples", "presets", "sounds"):
             if (GUI_DIR / sub).is_dir():
                 shutil.copytree(GUI_DIR / sub, stage / sub, ignore=shutil.ignore_patterns("*.py", "__pycache__"))
-        n = replace_in_release(stage)
+        n = replace_in_stage(stage)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    print(f"[OK] GUI -> {RELEASE_DIR / EXE} ({n} files)")
+    print(f"[OK] GUI -> {STAGE_DIR / EXE} ({n} files)")
 
 
 if __name__ == "__main__":

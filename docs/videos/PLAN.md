@@ -132,7 +132,7 @@ signals, how the Block Addon detects a train and drives the lamps.
 
 **Format:** bench + screen (NX-Editor), then slides.
 **Docs:** the NX-Controller and NX-Editor READMEs; the hosted editor at
-<https://open-source-model-railway-electronics.github.io/GPIOcore/nx-editor/>.
+<https://open-source-model-railway-electronics.github.io/IO-Core/nx-editor/>.
 
 1. The idea: press the button at the start and the button at the end of a route, and the panel sets it.
 2. A small example on the bench: 4 buttons and 2 servo turnouts. Draw it in the NX-Editor, let it find the routes,

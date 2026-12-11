@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Build the NX-Controller firmware and put the hex in <repo>/release/NX-Controller.hex (only when the build
-succeeds; the rest of release/ is left alone).
+Build the NX-Controller firmware and put the hex in <repo>/installer-files/NX-Controller.hex (only when the build
+succeeds; the rest of installer-files/ is left alone).
 
     python src/build.py            (from software/NX-Controller, or from anywhere)
 
@@ -20,7 +20,7 @@ FQBN = "arduino:avr:nano"
 
 SKETCH_DIR = Path(__file__).resolve().parent.parent      # software/NX-Controller
 REPO_ROOT = SKETCH_DIR.parent.parent                     # the IOcore repository
-RELEASE_DIR = REPO_ROOT / "release"
+STAGE_DIR = REPO_ROOT / "installer-files"
 HEX_NAME = "NX-Controller.hex"
 
 
@@ -42,8 +42,8 @@ def build():
         hex_file = out_dir / f"{SKETCH_DIR.name}.ino.hex"      # the one without bootloader (for avrdude -D)
         if not hex_file.is_file():
             sys.exit(f"[FAIL] no hex file made: {hex_file}")
-        RELEASE_DIR.mkdir(exist_ok=True)
-        target = RELEASE_DIR / HEX_NAME
+        STAGE_DIR.mkdir(exist_ok=True)
+        target = STAGE_DIR / HEX_NAME
         shutil.copy2(hex_file, target)
         print(f"[OK] BUILD SUCCESS!!! -> {target}")
         return target

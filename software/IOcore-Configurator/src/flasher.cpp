@@ -365,12 +365,12 @@ QString FlashDialog::defaultHexPath()
     QStringList candidates;
 #ifdef IOCORE_SOURCE_DIR
     // IOCORE_SOURCE_DIR is software/IOcore-Configurator; the repository root is two levels up.
-    candidates << QDir::cleanPath(QStringLiteral(IOCORE_SOURCE_DIR) + QStringLiteral("/../../release/") + name);
+    candidates << QDir::cleanPath(QStringLiteral(IOCORE_SOURCE_DIR) + QStringLiteral("/../../installer-files/") + name);
 #endif
-    // Without the define: look for <dir>/release/IOcore.hex above the executable.
+    // Without the define: look for <dir>/installer-files/IOcore.hex above the executable.
     QDir d(QCoreApplication::applicationDirPath());
     for (int i = 0; i < 6; ++i) {
-        candidates << d.absoluteFilePath(QStringLiteral("release/") + name);
+        candidates << d.absoluteFilePath(QStringLiteral("installer-files/") + name);
         if (!d.cdUp())
             break;
     }

@@ -20,8 +20,8 @@ Required Qt modules: Widgets, SerialPort, Network, Test (LinguistTools for the t
 makes `iocore_fw_host`: the firmware in `../IOcore` compiled for the PC (with a small Arduino shim in
 `fwhost/`). The simulator runs it, so *Simulate* and the tests use the real firmware.
 
-`build.py` makes the program for end users in `<repo>/release/`: it builds and deploys in a temporary folder, then
-swaps only its own files in `release/` (listed in `release/.gui-files.txt`). `scripts/build.py` also builds the
+`build.py` makes the program for end users in `<repo>/installer-files/`: it builds and deploys in a temporary folder, then
+swaps only its own files in `installer-files/` (listed in `installer-files/.gui-files.txt`). `scripts/build.py` also builds the
 firmware, the board files and the installer.
 
 ## The window
@@ -89,7 +89,7 @@ problem.
 ## Presets
 
 The toolbar's **Preset** list (and *File → New board*) shows the board files in `presets/`: next to the exe, or
-in the source tree (`software/IOcore-Configurator/presets/`) for a development build; `build.py` copies them to `release/`.
+in the source tree (`software/IOcore-Configurator/presets/`) for a development build; `build.py` copies them to `installer-files/`.
 They are sorted by name; the name is the file's `presetName` field (otherwise the file name). *Apply* asks first
 (optionally clearing the names), then replaces all outputs and inputs; when connected they are written live. A
 preset that needs a higher user level raises it, as when opening a file. A preset only sets the board type when
@@ -103,7 +103,7 @@ A preset is a normal board file, so *File → Open* reads it too.
 
 *Connect / Disconnect*, *Read board*, *Write changes*, *Revert*, *Board settings…* (name, board type, wait time
 per step, action interlocking), *Apply a preset…*, *Flash firmware…* (avrdude in `tools/avrdude`, default
-`release/IOcore.hex`) and *Phone remote…* (a web page with a QR code to adjust servos from a phone on the same
+`installer-files/IOcore.hex`) and *Phone remote…* (a web page with a QR code to adjust servos from a phone on the same
 Wi-Fi). *View → Theme* (automatic, light, dark).
 
 Start options (handy for tests and documentation):
