@@ -1458,79 +1458,17 @@ QString MainWindow::presetsDir()
     return local;
 }
 
-// "Ahob level crossing" from ahob-level-crossing.json
-static QString exampleTitle(const QString &path)
-{
-    QString t = QFileInfo(path).completeBaseName().replace(QLatin1Char('-'), QLatin1Char(' '));
-    if (!t.isEmpty())
-        t[0] = t[0].toUpper();
-    return t;
-}
-
-// What is in it: the board name and the first names, then the counts
-static QString exampleDescription(const BoardConfig &b)
-{
-    QStringList names;
-    int outs = 0, ins = 0;
-    for (const OutputConfig &o : b.outputs)
-    {
-        if (o.type == OutputNotInUse) continue;
-        ++outs;
-        if (!o.name.isEmpty() && names.size() < 3) names << o.name;
-    }
-    for (const InputConfig &i : b.inputs)
-    {
-        if (i.type == InputNotInUse) continue;
-        ++ins;
-        if (!i.name.isEmpty() && names.size() < 4) names << i.name;
-    }
-    if (!b.board.name.isEmpty())
-        names.prepend(b.board.name);
-    QString d = QCoreApplication::translate("MainWindow", "%1 output(s), %2 input(s), %3")
-                    .arg(outs).arg(ins).arg(boardTypeName(b.board.type));
-    if (!names.isEmpty())
-        d = names.join(QStringLiteral(", ")) + QStringLiteral(" · ") + d;
-    return d;
-}
-
+// File → Open example: the ordinary file dialog of the system, in the examples folder. The example opens like a
+// board file, but without a file name: Save asks for a new name, so the example itself stays as it is.
 void MainWindow::openExampleDialog()
 {
-    QDialog d(this);
+    QFileDialog d(this, tr("Open example"), examplesDir(), tr("Board files (*.json)"));
     d.setObjectName(QStringLiteral("exampleDialog"));
-    d.setWindowTitle(tr("Open example"));
-    auto *v = new QVBoxLayout(&d);
-    auto *intro = new QLabel(tr("Start from an example. It opens like a board file, but without a file name: when you "
-                                "save, you choose a new name, so the example stays as it is."));
-    intro->setWordWrap(true);
-    v->addWidget(intro);
-    auto *list = new QListWidget;
-    const QDir dir(examplesDir());
-    for (const QString &f : dir.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name))
-    {
-        BoardConfig b;
-        QString err;
-        if (!readConfig(dir.filePath(f), b, &err))
-            continue;
-        auto *item = new QListWidgetItem(exampleTitle(f) + QLatin1Char('\n') + exampleDescription(b), list);
-        item->setData(Qt::UserRole, dir.filePath(f));
-        item->setToolTip(QDir::toNativeSeparators(dir.filePath(f)));
-    }
-    if (list->count() == 0)
-        new QListWidgetItem(tr("No examples found in %1").arg(QDir::toNativeSeparators(dir.path())), list);
-    list->setCurrentRow(0);
-    list->setSpacing(3);
-    v->addWidget(list, 1);
-    auto *bb = new QDialogButtonBox(QDialogButtonBox::Open | QDialogButtonBox::Cancel);
-    connect(bb, &QDialogButtonBox::accepted, &d, &QDialog::accept);
-    connect(bb, &QDialogButtonBox::rejected, &d, &QDialog::reject);
-    connect(list, &QListWidget::itemDoubleClicked, &d, &QDialog::accept);
-    v->addWidget(bb);
-    d.resize(620, 480);
-    if (d.exec() != QDialog::Accepted || !list->currentItem())
+    d.setAcceptMode(QFileDialog::AcceptOpen);
+    d.setFileMode(QFileDialog::ExistingFile);
+    if (d.exec() != QDialog::Accepted || d.selectedFiles().isEmpty())
         return;
-    const QString path = list->currentItem()->data(Qt::UserRole).toString();
-    if (!path.isEmpty())
-        openExample(path);
+    openExample(d.selectedFiles().first());
 }
 
 // ── Export / import ─────────────────────────────────────────────────────────

@@ -2297,19 +2297,9 @@ private slots:
         const QStringList files = examples.entryList({ QStringLiteral("*.json") }, QDir::Files, QDir::Name);
         QVERIFY(files.size() >= 5);
         Popups popups;
-        int listed = -1;
-        popups.onDialog = [&listed](QDialog *d) {
-            if (d->objectName() != QLatin1String("exampleDialog")) return false;
-            auto *list = d->findChild<QListWidget *>();
-            listed = list->count();
-            for (int i = 0; i < list->count(); ++i)
-                if (list->item(i)->text().startsWith(QLatin1String("Servo decoder 16\n"))) list->setCurrentRow(i);
-            d->accept();
-            return true;
-        };
+        popups.file = examples.filePath(QStringLiteral("servo-decoder-16.json"));   // typed in the file dialog
         for (QAction *a : w.findChildren<QAction *>())
             if (a->text() == QStringLiteral("Open &example…")) { a->trigger(); break; }
-        QCOMPARE(listed, files.size());
         QVERIFY(w.filePath().isEmpty());                      // Save asks for a new name
         BoardConfig ex;
         QVERIFY(readBoard(examples.filePath(QStringLiteral("servo-decoder-16.json")), ex));

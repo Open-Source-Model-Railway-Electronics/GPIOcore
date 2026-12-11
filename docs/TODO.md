@@ -157,7 +157,6 @@ options):
 | File | What it shows |
 |---|---|
 | `connect.png` | the Port list with a CH340 board and the *Connected* state |
-| `open-example.png` | the *Open example* dialog |
 | `presets.png` | the Preset list with *Apply* |
 | `levels.png` | View menu with Beginner / Advanced / Expert |
 | `pin-in-use.png` | a pin list with a red pin ("in use: Out 3") |

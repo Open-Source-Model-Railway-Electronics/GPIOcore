@@ -142,8 +142,8 @@ higher level. Switching down never deletes settings.
 
 - **New board (offline)**: start with an empty board, without a board connected.
 - **Open configuration / Save / Save as**: your board files.
-- **Open example**: ready-made examples, such as a level crossing. Open one and look how it is made. An example
-  opens as a template: **Save** asks for a new name.
+- **Open example**: opens the file window in the folder with the ready-made examples, such as a level crossing.
+  Open one and look how it is made. An example opens as a template: **Save** asks for a new name.
 - **Export / Import**: save the outputs, inputs or board settings in a file of their own, or add them from
   another file. See [Reusing parts](#reusing-parts-export-and-import).
 - **Open the boards folder**: opens `Documents\IOcore\boards`.
