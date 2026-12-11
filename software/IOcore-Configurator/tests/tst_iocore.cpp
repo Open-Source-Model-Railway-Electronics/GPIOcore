@@ -2700,6 +2700,31 @@ private slots:
     }
 
     // The examples do what their names say, on the real firmware
+    // The two examples that are made to be imported: a Button Addon and 8 sequential DCC addresses
+    void importExamples()
+    {
+        const BoardConfig ladder = example("ladder-8-button-addon.json");
+        int outs = 0, ins = 0;
+        for (const OutputConfig &o : ladder.outputs) outs += o.type != OutputNotInUse;
+        for (const InputConfig &i : ladder.inputs)
+        {
+            if (i.type == InputNotInUse) continue;
+            ++ins;
+            QCOMPARE(i.analog, AnalogAt);
+            QCOMPARE(int(i.pin), 20);                              // A6 = P17: one Button Addon, all 8 buttons on it
+        }
+        QCOMPARE(outs, 0);                                         // importing the Outputs touches nothing of yours
+        QCOMPARE(ins, 8);
+
+        BoardConfig dcc = example("dcc-inputs-8-sequential.json");
+        QVERIFY(dcc.board.learnAddress);
+        int n = 0;
+        for (const InputConfig &i : dcc.inputs)
+            if (i.learnsAddress()) { ++n; QCOMPARE(int(i.address), n); }
+        QCOMPARE(n, 8);                                            // DCC 1-8, in input order
+        QVERIFY(!renumberLearned(dcc));                            // already sequential: nothing to change
+    }
+
     void examplesWork()
     {
         {   // light signal: a turnout command gives red / green (custom values), DCC extended any aspect

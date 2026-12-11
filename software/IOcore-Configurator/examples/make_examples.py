@@ -58,7 +58,7 @@ def step(output, value, raw=False, delay=3, address=None):
 BASIC, POWER = "iocore-basic", "power-core"     # board types: IO-Core Basic, Power-Core
 
 
-def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_=BASIC):
+def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_=BASIC, learn=False):
     assert len(name) <= 16 and len(outputs) <= 16 and len(inputs) <= 16, name
     outputs = outputs + [out() for _ in range(16 - len(outputs))]
     inputs = inputs + [inp() for _ in range(16 - len(inputs))]
@@ -66,9 +66,11 @@ def board(name, outputs, inputs, timing=False, interlock="auto", delay=3, type_=
         o["index"] = i
     for i, x in enumerate(inputs):
         x["index"] = i
-    return {"format": "IOcore-config", "version": 2, "about": ABOUT,
-            "board": {"name": name, "type": type_, "timing": timing, "interlock": interlock, "delay": delay,
-                      "blockSignalBlinkHz": 1.0},
+    settings = {"name": name, "type": type_, "timing": timing, "interlock": interlock, "delay": delay,
+                "blockSignalBlinkHz": 1.0}
+    if learn:
+        settings["learnAddress"] = True       # board setting: the addresses follow each other (learn / sequential)
+    return {"format": "IOcore-config", "version": 2, "about": ABOUT, "board": settings,
             "outputs": outputs, "inputs": inputs}
 
 
@@ -245,6 +247,22 @@ def ladder_input(k, address=None, route=()):
 save("ladder-16-routes-a6-a7.json", board("Ladder actions",
      [out("singleSteady", None, name="Your output")],
      [ladder_input(k, route=[step(0, 1)]) for k in range(16)]))
+
+# ── Parts to import (File > Import): a Button Addon and eight sequential DCC addresses ──────────────────────
+# Button Addon: 8 buttons on P17, 1 kOhm steps, 10 kOhm pull-up to 5 V: value = 1023 x k / (k + 10), rounded to the
+# board's step of 8. The board on P17 has a pull-up of its own in parallel, so measure your own buttons with
+# Live reading -> Use this value. The 8 inputs are actions without steps: fill them in after the import.
+LADDER_10K = [round(1023 * k / (k + 10) / 8) * 8 for k in range(1, 9)]
+
+
+save("ladder-8-button-addon.json", board("Button Addon",
+     [],
+     [inp("route", None, None, name=f"Button {k + 1} (P17)",
+          analog={"mode": "at", "channel": 6, "threshold": LADDER_10K[k]}) for k in range(8)]))
+
+# 8 absolute inputs on DCC 1-8, input k drives output k. Board setting "learn the address": with the config button you
+# teach the first address and the other 7 follow it. Import the inputs together with the board setting.
+save("dcc-inputs-8-sequential.json", board("DCC inputs 8", [], dcc_inputs(8), learn=True))
 
 # ── Joystick: A6 drives a motor through an H-bridge (IN1 on D3, IN2 on D11), A7 a crane servo ───────────────
 # Follow inputs: the voltage sets the output in proportion, every 50 ms. Upper half of A6 -> IN1, lower half
