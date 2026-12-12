@@ -306,39 +306,35 @@
   ],
   "inputs": [
     {
-      "type": "latching",
-      "address": 1,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
       "output": 0,
       "route": [],
-      "name": "Turnout 1 (DCC 1)",
       "index": 0
     },
     {
-      "type": "latching",
-      "address": 2,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
-      "output": 1,
+      "output": 0,
       "route": [],
-      "name": "Turnout 2 (DCC 2)",
       "index": 1
     },
     {
-      "type": "latching",
-      "address": 3,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
-      "output": 2,
+      "output": 0,
       "route": [],
-      "name": "Turnout 3 (DCC 3)",
       "index": 2
     },
     {
-      "type": "latching",
-      "address": 4,
+      "type": "notInUse",
+      "address": null,
       "pin": null,
-      "output": 3,
+      "output": 0,
       "route": [],
-      "name": "Turnout 4 (DCC 4)",
       "index": 3
     },
     {

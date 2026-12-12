@@ -79,9 +79,10 @@ def save(file, cfg):
     print(file)
 
 
-def dcc_inputs(n, first=1, what="Turnout"):
+def dcc_inputs(n, first=1, what=None):
     """Absolute inputs on DCC addresses first.., input k drives output k."""
-    return [inp("latching", first + k, None, k, name=f"{what} {k + 1} (DCC {first + k})") for k in range(n)]
+    return [inp("latching", first + k, None, k, name=f"{what} {k + 1} (DCC {first + k})" if what else f"DCC {first + k}")
+            for k in range(n)]
 
 
 # Files of earlier versions that are replaced by the ones below
@@ -92,49 +93,50 @@ for old in ("ahob-level-crossing.json", "aki-level-crossing.json", "servo-decode
             "tutorial-5-signal-austria.json"):
     (OUT / old).unlink(missing_ok=True)
 
-# ── Decoders: one output per DCC address, addresses 1, 2, 3, ... ────────────────────────────────────────────
+# ── Decoders: the outputs only. The DCC addresses 1, 2, 3, ... come with the inputs of dcc-inputs-8-sequential or
+# dcc-inputs-16-sequential (File > Import): input k drives output k. ──────────────────────────────────────
 SERVO = (80, 100, 20, 0)          # curved 80, straight 100, 20 ms per degree
 COIL = (20, 0, 0, 0)              # double pulse: 20 x 10 ms = 200 ms per coil
 
 save("relay-decoder-16.json", board("Relays 16",
-     [out("singleSteady", PINS[k], name=f"Relay {k + 1}") for k in range(16)], dcc_inputs(16, what="Relay")))
+     [out("singleSteady", PINS[k], name=f"Relay {k + 1}") for k in range(16)], []))
 
 save("servo-decoder-16.json", board("Servos 16",
-     [out("servo", PINS[k], data=SERVO, name=f"Turnout {k + 1}") for k in range(16)], dcc_inputs(16)))
+     [out("servo", PINS[k], data=SERVO, name=f"Turnout {k + 1}") for k in range(16)], []))
 
 # Frog relays sit on following pins after the turnouts, so one relay module takes one row of the TTL header.
 # 8 servos on P1-P8, their unifrog relays on P9-P16 (an 8-channel relay module)
 save("servo-decoder-8-unifrog.json", board("Servos unifrog",
      [out("servo", PINS[k], rc=PINS[8 + k], data=SERVO, name=f"Turnout {k + 1}") for k in range(8)],
-     dcc_inputs(8)))
+     []))
 
 # 5 servos on P1-P5, electrofrog relays A and B on P6-P15 (an 8- and a 2-channel module); P16 not in use
 save("servo-decoder-5-electrofrog.json", board("Servos electro",
      [out("servo", PINS[k], ra=PINS[5 + 2 * k], rb=PINS[6 + 2 * k], data=SERVO, name=f"Turnout {k + 1}")
-      for k in range(5)], dcc_inputs(5)))
+      for k in range(5)], []))
 
 # Power-Core: 8 coil turnouts (two coils, short pulse), one per terminal. The same file drives 8 bistable relays,
 # for example as polarity reversers.
 save("coil-decoder-8.json", board("Coils 8",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(8)],
-     dcc_inputs(8), type_=POWER))
+     [], type_=POWER))
 
 # Power-Core: 8 point motors with 3 wires (MTB MP1) directly on the outputs: COM (+) on VCC (+), poz1 on OUT A, poz2 on
 # OUT B. The voltage may stay on, the motor stops itself at the end of its travel: double steady, not a pulse.
 save("mp1-decoder-8.json", board("MP1 8",
      [out("doubleSteady", PINS[2 * k], PINS[2 * k + 1], name=f"Turnout {k + 1} (MP1)") for k in range(8)],
-     dcc_inputs(8), type_=POWER))
+     [], type_=POWER))
 
 # Power-Core: 4 coil turnouts on P1-P8 (coil A, coil B), electrofrog relays A and B on P9-P16: 12 V relays on the
 # outputs (coil on VCC (+) and OUT), which switch on when the output is on
 save("coil-decoder-4-electrofrog.json", board("Coils electro",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], ra=PINS[8 + 2 * k], rb=PINS[9 + 2 * k], data=COIL,
-          name=f"Turnout {k + 1}", invert_frog=False) for k in range(4)], dcc_inputs(4), type_=POWER))
+          name=f"Turnout {k + 1}", invert_frog=False) for k in range(4)], [], type_=POWER))
 
 # Power-Core: 5 coil turnouts on P1-P10, unifrog relays (12 V) on P11-P15; P16 not in use
 save("coil-decoder-5-unifrog.json", board("Coils unifrog",
      [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], rc=PINS[10 + k], data=COIL, name=f"Turnout {k + 1}",
-          invert_frog=False) for k in range(5)], dcc_inputs(5), type_=POWER))
+          invert_frog=False) for k in range(5)], [], type_=POWER))
 
 # ── Light signals on the Power-Core (common +): a turnout command gives red (curved) or green (straight), DCC
 # extended any aspect ──
@@ -260,9 +262,11 @@ save("ladder-8-button-addon.json", board("Button Addon",
      [inp("route", None, None, name=f"Button {k + 1} (P17)",
           analog={"mode": "at", "channel": 6, "threshold": LADDER_10K[k]}) for k in range(8)]))
 
-# 8 absolute inputs on DCC 1-8, input k drives output k. Board setting "learn the address": with the config button you
-# teach the first address and the other 7 follow it. Import the inputs together with the board setting.
+# 8 or 16 absolute inputs on DCC 1-8 / 1-16, input k drives output k: the inputs for the decoder examples (their
+# outputs come without inputs). Board setting "learn the address": with the config button you teach the first address
+# and the others follow it. Import the inputs together with the board setting.
 save("dcc-inputs-8-sequential.json", board("DCC inputs 8", [], dcc_inputs(8), learn=True))
+save("dcc-inputs-16-sequential.json", board("DCC inputs 16", [], dcc_inputs(16), learn=True))
 
 # ── Joystick: A6 drives a motor through an H-bridge (IN1 on D3, IN2 on D11), A7 a crane servo ───────────────
 # Follow inputs: the voltage sets the output in proportion, every 50 ms. Upper half of A6 -> IN1, lower half
@@ -369,7 +373,7 @@ def save_tut(file, cfg):
 
 # Lesson 1: four coil turnouts with DCC addresses 1-4 (Power-Core)
 coils = [out("doublePulse", PINS[2 * k], PINS[2 * k + 1], data=COIL, name=f"Turnout {k + 1}") for k in range(4)]
-save_tut("lesson-01-coils-dcc.json", board("Lesson 1", list(coils), dcc_inputs(4), type_=POWER))
+save_tut("lesson-01-coils-dcc.json", board("Lesson 1", list(coils), dcc_inputs(4, what="Turnout"), type_=POWER))
 
 # Lesson 2: the same turnouts, now also with four buttons on one pin (a resistor ladder on A7 = P18). One input per
 # turnout holds both triggers: the DCC address and the button. A toggle input: DCC sets the state, the button
@@ -470,4 +474,4 @@ save_tut("lesson-10a-sender.json", board("Lesson 10 send",
       inp("route", None, None, route=[step(0, 1, address=3)], name="Button 3 (P17): turnout 3 straight",
           analog={"mode": "at", "channel": 6, "threshold": LADDER[2]}),
       inp("latching", None, 14, 0, name="Panel switch (P11): turnout 4, own address")], timing=True))
-save_tut("lesson-10b-receiver.json", board("Lesson 10 recv", list(coils), dcc_inputs(4), type_=POWER))
+save_tut("lesson-10b-receiver.json", board("Lesson 10 recv", list(coils), dcc_inputs(4, what="Turnout"), type_=POWER))

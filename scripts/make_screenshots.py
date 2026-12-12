@@ -28,6 +28,7 @@ SHOTS = {
   "inputs_explained_2":  ("routes-demo", ["--tab", "inputs", "--select", "0", "--crop", "0,105,1170,765"]),
   "TX-link-output":      ("controller-board-link", ["--select", "0", "--crop", "508,105,1172,765"]),
   "TX-link-route":       ("controller-board-link", ["--tab", "inputs", "--select", "0", "--crop", "0,105,1170,765"]),
+  # servo-output.png was made when this example still had DCC inputs; it has none now (import them), so the input side is empty
   "servo-output":        ("servo-decoder-8-unifrog", ["--select", "0", "--crop", "0,0,1680,872"]),
   "route-input":         ("routes-demo", ["--tab", "inputs", "--select", "2", "--crop", "0,0,1680,872"]),
   "signal-output":       ("routes-demo", ["--select", "4", "--crop", "0,0,1680,872"]),

@@ -538,6 +538,8 @@ class Build:
 def collect_inputs(bd, ins):
     """Inputs with a pin or an analog channel become buttons, detectors, joystick, ladders."""
     ladders, follow, extra = {}, {}, []
+    if not ins:
+        bd.dcc = True               # outputs only (the decoder examples): the DCC inputs are imported separately
     for i in ins:
         a = i.get('analog')
         if i.get('address') is not None:
@@ -897,6 +899,10 @@ def titles():
                                        'has its own motor supply. ' + NOTE_DCC)
     T['routes-demo'] = ('IO-Core Basic: servo turnouts with frog relays, a signal, a lamp and a crane',
                         NOTE_SERVO + ' ' + NOTE_UNI + ' ' + NOTE_ELECTRO + ' ' + NOTE_LED + ' ' + NOTE_DCC)
+    T['ladder-8-button-addon'] = ('IO-Core Basic: 8 buttons on one Button Addon (P17)',
+                                  'The Button Addon is a resistor ladder: 8 buttons on one analog input. Its header goes '
+                                  'to P17 (OUT on TTL, 5V on 5V, GND on GND). A button goes between its number and COM. '
+                                  'Set the ladder values of P17 in the program.')
     T['ladder-16-routes-a6-a7'] = ('IO-Core Basic: 16 buttons on two Button Addons (P17 and P18)',
                                    'Each Button Addon is a resistor ladder: 8 buttons on one analog input. Its header goes '
                                    'to P17 or P18 (OUT on TTL, 5V on 5V, GND on GND). A button goes between its number and '
@@ -954,8 +960,8 @@ def jobs():
     T = titles()
     out = []
     for f in sorted(os.listdir(EXAMPLES)):
-        if not f.endswith('.json') or f == 'relay-decoder-16.json':
-            continue
+        if not f.endswith('.json') or f == 'relay-decoder-16.json' or f.startswith('dcc-inputs-'):
+            continue   # no wiring: relay modules are drawn elsewhere, the DCC inputs are not on a pin
         name = f[:-5]
         title, note = T[name]
         out.append((OUT_EXAMPLES, name, os.path.join(EXAMPLES, f), title, note, {}))

@@ -308,7 +308,7 @@
       "pin": null,
       "output": 0,
       "route": [],
-      "name": "Turnout 1 (DCC 1)",
+      "name": "DCC 1",
       "index": 0
     },
     {
@@ -317,7 +317,7 @@
       "pin": null,
       "output": 1,
       "route": [],
-      "name": "Turnout 2 (DCC 2)",
+      "name": "DCC 2",
       "index": 1
     },
     {
@@ -326,7 +326,7 @@
       "pin": null,
       "output": 2,
       "route": [],
-      "name": "Turnout 3 (DCC 3)",
+      "name": "DCC 3",
       "index": 2
     },
     {
@@ -335,7 +335,7 @@
       "pin": null,
       "output": 3,
       "route": [],
-      "name": "Turnout 4 (DCC 4)",
+      "name": "DCC 4",
       "index": 3
     },
     {
@@ -344,7 +344,7 @@
       "pin": null,
       "output": 4,
       "route": [],
-      "name": "Turnout 5 (DCC 5)",
+      "name": "DCC 5",
       "index": 4
     },
     {
@@ -353,7 +353,7 @@
       "pin": null,
       "output": 5,
       "route": [],
-      "name": "Turnout 6 (DCC 6)",
+      "name": "DCC 6",
       "index": 5
     },
     {
@@ -362,7 +362,7 @@
       "pin": null,
       "output": 6,
       "route": [],
-      "name": "Turnout 7 (DCC 7)",
+      "name": "DCC 7",
       "index": 6
     },
     {
@@ -371,7 +371,7 @@
       "pin": null,
       "output": 7,
       "route": [],
-      "name": "Turnout 8 (DCC 8)",
+      "name": "DCC 8",
       "index": 7
     },
     {
